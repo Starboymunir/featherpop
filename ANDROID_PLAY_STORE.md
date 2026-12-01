@@ -89,9 +89,13 @@ Without this step the app shows a browser address bar at the top.
 - **Full description** (up to 4000 chars): describe Feather Match, Park Hunt,
   Letter Pop, eggs, Golden Feather, the printables, and ages 3–11.
 - **App icon:** `public/icons/play-store-icon-512.png`
-- **Feature graphic:** 1024×500 PNG/JPG. ⏳ Still needs to be made.
-- **Phone screenshots:** at least 2 (ideally 4–8), portrait, taken from the
-  app. ⏳ To do.
+- **Feature graphic:** `store-assets/feature-graphic-1024x500.png` ✅
+- **Phone screenshots (1080×1920):** `store-assets/screenshots/1-…6-….png` ✅,
+  uploaded in that order: Home, Feather Match, Letter Pop, Park Hunt, Magic
+  Eggs, Prizes. Plain versions without captions are in
+  `store-assets/screenshots/raw/`. They were captured from a local production
+  build signed in as a demo parent (child "Zara") in app view (`?twa=1`), so
+  no prices are shown.
 - **Category:** Education · **Contact email:** admin@msfeatherpop.com
 - **Privacy policy URL:** https://play.msfeatherpop.com/privacy
 
@@ -153,7 +157,7 @@ How it works (`src/lib/use-android-app.tsx`):
 - [ ] App created in Console, `.aab` uploaded to internal testing
 - [ ] `ANDROID_PACKAGE_NAME` + `ANDROID_SHA256_FINGERPRINTS` set in Vercel → assetlinks verified
 - [x] Payments: purchasing hidden in the Android app
-- [ ] Store listing: feature graphic + screenshots
+- [x] Store listing: feature graphic + screenshots
 - [ ] App content: all sections done, reviewer login provided
 - [ ] Closed test: 12+ testers × 14 days (personal accounts)
 - [ ] Apply for production → submit for review
