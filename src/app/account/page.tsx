@@ -4,6 +4,7 @@ import { isOwner } from "@/lib/owner";
 import { MEMBERSHIP_PRICE_LABEL } from "@/lib/stripe";
 import { ChampionsBattleWords } from "@/components/ChampionsBattleWords";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
+import { WebOnly } from "@/lib/use-android-app";
 
 export const metadata = { title: "Account" };
 
@@ -24,7 +25,8 @@ export default async function AccountPage() {
               {active ? "Active" : "Not active"}
             </h1>
             <p className="mt-2 text-[var(--ink-soft)]">
-              Plan: {MEMBERSHIP_PRICE_LABEL} · status: <strong>{m.status}</strong>
+              <WebOnly>Plan: {MEMBERSHIP_PRICE_LABEL} · </WebOnly>status:{" "}
+              <strong>{m.status}</strong>
               {trialEnds ? <> · trial ends {trialEnds}</> : null}
             </p>
             {member ? (
@@ -35,12 +37,18 @@ export default async function AccountPage() {
                 <a href="/print" className="btn btn-ghost btn-sm">
                   Printable quest pack
                 </a>
-                {active ? <ManageSubscriptionButton /> : null}
+                {active ? (
+                  <WebOnly>
+                    <ManageSubscriptionButton />
+                  </WebOnly>
+                ) : null}
               </div>
             ) : (
-              <a href="/membership" className="btn btn-gold btn-sm mt-4">
-                See plans
-              </a>
+              <WebOnly>
+                <a href="/membership" className="btn btn-gold btn-sm mt-4">
+                  See plans
+                </a>
+              </WebOnly>
             )}
           </div>
           <ChampionsBattleWords member={member} />

@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { CheckoutButton } from "@/components/CheckoutButton";
+import { AppOnly, WebOnly } from "@/lib/use-android-app";
 import { ChampionWordsBadge } from "@/components/ChampionWordsBadge";
 import { MailingListForm } from "@/components/MailingListForm";
 import { MEMBERSHIP_PRICE_LABEL, PREMIUM_PRICE_LABEL } from "@/lib/stripe";
@@ -92,10 +93,12 @@ export default async function MembershipPage() {
         </section>
 
         {!active ? (
-          <div className="membership-price">
-            <span>$9.99</span>
-            <small>/month</small>
-          </div>
+          <WebOnly>
+            <div className="membership-price">
+              <span>$9.99</span>
+              <small>/month</small>
+            </div>
+          </WebOnly>
         ) : null}
 
         <section className="membership-unlocks">
@@ -119,8 +122,11 @@ export default async function MembershipPage() {
           <div className="membership-active-wrap">
             <p className="membership-active" role="status">
               <Crown aria-hidden className="h-5 w-5" />
-              You&apos;re a member — thank you!{" "}
-              <Link href="/account">Manage subscription</Link>.
+              You&apos;re a member — thank you!
+              <WebOnly>
+                {" "}
+                <Link href="/account">Manage subscription</Link>.
+              </WebOnly>
             </p>
             <div className="membership-qr-banner">
               <QrCode aria-hidden className="h-8 w-8" />
@@ -135,7 +141,15 @@ export default async function MembershipPage() {
           </div>
         ) : (
           <div className="membership-cta-wrap">
-            <CheckoutButton priceLabel={MEMBERSHIP_PRICE_LABEL} />
+            <WebOnly>
+              <CheckoutButton priceLabel={MEMBERSHIP_PRICE_LABEL} />
+            </WebOnly>
+            <AppOnly>
+              <p className="membership-fine-print">
+                Already a member? Sign in with your member account to unlock
+                everything.
+              </p>
+            </AppOnly>
             <p className="membership-fine-print">
               <Lock aria-hidden className="h-3.5 w-3.5" />
               Includes printable stations, rewards, certificates, and future updates.
@@ -147,7 +161,8 @@ export default async function MembershipPage() {
         <section className="membership-coming-soon">
           <span className="kicker">
             <Sparkles aria-hidden className="h-4 w-4" />
-            Coming Soon · Premium {PREMIUM_PRICE_LABEL}
+            Coming Soon · Premium
+            <WebOnly> {PREMIUM_PRICE_LABEL}</WebOnly>
           </span>
           <h3>Join the VIP Interest List</h3>
           <ul>

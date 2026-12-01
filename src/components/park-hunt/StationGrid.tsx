@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useIsAndroidApp } from "@/lib/use-android-app";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, RefreshCw, Sparkles, Wand2 } from "lucide-react";
@@ -34,6 +35,7 @@ export function StationGrid({
   stationWords: string[];
   locked?: boolean;
 }) {
+  const inApp = useIsAndroidApp();
   const router = useRouter();
   const [phase, setPhase] = useState<"finding" | "limit" | "passed">("finding");
   const [confettiKey, setConfettiKey] = useState(0);
@@ -172,8 +174,15 @@ export function StationGrid({
         </h2>
         <p>
           <strong>{word}</strong> was here — but you&apos;ve used your{" "}
-          <strong>3 free Park Hunts</strong> today. Subscribe for{" "}
-          <strong>$9.99/month</strong> to hunt unlimited and claim prizes.
+          <strong>3 free Park Hunts</strong> today.{" "}
+          {inApp === false ? (
+            <>
+              Subscribe for <strong>$9.99/month</strong> to hunt unlimited and
+              claim prizes.
+            </>
+          ) : (
+            <>Members hunt unlimited and claim prizes.</>
+          )}
         </p>
         <div className="parkhunt-station-actions">
           <Link href="/membership" className="btn btn-gold btn-lg">

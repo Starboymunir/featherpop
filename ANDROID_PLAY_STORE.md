@@ -48,6 +48,9 @@ bar. The app's code is the live website.
      first upload)
    - **App name:** `Ms. Feather Pop` · **Launcher name:** `Feather Pop`
    - **Version code:** `1` · **Version name:** `1.0.0`
+   - **Start URL:** `/?twa=1` ⚠️ required: this tells the site it is
+     running in the Android app, so it hides prices and the Subscribe button
+     (see section 6)
    - **Display mode:** standalone · **Orientation:** portrait
    - **Signing key:** *Create new*
 3. Download the zip. It contains the `.aab` (upload this to Play), the
@@ -119,24 +122,29 @@ Without this step the app shows a browser address bar at the top.
 - Check that **Clerk dashboard → User & authentication → Restrictions /
   Account deletion** has *"Allow users to delete their accounts"* turned **on**.
 
-## 6. ⚠️ Payments policy (decision needed)
+## 6. Payments in the Android app (decided: hide purchasing)
 
-Google Play requires **digital** goods and subscriptions bought *inside* an
-Android app to go through **Google Play Billing** (Google takes 15% on
-subscriptions). The $9.99/month membership unlocks digital game content, so
-the current **Stripe** checkout inside the app could get the app rejected.
+Google Play requires **digital** subscriptions bought *inside* an Android app
+to go through Google Play Billing. **Decision (2026-12-01): the Android app
+does not sell the membership.** Families subscribe on the website and sign in
+on the app, where everything is unlocked.
 
+How it works (`src/lib/use-android-app.tsx`):
+- The app is detected by `document.referrer` = `android-app://…` or the
+  `?twa=1` start URL, and remembered per tab in sessionStorage. It is not
+  stored in a cookie, because the app shares cookies with the phone's Chrome
+  browser.
+- In the app, these are hidden: prices, the Subscribe/checkout button, the
+  Stripe "Manage subscription" portal, "See plans", and the "Subscribe for
+  $9.99" wording, which becomes neutral "members only" text. The membership
+  page still describes the features but offers no way to buy.
+- Until detection runs, the page shows the neutral (app) version, so prices
+  never flash in the app. The website is unchanged.
+- **Preview the app view in any browser:** open
+  `https://play.msfeatherpop.com/?twa=1`. It lasts for that tab only.
 - The **$1 Park Adventure Pass** pays for a live, in-person event, which
-  counts as a real-world service. Stripe is allowed for that.
-- Options for the membership:
-  1. **Recommended for v1:** in the Android app, hide the Subscribe button and
-     prices. Families subscribe on the website and sign in on the app to get
-     access. It's quick and Play allows it as long as the app doesn't push
-     people to pay elsewhere.
-  2. Add Google Play Billing to the Android app for the membership (more
-     work, and Google takes its cut).
-  - US rules on external payment links changed after the Epic v. Google
-    case. Check the current US options in the Play Console before choosing.
+  counts as a real-world service, so Stripe is allowed. It isn't linked from
+  the app anyway.
 
 ## 7. Release checklist
 
@@ -144,7 +152,7 @@ the current **Stripe** checkout inside the app could get the app rejected.
 - [ ] Package generated, keystore backed up safely
 - [ ] App created in Console, `.aab` uploaded to internal testing
 - [ ] `ANDROID_PACKAGE_NAME` + `ANDROID_SHA256_FINGERPRINTS` set in Vercel → assetlinks verified
-- [ ] Payments decision made and implemented
+- [x] Payments: purchasing hidden in the Android app
 - [ ] Store listing: feature graphic + screenshots
 - [ ] App content: all sections done, reviewer login provided
 - [ ] Closed test: 12+ testers × 14 days (personal accounts)

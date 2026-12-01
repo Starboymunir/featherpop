@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useIsAndroidApp } from "@/lib/use-android-app";
 import Link from "next/link";
 import { ChevronRight, Lock, Sparkles, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -65,6 +66,7 @@ export function RewardsClient() {
   const router = useRouter();
   const { progress, active } = useActiveChild();
   const { isMember } = useMembership();
+  const inApp = useIsAndroidApp();
   const featherPop = progress.featherPop ?? 0;
 
   const [pending, setPending] = useState<string | null>(null);
@@ -147,8 +149,10 @@ export function RewardsClient() {
         <Link href="/membership?from=/rewards" className="prizes-sub-banner">
           <Lock aria-hidden className="h-5 w-5" />
           <span>
-            <strong>Rewards are for members.</strong> Subscribe for $9.99/month
-            to claim prizes &amp; unlimited Park Hunt.
+            <strong>Rewards are for members.</strong>{" "}
+            {inApp === false
+              ? "Subscribe for $9.99/month to claim prizes & unlimited Park Hunt."
+              : "Members claim prizes & get unlimited Park Hunt."}
           </span>
           <ChevronRight aria-hidden className="h-5 w-5" />
         </Link>
@@ -219,7 +223,7 @@ export function RewardsClient() {
                   {!isMember ? (
                     <>
                       <Lock aria-hidden className="h-4 w-4" />
-                      <span>Subscribe to unlock</span>
+                      <span>{inApp === false ? "Subscribe to unlock" : "Members only"}</span>
                     </>
                   ) : pending === r.id ? (
                     "Unlocking…"
