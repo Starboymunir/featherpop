@@ -13,7 +13,7 @@ const isPublic = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/stripe/webhook(.*)",
-  // Public "pay $1" link/QR + its thank-you page — no account needed.
+  // Public "pay $1" link/QR + its thank-you page â€” no account needed.
   "/pay(.*)",
 ]);
 
