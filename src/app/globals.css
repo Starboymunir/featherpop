@@ -10786,3 +10786,31 @@ a.progress-badge-v2 {
 @media (prefers-reduced-motion: reduce) {
   .nav-guard-emoji { animation: none; }
 }
+
+/* /admin — paying-but-inactive flag + subscription help panel */
+.admin-badge.is-idle {
+  margin-left: 0.4rem;
+  background: #fff1e0;
+  color: #b45309;
+}
+.admin-sub-panel {
+  background: color-mix(in srgb, #ff9a3a 8%, white);
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--purple) 10%, white);
+}
+.admin-sub-panel .kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+.home-manage-sub {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+.admin-sub-card .admin-sub-panel {
+  margin-top: 0.75rem;
+  border-radius: 0.9rem;
+  border-bottom: 0;
+}

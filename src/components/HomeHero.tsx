@@ -8,6 +8,9 @@ import { useActiveChild } from "@/lib/use-active-child";
 import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
 import { DailyGiftCard } from "@/components/DailyGiftCard";
 import { ExplorerLevelBar } from "@/components/ExplorerLevelBar";
+import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
+import { useMembership } from "@/lib/use-membership";
+import { WebOnly } from "@/lib/use-android-app";
 import {
   isMusicEnabled,
   pop,
@@ -26,6 +29,12 @@ function greetingForTime(): { greeting: string; pose: "wave" | "cheer" | "idle" 
 export function HomeHero() {
   const router = useRouter();
   const { active } = useActiveChild();
+  const { membership } = useMembership();
+  // Parents with a real Stripe subscription get a one-tap way to manage or
+  // cancel it right from home (client request: make cancelling easy).
+  const hasSubscription =
+    Boolean(membership.stripeCustomerId) &&
+    ["active", "trialing", "past_due"].includes(membership.status);
   const [greet] = useState<{ greeting: string; pose: "wave" | "cheer" | "idle" }>(() => greetingForTime());
 
   function handlePlay() {
@@ -108,6 +117,14 @@ export function HomeHero() {
           <span aria-hidden>👑</span> Membership
         </Link>
       </div>
+
+      {hasSubscription ? (
+        <WebOnly>
+          <div className="home-manage-sub">
+            <ManageSubscriptionButton />
+          </div>
+        </WebOnly>
+      ) : null}
     </section>
   );
 }

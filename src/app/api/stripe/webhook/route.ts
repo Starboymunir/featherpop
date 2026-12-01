@@ -54,6 +54,7 @@ async function syncFromSubscription(sub: Stripe.Subscription) {
     stripeSubscriptionId: sub.id,
     currentPeriodEnd: (sub as unknown as { current_period_end?: number }).current_period_end,
     trialEnd: sub.trial_end ?? undefined,
+    cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end || sub.cancel_at),
   };
   await applyToUser(clerkUserId, m);
 }

@@ -2,20 +2,16 @@
 
 import { useState } from "react";
 import { CreditCard } from "lucide-react";
-
-// Stripe's no-code portal login page (activated in the Stripe dashboard,
-// 2026-07-11). Used as a fallback when we can't mint a direct portal
-// session (e.g. no stored customer id) — the parent signs in there with
-// their billing email and can cancel just the same.
-const PORTAL_LOGIN_URL =
-  process.env.NEXT_PUBLIC_STRIPE_PORTAL_URL ??
-  "https://billing.stripe.com/p/login/3cIcN51HMdJL0Aa0Zb6c000";
+// Fallback when we can't mint a direct portal session (e.g. no stored
+// customer id) — the parent signs in there with their billing email.
+import { PORTAL_LOGIN_URL } from "@/lib/stripe-portal";
 
 /**
  * Opens the Stripe Billing Portal, where a parent can update their card
- * or cancel the membership. Shown on the account page for subscribers.
+ * or cancel the membership. Shown on the home + account pages for
+ * subscribers (website only — hidden in the Android app).
  */
-export function ManageSubscriptionButton() {
+export function ManageSubscriptionButton({ className = "btn btn-ghost btn-sm" }: { className?: string }) {
   const [loading, setLoading] = useState(false);
 
   async function open() {
@@ -39,7 +35,7 @@ export function ManageSubscriptionButton() {
       type="button"
       onClick={open}
       disabled={loading}
-      className="btn btn-ghost btn-sm"
+      className={className}
     >
       <CreditCard aria-hidden className="h-4 w-4" />
       {loading ? "Opening…" : "Manage / cancel subscription"}

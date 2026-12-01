@@ -18,6 +18,9 @@ export type Membership = {
   stripeSubscriptionId?: string;
   currentPeriodEnd?: number; // unix seconds
   trialEnd?: number; // unix seconds
+  // Subscription is set to end at currentPeriodEnd (canceled by the parent in
+  // the Stripe portal or by the owner from /admin). No further charges.
+  cancelAtPeriodEnd?: boolean;
 };
 
 export async function getMembership(): Promise<Membership> {

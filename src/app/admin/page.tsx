@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   BookOpenCheck,
+  CreditCard,
   Crown,
   Database,
   Egg,
@@ -13,7 +14,8 @@ import {
   Users,
 } from "lucide-react";
 import { clerkClient } from "@clerk/nextjs/server";
-import { isMemberActive, type MembershipStatus } from "@/lib/membership";
+import { isMemberActive, type Membership, type MembershipStatus } from "@/lib/membership";
+import { INACTIVE_DAYS, daysSince, nowMs } from "@/lib/admin-activity";
 import { getStationLabel, weekKey, weeklyStations } from "@/lib/park-hunt";
 import { isOwner, ownerEmails } from "@/lib/owner";
 import { getGlobalWordBank } from "@/lib/global-content";
@@ -80,6 +82,7 @@ export default async function AdminPage() {
     orderBy: "-created_at",
   });
 
+  const now = nowMs();
   const families: FamilyRow[] = users.map((u) => {
     const children = (u.publicMetadata?.children ?? []) as ChildProfile[];
     const progressMap = (u.privateMetadata?.childProgress ?? {}) as Record<
@@ -94,9 +97,7 @@ export default async function AdminPage() {
       (s, p) => s + (p.goldenFeatherMonths?.length ?? 0),
       0,
     );
-    const membership = (u.publicMetadata?.membership ?? {}) as {
-      status?: MembershipStatus;
-    };
+    const membership = (u.publicMetadata?.membership ?? {}) as Partial<Membership>;
     const status: MembershipStatus = membership.status ?? "none";
     const email = u.emailAddresses?.[0]?.emailAddress ?? "—";
     const name =
@@ -111,6 +112,18 @@ export default async function AdminPage() {
       eggs,
       golden,
       member: isMemberActive({ status }),
+      paying: Boolean(membership.stripeCustomerId) && isMemberActive({ status }),
+      cancelAtPeriodEnd: Boolean(membership.cancelAtPeriodEnd),
+      currentPeriodEnd: membership.currentPeriodEnd,
+      // Days since the latest of Clerk sign-in/activity and any child's last play day.
+      idleDays: daysSince(
+        Math.max(
+          u.lastActiveAt ?? 0,
+          u.lastSignInAt ?? 0,
+          ...progresses.map((p) => (p.lastActiveDate ? Date.parse(p.lastActiveDate) : 0) || 0),
+        ) || null,
+        now,
+      ),
       status,
       children: Array.isArray(children)
         ? children.map((c) => {
@@ -135,9 +148,15 @@ export default async function AdminPage() {
       acc.eggs += f.eggs;
       acc.golden += f.golden;
       acc.members += f.member ? 1 : 0;
+      if (
+        f.paying &&
+        !f.cancelAtPeriodEnd &&
+        (f.idleDays === null || f.idleDays >= INACTIVE_DAYS)
+      )
+        acc.idle += 1;
       return acc;
     },
-    { children: 0, featherPop: 0, words: 0, eggs: 0, golden: 0, members: 0 },
+    { children: 0, featherPop: 0, words: 0, eggs: 0, golden: 0, members: 0, idle: 0 },
   );
 
   return (
@@ -158,6 +177,9 @@ export default async function AdminPage() {
       <section className="admin-stats">
         <StatCard icon={<Users />} label="Total subscribers" value={families.length} tag="accounts signed up" color="#a76bff" />
         <StatCard icon={<Crown />} label="Paid subscribers" value={totals.members} tag="active subscriptions" color="#ff7ab8" />
+        <Link href="/admin/subscriptions" className="contents" aria-label="Open subscriptions">
+          <StatCard icon={<Crown />} label="Paying but inactive" value={totals.idle} tag={`no activity ${INACTIVE_DAYS}+ days · tap to manage`} color="#ff9a3a" />
+        </Link>
         <StatCard icon={<Users />} label="Free subscribers" value={families.length - totals.members} tag="signed up, not paying yet" color="#4cc4ff" />
         <StatCard icon={<Users />} label="Children" value={totals.children} tag="across all families" color="#6a2dff" />
         <StatCard icon={<Sparkles />} label="FeatherPop" value={totals.featherPop} tag="earned platform-wide" color="#ffd14a" />
@@ -167,6 +189,20 @@ export default async function AdminPage() {
 
       {/* Quick actions */}
       <section className="admin-actions">
+        <Link href="/admin/subscriptions" className="card admin-action-card">
+          <div className="admin-action-icon" style={{ background: "linear-gradient(135deg, #ff7ab8, #ff2d8e)" }}>
+            <CreditCard aria-hidden className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="h-display mt-2 text-2xl">Subscriptions</h2>
+            <p className="text-[var(--ink-soft)]">
+              {totals.idle > 0
+                ? `💤 ${totals.idle} paying ${totals.idle === 1 ? "family hasn't" : "families haven't"} played in ${INACTIVE_DAYS}+ days. Email or cancel in one click.`
+                : "See every paying family. Email them or cancel in one click."}
+            </p>
+          </div>
+        </Link>
+
         <Link href="/print/park-hunt-qrs" className="card admin-action-card">
           <div className="admin-action-icon" style={{ background: "linear-gradient(135deg, #a76bff, #6a2dff)" }}>
             <Printer aria-hidden className="h-6 w-6" />
