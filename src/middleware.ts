@@ -15,6 +15,8 @@ const isPublic = createRouteMatcher([
   "/api/stripe/webhook(.*)",
   // Public "pay $1" link/QR + its thank-you page — no account needed.
   "/pay(.*)",
+  // Play Store requires the privacy policy to be readable without an account.
+  "/privacy(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
