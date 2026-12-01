@@ -8,6 +8,7 @@ import {
   Lock,
   MapPin,
   Printer,
+  QrCode,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -173,6 +174,16 @@ export default async function AdminPage() {
           <div>
             <h2 className="h-display mt-2 text-2xl">Print station QRs</h2>
             <p className="text-[var(--ink-soft)]">Print the 8 story station signs with this week&apos;s word lists.</p>
+          </div>
+        </Link>
+
+        <Link href="/admin/pay-qr" className="card admin-action-card">
+          <div className="admin-action-icon" style={{ background: "linear-gradient(135deg, #ffd14a, #f0a900)" }}>
+            <QrCode aria-hidden className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="h-display mt-2 text-2xl">Pay $1 link &amp; QR</h2>
+            <p className="text-[var(--ink-soft)]">Share or print a QR that takes people to a $1 Stripe checkout.</p>
           </div>
         </Link>
 

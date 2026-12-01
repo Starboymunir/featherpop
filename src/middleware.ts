@@ -13,6 +13,8 @@ const isPublic = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/stripe/webhook(.*)",
+  // Public "pay $1" link/QR + its thank-you page — no account needed.
+  "/pay(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

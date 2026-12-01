@@ -18,3 +18,9 @@ export const TRIAL_DAYS = 3;
 // experiences, prizes) is marketed as Coming Soon, not chargeable yet.
 export const MEMBERSHIP_PRICE_LABEL = "$9.99/month";
 export const PREMIUM_PRICE_LABEL = "$23.99/month";
+
+// One-time "Pay $1" link / QR (see src/app/pay/route.ts). Amount is in cents
+// and set inline via price_data, so no Stripe price needs to be created.
+export const PAY_LINK_AMOUNT_CENTS = 100;
+export const PAY_LINK_LABEL = "$1.00";
+export const PAY_LINK_PRODUCT_NAME = "Ms. Feather Pop";
