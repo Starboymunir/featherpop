@@ -1,12 +1,18 @@
 // GET /pay
-// Public "pay $1" link — this is the URL encoded in the printable QR code
+// Public "Park Adventure Pass" ($1) link. Ms. Feather Pop presents live in
+// parks; families pay a small $1 fee to join. Public "pay $1" link — this is the URL encoded in the printable QR code
 // (/admin/pay-qr). Anyone who opens it (no sign-in needed) is redirected
 // straight to a Stripe Checkout page for a one-time $1 payment. Payments
 // show up in the Stripe dashboard; no app account is touched, so the
 // webhook ignores them (it only handles subscription sessions).
 
 import { NextRequest, NextResponse } from "next/server";
-import { PAY_LINK_AMOUNT_CENTS, PAY_LINK_PRODUCT_NAME, stripe } from "@/lib/stripe";
+import {
+  PAY_LINK_AMOUNT_CENTS,
+  PAY_LINK_DESCRIPTION,
+  PAY_LINK_PRODUCT_NAME,
+  stripe,
+} from "@/lib/stripe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +28,10 @@ export async function GET(req: NextRequest) {
           price_data: {
             currency: "usd",
             unit_amount: PAY_LINK_AMOUNT_CENTS,
-            product_data: { name: PAY_LINK_PRODUCT_NAME },
+            product_data: {
+              name: PAY_LINK_PRODUCT_NAME,
+              description: PAY_LINK_DESCRIPTION,
+            },
           },
         },
       ],

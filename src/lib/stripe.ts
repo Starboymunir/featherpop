@@ -23,4 +23,6 @@ export const PREMIUM_PRICE_LABEL = "$23.99/month";
 // and set inline via price_data, so no Stripe price needs to be created.
 export const PAY_LINK_AMOUNT_CENTS = 100;
 export const PAY_LINK_LABEL = "$1.00";
-export const PAY_LINK_PRODUCT_NAME = "Ms. Feather Pop";
+export const PAY_LINK_PRODUCT_NAME = "Ms. Feather Pop Park Adventure Pass";
+export const PAY_LINK_DESCRIPTION =
+  "Your ticket to a live Ms. Feather Pop story & word adventure in the park. Thank you for supporting Ms. Feather Pop!";

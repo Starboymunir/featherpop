@@ -4,7 +4,7 @@ import { appBaseUrl } from "@/lib/game-data";
 import { PAY_LINK_LABEL } from "@/lib/stripe";
 import { PayQrClient } from "@/components/admin/PayQrClient";
 
-export const metadata = { title: "Pay $1 QR" };
+export const metadata = { title: "Park Adventure Pass QR" };
 export const dynamic = "force-dynamic";
 
 export default async function PayQrPage() {
@@ -13,7 +13,7 @@ export default async function PayQrPage() {
       <main className="page">
         <section className="card mx-auto max-w-md text-center">
           <span className="kicker">Owners only</span>
-          <h1 className="h-display mt-2 text-3xl">Pay link QR</h1>
+          <h1 className="h-display mt-2 text-3xl">Park Adventure Pass</h1>
           <p className="mt-2 text-[var(--ink-soft)]">
             Sign in with the owner account to view this page.
           </p>

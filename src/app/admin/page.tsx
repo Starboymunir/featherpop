@@ -182,8 +182,8 @@ export default async function AdminPage() {
             <QrCode aria-hidden className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="h-display mt-2 text-2xl">Pay $1 link &amp; QR</h2>
-            <p className="text-[var(--ink-soft)]">Share or print a QR that takes people to a $1 Stripe checkout.</p>
+            <h2 className="h-display mt-2 text-2xl">Park Adventure Pass ($1)</h2>
+            <p className="text-[var(--ink-soft)]">QR & link for your live park shows — families pay $1 to join.</p>
           </div>
         </Link>
 

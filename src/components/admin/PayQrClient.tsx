@@ -25,12 +25,13 @@ export function PayQrClient({ url, label }: { url: string; label: string }) {
         <div className="card">
           <span className="kicker">Owner · Payments</span>
           <h1 className="h-display mt-2 text-3xl">
-            <span className="h-gradient">Pay {label} link &amp; QR</span>
+            <span className="h-gradient">Park Adventure Pass · {label}</span>
           </h1>
           <p className="mt-2 text-[var(--ink-soft)]">
-            Anyone who opens this link or scans the QR is taken straight to a
-            secure Stripe checkout to pay {label}. No account needed. Payments
-            appear in your Stripe dashboard.
+            For your live park presentations. Families scan the QR (or open
+            the link) and go straight to a secure Stripe checkout to pay the
+            {label} Park Adventure Pass. No account needed. Payments appear in
+            your Stripe dashboard.
           </p>
           <p className="mt-3 break-all rounded-xl bg-white/10 p-3 font-mono text-sm">
             {url}
@@ -53,7 +54,8 @@ export function PayQrClient({ url, label }: { url: string; label: string }) {
 
       <section className="qr-card mx-auto my-6 flex max-w-md flex-col items-center gap-4 rounded-3xl bg-white p-8 text-center text-[#1a0f3a]">
         <h2 className="h-display text-3xl">Ms. Feather Pop</h2>
-        <p className="text-lg font-bold">Scan to pay {label}</p>
+        <p className="text-xl font-bold">🌳 Park Adventure Pass 🌳</p>
+        <p className="text-lg">Join the adventure for just {label}</p>
         <QRCodeSVG
           value={url}
           size={280}
@@ -62,7 +64,7 @@ export function PayQrClient({ url, label }: { url: string; label: string }) {
           level="H"
           marginSize={2}
         />
-        <p className="text-sm">📷 Point your phone camera at the code</p>
+        <p className="text-sm">📷 Scan with your phone camera to pay · Thank you for your support!</p>
       </section>
     </>
   );

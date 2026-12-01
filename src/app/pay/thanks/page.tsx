@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Thank you" };
+export const metadata = { title: "Park Adventure Pass" };
 
 export default async function PayThanksPage({
   searchParams,
@@ -17,13 +17,13 @@ export default async function PayThanksPage({
         </div>
         <h1 className="h-display mt-3 text-3xl">
           <span className="h-gradient">
-            {canceled ? "Payment canceled" : "Thank you!"}
+            {canceled ? "Payment canceled" : "You're in! 🪶"}
           </span>
         </h1>
         <p className="mt-2 text-[var(--ink-soft)]">
           {canceled
             ? "No charge was made. You can try again any time."
-            : "Your $1 payment went through. Ms. Feather Pop says thank you!"}
+            : "Your Park Adventure Pass is paid. Thank you for supporting Ms. Feather Pop. Enjoy the adventure!"}
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           {canceled ? (
