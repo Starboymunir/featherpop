@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/cron/weekly-leaderboard", "schedule": "10 0 * * 1" }
+  ]
+}

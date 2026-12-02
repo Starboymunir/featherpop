@@ -192,7 +192,7 @@ export async function submitFoundWordAction(args: {
       }
     | null = null;
   try {
-    const result = await recordWordsFoundAction(1);
+    const result = await recordWordsFoundAction(1, undefined, { parkHunt: true });
     if (result?.hatched) hatched = result.hatched;
     if (result?.crackJustCrossed) crackJustCrossed = result.crackJustCrossed;
   } catch (err) {
@@ -382,7 +382,7 @@ export async function findWordAtStationAction(args: {
       }
     | null = null;
   try {
-    const result = await recordWordsFoundAction(1);
+    const result = await recordWordsFoundAction(1, undefined, { parkHunt: true });
     if (result?.hatched) hatched = result.hatched;
     if (result?.crackJustCrossed) crackJustCrossed = result.crackJustCrossed;
   } catch (err) {

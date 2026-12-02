@@ -10814,3 +10814,52 @@ a.progress-badge-v2 {
   border-radius: 0.9rem;
   border-bottom: 0;
 }
+
+/* ── Leaderboards (/leaderboard) ───────────────────────────── */
+.lb-page { max-width: 40rem; margin: 0 auto; }
+.lb-header { text-align: center; margin-bottom: 1rem; }
+.lb-tabs { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.lb-tab {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.55rem 1rem; border-radius: 999px; font-weight: 800;
+  background: white; color: var(--purple-deep);
+  box-shadow: 0 2px 0 rgba(61, 26, 163, 0.12);
+}
+.lb-tab.is-active { background: linear-gradient(135deg, #a76bff, #6a2dff); color: white; }
+.lb-card { padding: 1rem; }
+.lb-sub { color: var(--ink-soft); margin: 0 0 0.75rem; line-height: 1.5; }
+.lb-locked {
+  background: #fff6d6; border: 2px solid #ffd14a; border-radius: 1rem;
+  padding: 0.7rem 0.9rem; margin-bottom: 0.75rem;
+}
+.lb-empty { text-align: center; padding: 1.5rem 0.5rem; color: var(--ink-soft); }
+.lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.lb-row {
+  display: grid; grid-template-columns: 2.4rem 2.75rem minmax(0, 1fr) auto;
+  align-items: center; gap: 0.6rem;
+  padding: 0.45rem 0.75rem; border-radius: 1rem;
+  background: color-mix(in srgb, var(--purple) 5%, white);
+}
+.lb-row.is-top-1 { background: linear-gradient(90deg, #fff3c4, #fffaf0); }
+.lb-row.is-top-2 { background: linear-gradient(90deg, #eef1f7, #fafbff); }
+.lb-row.is-top-3 { background: linear-gradient(90deg, #ffe4cf, #fff8f2); }
+.lb-row.is-me { outline: 3px solid #a76bff; }
+.lb-rank { font-weight: 800; font-size: 1.15rem; text-align: center; color: var(--purple-deep); }
+.lb-row.is-top .lb-rank { font-size: 1.6rem; }
+.lb-avatar { width: 2.75rem; height: 2.75rem; object-fit: contain; border-radius: 999px; background: white; }
+.lb-name { font-family: var(--font-baloo), sans-serif; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-you { margin-left: 0.4rem; font-style: normal; font-size: 0.7rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: #a76bff; color: white; vertical-align: middle; }
+.lb-score { font-weight: 800; color: var(--purple-deep); white-space: nowrap; }
+.lb-score small { font-weight: 600; color: var(--ink-soft); }
+.lb-gap { text-align: center; color: var(--ink-soft); }
+.lb-winners { margin-top: 1rem; padding: 0.8rem 0.9rem; border-radius: 1rem; background: #fffaf0; border: 2px dashed #ffd14a; }
+.lb-winners ul { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.25rem; }
+.lb-owner { margin-top: 1rem; font-size: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 1rem; background: color-mix(in srgb, #ff9a3a 10%, white); }
+.lb-settle { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-left: 0.4rem; }
+.lb-settle-msg { font-weight: 700; }
+.lb-win-card {
+  display: flex; gap: 0.9rem; align-items: center;
+  background: linear-gradient(135deg, #fff3c4, #ffe0f0);
+  border: 3px solid #ffd14a;
+}
+.lb-win-medal { font-size: 3rem; line-height: 1; }

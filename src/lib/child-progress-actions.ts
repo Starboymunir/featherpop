@@ -25,6 +25,7 @@ import { Mission, getMission } from "@/lib/missions";
 import { getActiveChildId } from "@/lib/active-child-server";
 import { isOwnerUser } from "@/lib/owner";
 import { explorerLevel } from "@/lib/explorer-level";
+import { weekKey } from "@/lib/park-hunt";
 import {
   hashSeed,
   rngFromSeed,
@@ -344,6 +345,9 @@ export async function recordWordsFoundAction(
   // (e.g. Letter Pop's "5 words = 1 feather"). The Golden Feather bonus is
   // always applied on top, regardless of this value.
   feathersToAward?: number,
+  // Park Hunt passes { parkHunt: true } so the find also counts toward the
+  // monthly Park Hunt leaderboard.
+  opts?: { parkHunt?: boolean },
 ): Promise<WordRecordResult | null> {
   if (!Number.isFinite(count) || count <= 0) return null;
   const childId = await getActiveChildId();
@@ -431,6 +435,22 @@ export async function recordWordsFoundAction(
   const goldenFeatherJustEarned =
     wordsThisMonth >= GOLDEN_FEATHER_GOAL && !alreadyEarnedThisMonth;
 
+  // Weekly leaderboard counter. On rollover, keep the finished week in
+  // prevWeek so Monday's settlement can still rank it.
+  const wk = weekKey();
+  const sameWeek = prev.weekKey === wk;
+  const wordsThisWeek = (sameWeek ? prev.wordsThisWeek ?? 0 : 0) + Math.floor(count);
+  const prevWeek =
+    !sameWeek && prev.weekKey
+      ? { key: prev.weekKey, words: prev.wordsThisWeek ?? 0 }
+      : prev.prevWeek;
+
+  // Monthly Park Hunt leaderboard counter.
+  const parkHuntSameMonth = prev.parkHuntMonthKey === mk;
+  const parkHuntThisMonth = opts?.parkHunt
+    ? (parkHuntSameMonth ? prev.parkHuntThisMonth ?? 0 : 0) + Math.floor(count)
+    : prev.parkHuntThisMonth;
+
   // Explorer Level up? (based on cumulative words, so it only climbs.)
   const prevLevel = explorerLevel(prevWords);
   const newLevel = explorerLevel(nextWords);
@@ -445,6 +465,11 @@ export async function recordWordsFoundAction(
     wordsFound: nextWords,
     wordsThisMonth,
     monthKey: mk,
+    wordsThisWeek,
+    weekKey: wk,
+    prevWeek,
+    parkHuntThisMonth,
+    parkHuntMonthKey: opts?.parkHunt ? mk : prev.parkHuntMonthKey,
     goldenFeatherMonths: goldenFeatherJustEarned
       ? [mk, ...(prev.goldenFeatherMonths ?? [])]
       : prev.goldenFeatherMonths,
@@ -985,4 +1010,21 @@ export async function adminSeedAction(
   });
   revalidatePath("/admin");
   return { ok: true, newValue };
+}
+
+/** Hide the active child's leaderboard win celebration card(s). */
+export async function markLeaderboardWinsSeenAction(): Promise<void> {
+  const childId = await getActiveChildId();
+  if (!childId) return;
+  const user = await currentUser();
+  if (!user) return;
+  const map = readMap(user.privateMetadata);
+  const prev = map[childId];
+  if (!prev?.leaderboardWins?.some((w) => !w.seen)) return;
+  const next: ChildProgress = {
+    ...prev,
+    leaderboardWins: prev.leaderboardWins.map((w) => ({ ...w, seen: true })),
+  };
+  await writeMap({ ...map, [childId]: next });
+  revalidatePath("/", "layout");
 }

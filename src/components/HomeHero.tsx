@@ -7,6 +7,7 @@ import { Play, Sparkles } from "lucide-react";
 import { useActiveChild } from "@/lib/use-active-child";
 import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
 import { DailyGiftCard } from "@/components/DailyGiftCard";
+import { LeaderboardWinCard } from "@/components/leaderboard/LeaderboardWinCard";
 import { ExplorerLevelBar } from "@/components/ExplorerLevelBar";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
 import { useMembership } from "@/lib/use-membership";
@@ -93,6 +94,8 @@ export function HomeHero() {
 
       <ExplorerLevelBar />
 
+      <LeaderboardWinCard />
+
       <DailyGiftCard />
 
       <button
@@ -112,6 +115,9 @@ export function HomeHero() {
       <div className="home-secondary-links">
         <Link href="/progress" className="home-secondary-link">
           <span aria-hidden>📊</span> My Progress
+        </Link>
+        <Link href="/leaderboard" className="home-secondary-link">
+          <span aria-hidden>🏆</span> Leaderboard
         </Link>
         <Link href="/membership" className="home-secondary-link is-gold">
           <span aria-hidden>👑</span> Membership

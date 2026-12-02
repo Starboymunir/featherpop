@@ -165,6 +165,28 @@ export interface ChildProgress {
   musicBonusDates?: string[];
   // Days (YYYY-MM-DD) the child opened the Daily Gift — one per day.
   dailyGiftDates?: string[];
+
+  // Weekly leaderboard (all words, Mon–Sun). weekKey = Monday's YYYY-MM-DD
+  // (park-hunt weekKey()). On rollover the finished week is kept in
+  // prevWeek so the Monday settlement can still read it.
+  wordsThisWeek?: number;
+  weekKey?: string;
+  prevWeek?: { key: string; words: number };
+  // Monthly Park Hunt leaderboard — words found by scanning station QRs.
+  parkHuntThisMonth?: number;
+  parkHuntMonthKey?: string; // YYYY-MM
+  // Weekly leaderboard prizes won (newest first). seen=false → show the
+  // celebration card on Home until the child dismisses it.
+  leaderboardWins?: LeaderboardWin[];
+}
+
+export interface LeaderboardWin {
+  week: string; // weekKey of the week won
+  place: 1 | 2 | 3;
+  words: number;
+  feathers: number;
+  at: number;
+  seen?: boolean;
 }
 
 export const defaultChildProgress: ChildProgress = {

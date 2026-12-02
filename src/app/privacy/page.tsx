@@ -43,7 +43,9 @@ export default function PrivacyPage() {
           <li>
             <strong>Child profiles:</strong> a nickname and a chosen cartoon
             avatar that the parent sets up. A nickname does not need to be a
-            real name.
+            real name. The nickname, avatar and word count can appear on the
+            in-app leaderboards that other families see — never a real name,
+            photo or contact details.
           </li>
           <li>
             <strong>Game progress:</strong> words found, feathers, eggs

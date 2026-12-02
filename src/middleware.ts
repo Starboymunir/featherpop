@@ -17,6 +17,8 @@ const isPublic = createRouteMatcher([
   "/pay(.*)",
   // Play Store requires the privacy policy to be readable without an account.
   "/privacy(.*)",
+  // Vercel Cron (checks its own CRON_SECRET bearer token).
+  "/api/cron(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
