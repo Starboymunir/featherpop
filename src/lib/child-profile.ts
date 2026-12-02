@@ -178,6 +178,12 @@ export interface ChildProgress {
   // Weekly leaderboard prizes won (newest first). seen=false → show the
   // celebration card on Home until the child dismisses it.
   leaderboardWins?: LeaderboardWin[];
+
+  // Feather Pile (level game). pileLevel = the level to play next (1 = new
+  // player). pileStars = best stars per cleared level, one digit per level
+  // ("332" = levels 1–3) — a string keeps Clerk metadata small.
+  pileLevel?: number;
+  pileStars?: string;
 }
 
 export interface LeaderboardWin {

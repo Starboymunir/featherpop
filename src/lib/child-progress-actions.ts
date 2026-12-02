@@ -22,6 +22,7 @@ import {
   defaultChildProgress,
 } from "@/lib/child-profile";
 import { Mission, getMission } from "@/lib/missions";
+import { pileReward } from "@/lib/feather-pile";
 import { getActiveChildId } from "@/lib/active-child-server";
 import { isOwnerUser } from "@/lib/owner";
 import { explorerLevel } from "@/lib/explorer-level";
@@ -1027,4 +1028,57 @@ export async function markLeaderboardWinsSeenAction(): Promise<void> {
   };
   await writeMap({ ...map, [childId]: next });
   revalidatePath("/", "layout");
+}
+
+export interface PileLevelResult {
+  /** Feathers awarded now (0 on a replay). */
+  awarded: number;
+  firstClear: boolean;
+  /** The level to play next after this save. */
+  pileLevel: number;
+  pileStars: string;
+  featherPop: number;
+}
+
+/**
+ * The active child cleared Feather Pile `level` with `stars` (1–3). The
+ * first clear of a level unlocks the next one and pays its feather reward;
+ * replays only improve the saved stars. Levels can't be skipped.
+ */
+export async function completePileLevelAction(
+  level: number,
+  stars: number,
+): Promise<PileLevelResult | null> {
+  if (!Number.isInteger(level) || level < 1 || level > 5000) return null;
+  const childId = await getActiveChildId();
+  if (!childId) return null;
+  const user = await currentUser();
+  if (!user) return null;
+  const map = readMap(user.privateMetadata);
+  const prev = map[childId] ?? defaultChildProgress;
+
+  const unlocked = Math.max(1, prev.pileLevel ?? 1);
+  if (level > unlocked) return null;
+  const firstClear = level === unlocked;
+  const awarded = firstClear ? pileReward(level) : 0;
+
+  const earned = Math.max(1, Math.min(3, Math.floor(stars) || 1));
+  const digits = (prev.pileStars ?? "").padEnd(level, "0").split("");
+  digits[level - 1] = String(Math.max(earned, Number(digits[level - 1]) || 0));
+
+  const next: ChildProgress = {
+    ...prev,
+    featherPop: prev.featherPop + awarded,
+    pileLevel: firstClear ? level + 1 : unlocked,
+    pileStars: digits.join(""),
+  };
+  await writeMap({ ...map, [childId]: next });
+  revalidatePath("/", "layout");
+  return {
+    awarded,
+    firstClear,
+    pileLevel: next.pileLevel ?? 1,
+    pileStars: next.pileStars ?? "",
+    featherPop: next.featherPop,
+  };
 }
