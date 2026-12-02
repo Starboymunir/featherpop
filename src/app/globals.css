@@ -10866,9 +10866,41 @@ a.progress-badge-v2 {
 
 /* ============================================================
    Feather Pile (level game prototype — /sort/pile)
-   Reuses .sort-stage for the painted forest backdrop.
+
+   Art direction: a sticker book.
+   - Scenery (sky, sun, clouds, hills) is flat colour with NO outlines,
+     so it stays in the background. Its colours change every five levels
+     (a "world"), and hard levels get a fiery sky.
+   - Everything a child touches or reads is a "sticker": a thick ink
+     outline plus a hard drop edge, the same language as the feathers.
    ============================================================ */
 .pile-stage {
+  --pk-ink: #2a1466;
+  --pk-paper: #fffaf0;
+  /* Outline for text, built from shadows so it works in every browser. */
+  --pk-outline: 2px 0 0 var(--pk-ink), -2px 0 0 var(--pk-ink), 0 2px 0 var(--pk-ink), 0 -2px 0 var(--pk-ink),
+    1.5px 1.5px 0 var(--pk-ink), -1.5px 1.5px 0 var(--pk-ink), 1.5px -1.5px 0 var(--pk-ink), -1.5px -1.5px 0 var(--pk-ink);
+  --pk-outline-3: 3px 0 0 var(--pk-ink), 2.77px 1.15px 0 var(--pk-ink), 2.12px 2.12px 0 var(--pk-ink), 1.15px 2.77px 0 var(--pk-ink),
+    0 3px 0 var(--pk-ink), -1.15px 2.77px 0 var(--pk-ink), -2.12px 2.12px 0 var(--pk-ink), -2.77px 1.15px 0 var(--pk-ink),
+    -3px 0 0 var(--pk-ink), -2.77px -1.15px 0 var(--pk-ink), -2.12px -2.12px 0 var(--pk-ink), -1.15px -2.77px 0 var(--pk-ink),
+    0 -3px 0 var(--pk-ink), 1.15px -2.77px 0 var(--pk-ink), 2.12px -2.12px 0 var(--pk-ink), 2.77px -1.15px 0 var(--pk-ink);
+  /* World 1 — Sunrise Meadow */
+  --sky-top: #6fb1ff;
+  --sky-mid: #ffc0dc;
+  --sky-low: #ffe3ad;
+  --sun: #ffcf4d;
+  --sun-core: #fff6c4;
+  --ray: rgba(255, 255, 255, 0.3);
+  --hill-far: #c9a8ff;
+  --hill-mid: #a37cf0;
+  --hill-near: #7a4fd4;
+  --cloud: rgba(255, 255, 255, 0.9);
+  --dust: #ffffff;
+  --night: 0;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   height: calc(100dvh - 130px);
@@ -10876,105 +10908,256 @@ a.progress-badge-v2 {
   max-height: 880px;
   max-width: 560px;
   margin-inline: auto;
-  padding: 0.5rem 0.5rem 0.6rem;
-  gap: 0.35rem;
+  padding: 0.4rem 0.4rem 0.5rem;
+  gap: 0.3rem;
+  border: 3px solid var(--pk-ink);
+  border-radius: 1.6rem;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+  box-shadow: 0 7px 0 rgba(42, 20, 102, 0.55), 0 24px 48px rgba(61, 26, 163, 0.28);
   user-select: none;
   -webkit-user-select: none;
 }
+/* World 2 — Sky High */
+.pile-stage[data-world="day"] {
+  --sky-top: #1f7bff; --sky-mid: #58c0ff; --sky-low: #c9f3ff;
+  --sun: #ffe066; --sun-core: #fffbe0; --ray: rgba(255, 255, 255, 0.22);
+  --hill-far: #86e3c3; --hill-mid: #3fc79a; --hill-near: #1e9a78;
+}
+/* World 3 — Sunset Ridge */
+.pile-stage[data-world="sunset"] {
+  --sky-top: #5a2bd6; --sky-mid: #ff5fa2; --sky-low: #ffb65e;
+  --sun: #ff9a3d; --sun-core: #ffe9a8; --ray: rgba(255, 225, 150, 0.24);
+  --hill-far: #b23a9c; --hill-mid: #7d2a8f; --hill-near: #4a1f78;
+  --cloud: rgba(255, 222, 235, 0.85);
+}
+/* World 4 — Twilight Hills */
+.pile-stage[data-world="dusk"] {
+  --sky-top: #1f1b6b; --sky-mid: #6a3fd0; --sky-low: #f08fc0;
+  --sun: #ff9fd0; --sun-core: #ffe4f3; --ray: rgba(255, 190, 240, 0.15);
+  --hill-far: #5a3bb8; --hill-mid: #3d2a94; --hill-near: #281a6e;
+  --cloud: rgba(214, 196, 255, 0.6); --night: 0.75;
+}
+/* World 5 — Starry Night */
+.pile-stage[data-world="night"] {
+  --sky-top: #0b1040; --sky-mid: #1d2a7a; --sky-low: #4a3fb0;
+  --sun: #e9e2ff; --sun-core: #fffdf0; --ray: rgba(200, 210, 255, 0.12);
+  --hill-far: #2c3a8f; --hill-mid: #1e2a70; --hill-near: #131b52;
+  --cloud: rgba(170, 180, 255, 0.4); --night: 1;
+}
+/* Hard levels (every fifth): the sky catches fire, whatever the world. */
+.pile-stage.is-hard {
+  --sky-top: #2b0f52; --sky-mid: #b0266f; --sky-low: #ff8a3d;
+  --sun: #ff7a2f; --sun-core: #ffd98a; --ray: rgba(255, 170, 90, 0.24);
+  --hill-far: #7a1f5c; --hill-mid: #521648; --hill-near: #2f0e33;
+  --cloud: rgba(255, 190, 170, 0.5); --dust: #ffb347; --night: 0.4;
+  box-shadow: 0 0 0 3px #ff7a2f, 0 9px 0 2px rgba(120, 30, 20, 0.55), 0 24px 48px rgba(255, 110, 40, 0.35);
+}
 .pile-hud, .pile-field, .pile-tools, .pile-map { position: relative; z-index: 1; }
-.pile-stage.is-hard { box-shadow: 0 0 0 3px #ff8a3d, 0 20px 60px rgba(255, 110, 40, 0.3); }
 
-/* ---- HUD ---- */
+/* ---- Scenery ---- */
+.app-shell .pile-scene, .app-shell .pile-scene * { max-width: none; }
+.pile-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.pile-sky-stars { position: absolute; inset: 0; opacity: var(--night); }
+.pile-sky-stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
+  animation: pile-twinkle 3s ease-in-out infinite;
+}
+@keyframes pile-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+/* The sun sits behind the pile (behind the logo on the level trail), with slow rays. */
+.pile-sun { position: absolute; left: 50%; top: 43%; width: 0; height: 0; }
+.pile-stage.is-map .pile-sun { top: 24%; }
+.pile-sun-rays {
+  position: absolute;
+  left: -550px;
+  top: -550px;
+  width: 1100px;
+  height: 1100px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--ray) 0deg 8deg, transparent 8deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 10%, rgba(0, 0, 0, 0.5) 32%, transparent 60%);
+  mask-image: radial-gradient(circle, #000 10%, rgba(0, 0, 0, 0.5) 32%, transparent 60%);
+  will-change: transform;
+  animation: pile-spin 140s linear infinite;
+}
+@keyframes pile-spin {
+  100% { transform: rotate(360deg); }
+}
+.pile-sun-disc {
+  position: absolute;
+  left: -105px;
+  top: -105px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 36%, var(--sun-core), var(--sun) 72%);
+  box-shadow:
+    0 0 0 16px color-mix(in srgb, var(--sun) 34%, transparent),
+    0 0 0 36px color-mix(in srgb, var(--sun) 15%, transparent);
+  opacity: 0.9;
+}
+.pile-cloud { position: absolute; left: -170px; width: 120px; height: auto; fill: var(--cloud); animation: pile-drift 80s linear infinite; }
+.pile-cloud.is-a { top: 12%; animation-delay: -22s; }
+.pile-cloud.is-b { top: 30%; width: 84px; animation-duration: 105s; animation-delay: -70s; opacity: 0.8; }
+.pile-cloud.is-c { top: 55%; width: 150px; animation-duration: 130s; animation-delay: -100s; opacity: 0.7; }
+@keyframes pile-drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(780px); }
+}
+.pile-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 36%; display: block; }
+.pile-hills .is-far { fill: var(--hill-far); }
+.pile-hills .is-mid { fill: var(--hill-mid); }
+.pile-hills .is-near { fill: var(--hill-near); }
+
+/* ---- HUD: back button, level sign, magic-word bunting ---- */
 .pile-hud {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.1rem 0.25rem 0 0.15rem;
 }
 .pile-back {
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 4px;
   border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--ink);
-  box-shadow: 0 4px 10px rgba(26, 15, 58, 0.18);
+  border: 2.5px solid var(--pk-ink);
+  background: var(--pk-paper);
+  color: var(--pk-ink);
+  box-shadow: 0 4px 0 var(--pk-ink);
   cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.pile-level {
-  display: flex;
+.pile-back:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pk-ink); }
+.pile-sign {
+  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  margin-bottom: 4px;
+  padding: 0.18rem 0.22rem 0.18rem 0.65rem;
+  border: 2.5px solid var(--pk-ink);
+  border-radius: 0.95rem;
+  background: linear-gradient(180deg, #ffe98a, #ffc93c);
+  box-shadow: 0 4px 0 var(--pk-ink);
+  transform: rotate(-2deg);
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 1.15rem;
-  color: var(--ink);
+  line-height: 1;
   white-space: nowrap;
 }
-.pile-level > span {
-  padding: 0.3rem 0.8rem 0.2rem;
-  border-radius: 999px;
-  line-height: 1.1;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 10px rgba(26, 15, 58, 0.16);
-}
-.pile-hard {
-  display: inline-grid;
+.pile-sign small { padding-top: 0.1rem; font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--pk-ink); }
+.pile-sign b {
+  display: grid;
   place-items: center;
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  color: white;
-  background: linear-gradient(135deg, #ff8a3d, #ff3d6e);
-  box-shadow: 0 3px 8px rgba(255, 61, 110, 0.4);
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.12rem 0.4rem 0;
+  border-radius: 0.65rem;
+  font-size: 1.2rem;
+  color: #fff;
+  background: var(--pk-ink);
 }
-.pile-word { display: flex; gap: 3px; min-height: 1.7rem; }
-.pile-letter {
+.pile-sign.is-hard { padding-left: 0.45rem; background: linear-gradient(180deg, #ffb04a, #ff4a2e); }
+.pile-sign.is-hard small { color: #fff; text-shadow: 0 1.5px 0 rgba(42, 20, 102, 0.6); }
+.pile-sign svg { flex: none; color: #fff; fill: #ffe27a; transform-origin: 50% 90%; animation: pile-flicker 0.8s ease-in-out infinite; }
+@keyframes pile-flicker {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(1.2) rotate(5deg); }
+}
+/* Magic word: one flag per letter on a string of bunting; flags turn over as the pile shrinks. */
+.pile-word {
+  --flag: min(1.4rem, calc(11.2rem / var(--n, 5)));
+  position: relative;
+  justify-self: end;
+  display: flex;
+  gap: 2px;
+  min-height: 1.7rem;
+  padding-top: 5px;
+}
+.pile-word-string { position: absolute; left: -7px; top: 0; width: calc(100% + 14px); height: 10px; overflow: visible; }
+.app-shell .pile-word-string { max-width: none; }
+.pile-word-string path { fill: none; stroke: var(--pk-ink); stroke-width: 2; stroke-linecap: round; }
+.pile-flag {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  width: 1.3rem;
-  height: 1.7rem;
-  border-radius: 0.4rem;
+  width: var(--flag);
+  height: calc(var(--flag) * 1.5);
+  padding-bottom: calc(var(--flag) * 0.34);
+  background: var(--pk-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 68%, 50% 100%, 0 68%);
+  transform: translateY(calc(var(--sag, 0px) - 4px)) rotate(var(--tilt, 0deg));
+  transform-origin: 50% 0;
+}
+.pile-flag::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: #7a63d6;
+  clip-path: inherit;
+}
+.pile-flag b {
+  position: relative;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 0.95rem;
-  color: rgba(26, 15, 58, 0.35);
-  background: rgba(255, 255, 255, 0.6);
-  border: 1.5px dashed rgba(106, 45, 255, 0.4);
+  font-size: calc(var(--flag) * 0.7);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.7);
 }
-.pile-letter.is-on {
-  color: var(--ink);
-  background: linear-gradient(180deg, #fff6c9, var(--gold));
-  border: 1.5px solid var(--gold-deep);
-  animation: pile-letter-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.6) both;
-}
-@keyframes pile-letter-in {
-  0% { transform: scale(0.3) rotate(-18deg); }
-  100% { transform: scale(1) rotate(0); }
-}
-
-/* ---- Play field: goal row on top, the pile, the branch at the bottom ---- */
-.pile-field {
-  flex: 1 1 auto;
-  min-height: 0;
-  border-radius: 1.25rem;
-  background: radial-gradient(70% 55% at 50% 50%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08) 70%, transparent 100%);
+.pile-flag.is-on { animation: pile-flag-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.5) both; }
+.pile-flag.is-on b { color: var(--pk-ink); }
+.pile-flag.is-on::before { background: linear-gradient(180deg, #fff3b0, #ffd14a); }
+.pile-flag.is-on:nth-child(4n + 3)::before { background: linear-gradient(180deg, #ffd0e6, #ff8cc6); }
+.pile-flag.is-on:nth-child(4n)::before { background: linear-gradient(180deg, #d4f3ff, #8fdcff); }
+.pile-flag.is-on:nth-child(4n + 1)::before { background: linear-gradient(180deg, #d6ffe9, #8cf0bf); }
+@keyframes pile-flag-in {
+  0% { transform: translateY(calc(var(--sag, 0px) - 4px)) rotate(calc(var(--tilt, 0deg) - 50deg)) scale(0.4); }
+  55% { transform: translateY(calc(var(--sag, 0px) - 4px)) rotate(calc(var(--tilt, 0deg) + 16deg)) scale(1.2); }
+  100% { transform: translateY(calc(var(--sag, 0px) - 4px)) rotate(var(--tilt, 0deg)) scale(1); }
 }
 
-/* Drifting sparkles — keeps the scene alive between taps. */
-.pile-dust { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+/* ---- Play field: nests on the top twig, the pile, the branch at the bottom ---- */
+.pile-field { flex: 1 1 auto; min-height: 0; }
+/* One space left on the branch: a red glow rises from below. */
+.pile-field::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: -70px;
+  height: 170px;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(255, 50, 60, 0.75), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.app-shell .pile-field::after { max-width: none; }
+.pile-field.is-danger::after { opacity: 1; animation: pile-danger 0.7s ease-in-out infinite; }
+@keyframes pile-danger {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Drifting sparkles (embers on hard levels) keep the scene alive between taps. */
+.pile-dust { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .pile-dust i {
   position: absolute;
   bottom: -10px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.5) 40%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--dust) 0%, color-mix(in srgb, var(--dust) 50%, transparent) 40%, transparent 70%);
   opacity: 0;
   animation: pile-dust 10s linear infinite;
 }
@@ -10993,61 +11176,76 @@ a.progress-badge-v2 {
   100% { transform: translate(22px, -560px) scale(1.25); opacity: 0; }
 }
 
-/* Goal row: one counter per feather design — how many are still to send home. */
-.pile-goal {
+/* Goals: one nest per feather design. The feather stands in its nest; the badge counts how many are still to come home. */
+.app-shell .pile-goal, .app-shell .pile-goal * { max-width: none; }
+.pile-goal { position: absolute; top: 0; pointer-events: none; }
+.pile-nest { position: absolute; left: 3%; bottom: -3px; display: block; width: 94%; height: auto; aspect-ratio: 60 / 26; overflow: visible; }
+.pile-nest.is-front { filter: drop-shadow(0 3px 0 rgba(42, 20, 102, 0.3)); }
+.pile-goal-art {
   position: absolute;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 4px 10px rgba(26, 15, 58, 0.18), inset 0 -2px 0 rgba(26, 15, 58, 0.07);
-  pointer-events: none;
-  transition: background 300ms ease;
+  left: 50%;
+  bottom: 18%;
+  height: 84%;
+  aspect-ratio: 2 / 3;
+  translate: -50% 0;
+  rotate: var(--lean, -7deg);
+  transform-origin: 50% 100%;
 }
-.pile-goal-art { display: block; height: 88%; aspect-ratio: 2 / 3; flex: none; }
 .pile-goal-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pile-goal-art.is-pop { animation: pile-goal-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5); }
 @keyframes pile-goal-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.4) rotate(-10deg); }
-  100% { transform: scale(1); }
+  0% { scale: 1; }
+  40% { scale: 1.4; }
+  100% { scale: 1; }
+}
+.pile-goal.is-done .pile-goal-art { animation: pile-goal-home 1.4s ease-in-out infinite alternate; }
+@keyframes pile-goal-home {
+  0% { rotate: -9deg; }
+  100% { rotate: 9deg; }
 }
 .pile-goal b {
-  min-width: 1rem;
+  position: absolute;
+  right: -3px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0.1rem 0.26rem 0;
+  border: 2px solid var(--pk-ink);
+  border-radius: 999px;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   line-height: 1;
-  text-align: center;
-  color: var(--ink);
+  color: var(--pk-ink);
+  background: var(--pk-paper);
+  box-shadow: 0 2px 0 var(--pk-ink);
 }
-.pile-goal.is-done { background: linear-gradient(135deg, #e3fff0, #a6f2cf); }
-.pile-goal.is-done b { color: #0b8a5e; }
+.pile-goal.is-done b { background: #5ee6a8; }
 
-/* The branch feathers perch on, and the faint outlines of its seven spaces. */
-.app-shell .pile-branch { max-width: none; }
-.pile-branch {
+/* The top twig, the branch feathers perch on, and the faint outlines of its seven spaces. */
+.app-shell .pile-branch, .app-shell .pile-twig, .app-shell .pile-sprig { max-width: none; }
+.pile-branch, .pile-twig { position: absolute; left: -10px; overflow: visible; pointer-events: none; }
+.pile-branch { filter: drop-shadow(0 5px 0 rgba(42, 20, 102, 0.3)); }
+.pile-twig { left: -8px; filter: drop-shadow(0 3px 0 rgba(42, 20, 102, 0.22)); }
+.pile-sprig { position: absolute; width: 38px; height: 28px; overflow: visible; pointer-events: none; }
+.pile-sprig.is-twig { transform: scaleX(-1) rotate(6deg); }
+.pile-sprig.is-tip { transform: rotate(14deg); }
+.pile-ghost {
   position: absolute;
-  left: 0;
-  overflow: visible;
+  color: rgba(255, 255, 255, 0.95);
   pointer-events: none;
-  filter: drop-shadow(0 6px 5px rgba(61, 34, 12, 0.38));
+  filter: drop-shadow(0 1.5px 0 rgba(42, 20, 102, 0.45));
+  transition: color 250ms ease;
 }
-.pile-ghost { position: absolute; color: rgba(255, 255, 255, 0.92); pointer-events: none; transition: color 250ms ease; }
 .pile-ghost svg { display: block; width: 130%; height: 130%; margin: -15% 0 0 -15%; overflow: visible; }
-.pile-field.is-warn .pile-ghost { color: #ffd166; }
-.pile-field.is-danger .pile-ghost { color: #ff6b6b; animation: pile-ghost-danger 0.7s ease-in-out infinite; }
+.app-shell .pile-ghost svg { max-width: none; }
+.pile-field.is-warn .pile-ghost { color: #ffd84d; }
+.pile-field.is-danger .pile-ghost { color: #ff5c6c; animation: pile-ghost-danger 0.7s ease-in-out infinite; }
 @keyframes pile-ghost-danger {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.09); }
-}
-.pile-field.is-danger { animation: pile-field-danger 0.7s ease-in-out infinite; }
-@keyframes pile-field-danger {
-  0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 77, 77, 0); }
-  50% { box-shadow: inset 0 -26px 34px -18px rgba(255, 77, 77, 0.75); }
+  50% { transform: scale(1.1); }
 }
 
 /* ---- Feathers ---- */
@@ -11113,20 +11311,6 @@ a.progress-badge-v2 {
   0%, 100% { transform: rotate(var(--rot)) scale(1); filter: none; }
   50% { transform: rotate(var(--rot)) scale(1.14); filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px var(--glow)); }
 }
-.pile-tile-hand {
-  position: absolute;
-  left: 50%;
-  top: 58%;
-  font-size: 1.9rem;
-  line-height: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 3px rgba(26, 15, 58, 0.35));
-  animation: pile-hand 0.9s ease-in-out infinite;
-}
-@keyframes pile-hand {
-  0%, 100% { transform: translate(-10%, 18%); }
-  50% { transform: translate(-10%, 0); }
-}
 .pile-tile.is-matched .pile-feather {
   animation: pile-match 0.3s ease both;
   filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 11px var(--glow));
@@ -11148,15 +11332,49 @@ a.progress-badge-v2 {
   50% { transform: rotate(180deg) scale(0.5); }
   100% { transform: rotate(calc(var(--rot) + 360deg)) scale(1); }
 }
+/* "Tap this one": a chunky arrow bounces above the hinted feather. */
+.pile-hint-arrow {
+  position: absolute;
+  left: 50%;
+  top: -22%;
+  width: 2.3rem;
+  height: 2.4rem;
+  margin-left: -1.15rem;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgba(42, 20, 102, 0.45));
+  animation: pile-arrow 0.8s ease-in-out infinite;
+}
+@keyframes pile-arrow {
+  0%, 100% { transform: translateY(-7px); }
+  50% { transform: translateY(4px); }
+}
 
-/* ---- Effects: sparkle burst + praise word when three fly home ---- */
+/* ---- Effects: ring + sparkle burst and a praise sticker when three fly home ---- */
+.app-shell .pile-burst *, .app-shell .pile-burst::before { max-width: none; }
 .pile-burst { position: absolute; width: 0; height: 0; z-index: 320; pointer-events: none; }
+.pile-burst::before {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  box-shadow: 0 0 0 3px var(--tint, var(--gold));
+  animation: pile-ring 0.55s ease-out forwards;
+}
+@keyframes pile-ring {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
 .pile-burst i {
   position: absolute;
-  left: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
   background: var(--tint, var(--gold));
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   animation: pile-spark 0.7s ease-out forwards;
@@ -11166,90 +11384,225 @@ a.progress-badge-v2 {
 @keyframes pile-spark {
   0% { transform: rotate(var(--a)) translateY(0) scale(0.3); opacity: 1; }
   65% { opacity: 1; }
-  100% { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(1.15); opacity: 0; }
+  100% { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(1.2); opacity: 0; }
 }
 .pile-praise {
   position: absolute;
   z-index: 330;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 1.7rem;
+  font-size: 2.1rem;
   line-height: 1;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   color: #fff;
-  -webkit-text-stroke: 5px var(--purple-deep);
-  paint-order: stroke fill;
-  text-shadow: 0 3px 0 rgba(26, 15, 58, 0.25);
+  text-shadow: var(--pk-outline-3), 0 6px 0 var(--pk-ink);
   pointer-events: none;
-  animation: pile-praise 0.9s ease-out forwards;
+  animation: pile-praise 0.95s ease-out forwards;
 }
+.pile-praise:nth-of-type(even) { color: #ffe066; }
 @keyframes pile-praise {
-  0% { transform: translate(-50%, -30%) scale(0.4) rotate(-6deg); opacity: 0; }
-  22% { transform: translate(-50%, -110%) scale(1.18) rotate(3deg); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translate(-50%, -210%) scale(1) rotate(0deg); opacity: 0; }
+  0% { transform: translate(-50%, -30%) scale(0.3) rotate(-10deg); opacity: 0; }
+  20% { transform: translate(-50%, -120%) scale(1.25) rotate(-5deg); opacity: 1; }
+  32% { transform: translate(-50%, -125%) scale(1) rotate(-4deg); }
+  72% { opacity: 1; }
+  100% { transform: translate(-50%, -215%) scale(1) rotate(-4deg); opacity: 0; }
 }
 
+/* Tutorial tip: a speech sticker under the nests. */
 .pile-tip {
   position: absolute;
   left: 50%;
   z-index: 250;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   width: max-content;
-  max-width: 92%;
+  max-width: 94%;
   margin: 0;
-  padding: 0.35rem 0.8rem;
-  border-radius: 999px;
+  padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+  border: 2.5px solid var(--pk-ink);
+  border-radius: 1rem;
   transform: translateX(-50%);
   font-weight: 700;
   font-size: 0.82rem;
   line-height: 1.2;
-  text-align: center;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 6px 14px rgba(26, 15, 58, 0.18);
+  text-align: left;
+  color: var(--pk-ink);
+  background: var(--pk-paper);
+  box-shadow: 0 4px 0 var(--pk-ink);
   pointer-events: none;
-  animation: pile-tip-in 0.4s ease both;
+  animation: pile-tip-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.pile-tip svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0.28rem;
+  border: 2px solid var(--pk-ink);
+  border-radius: 50%;
+  color: var(--pk-ink);
+  background: linear-gradient(180deg, #fff3b0, #ffd14a);
 }
 @keyframes pile-tip-in {
-  0% { opacity: 0; transform: translate(-50%, -8px); }
-  100% { opacity: 1; transform: translate(-50%, 0); }
+  0% { opacity: 0; transform: translate(-50%, -10px) scale(0.9); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
-/* ---- Helpers ---- */
-.pile-tools { display: flex; justify-content: center; gap: 0.6rem; }
+/* Level intro: a banner swoops across the pile as each level starts. */
+.pile-intro {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 350;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: max-content;
+  padding: 0.6rem 1.5rem 0.45rem;
+  border: 3px solid var(--pk-ink);
+  border-radius: 1.1rem;
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(180deg, #ff6fb5, #c93cff);
+  box-shadow: 0 7px 0 var(--pk-ink);
+  pointer-events: none;
+  animation: pile-intro 1.9s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+.app-shell .pile-intro, .app-shell .pile-intro * { max-width: none; }
+.pile-intro small { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 1.5px 0 rgba(42, 20, 102, 0.55); }
+.pile-intro strong { font-size: 2.1rem; letter-spacing: 0.04em; text-transform: uppercase; text-shadow: var(--pk-outline), 0 5px 0 var(--pk-ink); }
+.pile-intro.is-hard { background: linear-gradient(180deg, #ffb04a, #ff4a2e); }
+@keyframes pile-intro {
+  0% { transform: translate(-50%, -50%) translateX(-620px) rotate(-9deg); }
+  16% { transform: translate(-50%, -50%) rotate(-3deg) scale(1.08); }
+  23%, 76% { transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
+  100% { transform: translate(-50%, -50%) translateX(620px) rotate(5deg); visibility: hidden; }
+}
+
+/* ---- Helpers: chunky tool buttons with a count badge ---- */
+.pile-tools { display: flex; justify-content: center; gap: 1.1rem; padding: 0.15rem 0 0.3rem; }
 .pile-tool {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 2.6rem;
-  padding: 0 1.9rem 0 0.9rem;
-  border-radius: 999px;
-  border: none;
+  gap: 0.4rem;
+  min-height: 2.7rem;
+  padding: 0.1rem 1.2rem 0 0.9rem;
+  border: 2.5px solid var(--pk-ink);
+  border-radius: 1rem;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 0.95rem;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 5px 12px rgba(26, 15, 58, 0.18), inset 0 -3px 0 rgba(0, 0, 0, 0.08);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(42, 20, 102, 0.5);
+  box-shadow: 0 5px 0 var(--pk-ink);
   cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 200ms ease, opacity 200ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.pile-tool:disabled { opacity: 0.5; cursor: not-allowed; }
-.pile-tool:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+.pile-tool.is-undo { background: linear-gradient(180deg, #6fd3ff, #2f9bff); }
+.pile-tool.is-shuffle { background: linear-gradient(180deg, #ff7cc0, #d63cf0); }
+.pile-tool > svg { filter: drop-shadow(0 2px 0 rgba(42, 20, 102, 0.5)); }
+.pile-tool:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--pk-ink); }
+.pile-tool:disabled { filter: grayscale(0.8); opacity: 0.62; cursor: not-allowed; }
 .pile-tool-count {
   position: absolute;
-  right: 0.4rem;
-  top: 50%;
-  transform: translateY(-50%);
+  right: -0.65rem;
+  top: -0.65rem;
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 50%;
-  font-size: 0.72rem;
-  color: white;
-  background: var(--purple);
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.1rem 0.3rem 0;
+  border: 2px solid var(--pk-ink);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--pk-ink);
+  text-shadow: none;
+  background: linear-gradient(180deg, #fff3b0, #ffd14a);
+  box-shadow: 0 2px 0 var(--pk-ink);
 }
+
+/* ---- Sticker buttons and chips (cards + level trail) ---- */
+.pile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.12rem 1.1rem 0;
+  border: 2.5px solid var(--pk-ink);
+  border-radius: 1rem;
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--pk-ink);
+  background: var(--pk-paper);
+  box-shadow: 0 5px 0 var(--pk-ink);
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pile-btn > svg { flex: none; }
+.pile-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--pk-ink); }
+.pile-btn.is-gold { background: linear-gradient(180deg, #ffe98a, #ffc530); }
+.pile-btn.is-sky { color: #fff; text-shadow: 0 2px 0 rgba(42, 20, 102, 0.5); background: linear-gradient(180deg, #6fd3ff, #2f9bff); }
+.pile-btn.is-sky svg { filter: drop-shadow(0 2px 0 rgba(42, 20, 102, 0.5)); }
+.pile-btn.is-big { min-height: 3.3rem; border-width: 3px; font-size: 1.35rem; letter-spacing: 0.05em; text-transform: uppercase; box-shadow: 0 6px 0 var(--pk-ink); }
+.pile-btn.is-bob { animation: pile-bob 1.3s ease-in-out infinite; }
+.pile-btn.is-bob:active { animation: none; }
+@keyframes pile-bob {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.04; }
+}
+.pile-link {
+  padding: 0.25rem 0.9rem;
+  border: 0;
+  background: none;
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.65rem 0.14rem;
+  border: 2px solid var(--pk-ink);
+  border-radius: 999px;
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  font-size: 0.76rem;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pk-ink);
+  background: var(--pk-paper);
+  box-shadow: 0 3px 0 var(--pk-ink);
+}
+.pile-chip b { color: #c21fb4; }
+.pile-chip.is-gold { background: linear-gradient(180deg, #fff3b0, #ffd14a); }
+.pile-chip.is-gold svg { fill: #ff9f1a; color: var(--pk-ink); }
+.pile-chip.is-hot { color: #fff; text-shadow: 0 1.5px 0 rgba(42, 20, 102, 0.6); background: linear-gradient(180deg, #ffb04a, #ff4a2e); }
+.pile-chip.is-hot svg { fill: #ffe27a; }
+.pile-chip svg.pile-chip-feather { width: 0.8rem; height: 1.2rem; margin: -0.3rem 0 -0.2rem; overflow: visible; rotate: 16deg; }
+.app-shell .pile-chip svg, .app-shell .pile-reward svg { max-width: none; }
 
 /* ---- Win / try-again cards ---- */
 .pile-stage > .pile-overlay {
@@ -11259,8 +11612,10 @@ a.progress-badge-v2 {
   display: grid;
   place-items: center;
   padding: 0.9rem;
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(4px);
+  overflow: hidden;
+  background: rgba(28, 12, 78, 0.68);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   animation: pile-overlay-in 0.3s ease both;
 }
 .pile-stage > .pile-overlay.is-late { animation-delay: 0.5s; }
@@ -11268,81 +11623,203 @@ a.progress-badge-v2 {
   0% { opacity: 0; }
   100% { opacity: 1; }
 }
+/* Winning: golden rays turn slowly behind the card. */
+.app-shell .pile-overlay::before { max-width: none; }
+.pile-overlay.is-win::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 1100px;
+  height: 1100px;
+  margin: -550px 0 0 -550px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 90, 0.5) 0deg 9deg, transparent 9deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 28%, transparent 56%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 28%, transparent 56%);
+  animation: pile-spin 40s linear infinite;
+}
 .pile-card {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 0.5rem;
-  width: min(22rem, 100%);
-  padding: 1.1rem 1rem 1rem;
-  border-radius: 1.6rem;
+  width: min(21.5rem, 100%);
+  padding: 1.6rem 1rem 0.7rem;
+  border: 3px solid var(--pk-ink);
+  border-radius: 1.5rem;
   text-align: center;
-  background: white;
-  box-shadow: 0 24px 50px -12px rgba(61, 26, 163, 0.45), 0 4px 12px rgba(26, 15, 58, 0.1);
+  background: var(--pk-paper);
+  box-shadow: 0 8px 0 var(--pk-ink), 0 26px 40px rgba(10, 4, 40, 0.45);
   animation: pile-card-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
   animation-delay: inherit;
 }
+.pile-card.is-win { margin-top: 2.6rem; }
 @keyframes pile-card-in {
   0% { transform: translateY(24px) scale(0.85); opacity: 0; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
-.pile-card p { margin: 0; color: var(--ink-soft); font-weight: 600; }
-.pile-card-fan { display: flex; justify-content: center; height: 3.7rem; margin: -1.15rem 0 -0.15rem; }
-.pile-card-fan svg { height: 100%; width: auto; aspect-ratio: 2 / 3; overflow: visible; margin: 0 -0.55rem; transform-origin: 50% 95%; filter: drop-shadow(0 4px 4px rgba(26, 15, 58, 0.2)); }
-.pile-card-fan svg:nth-child(1) { transform: rotate(-24deg); }
-.pile-card-fan svg:nth-child(2) { transform: translateY(-0.35rem); z-index: 1; }
-.pile-card-fan svg:nth-child(3) { transform: rotate(24deg); }
-.pile-card-emoji { font-size: 2.6rem; line-height: 1; }
-.pile-card-actions { display: grid; gap: 0.5rem; width: 100%; margin-top: 0.35rem; }
-.pile-card-actions .btn { width: 100%; }
-.pile-stars { display: flex; gap: 0.3rem; }
-.pile-star { width: 2.7rem; height: 2.7rem; color: #d9d4ea; fill: #ece9f6; }
+.pile-card p { margin: 0; color: var(--ink-soft); font-weight: 700; }
+/* Ribbon banner across the top edge of a card. */
+.pile-ribbon { position: absolute; left: 50%; top: -1.2rem; z-index: 2; translate: -50% 0; white-space: nowrap; }
+.app-shell .pile-ribbon, .app-shell .pile-ribbon * { max-width: none; }
+.pile-ribbon > span {
+  position: relative;
+  display: block;
+  padding: 0.5rem 1.2rem 0.34rem;
+  border: 2.5px solid var(--pk-ink);
+  border-radius: 0.55rem;
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(42, 20, 102, 0.55);
+  background: linear-gradient(180deg, #ff6fb5, #c93cff);
+  box-shadow: 0 4px 0 var(--pk-ink);
+}
+.pile-ribbon > i { position: absolute; top: 0.5rem; width: 1.7rem; height: 100%; background: var(--pk-ink); }
+.pile-ribbon > i::before { content: ""; position: absolute; inset: 2.5px; background: #8f2fd0; clip-path: inherit; }
+.pile-ribbon > i:nth-child(1) { left: -1.05rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 30% 50%); }
+.pile-ribbon > i:nth-child(2) { right: -1.05rem; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
+.pile-ribbon.is-sky > span { background: linear-gradient(180deg, #7fd8ff, #2f9bff); }
+.pile-ribbon.is-sky > i::before { background: #1f6fd0; }
+/* The winning feathers fan out above the ribbon. */
+.app-shell .pile-card-fan, .app-shell .pile-card-fan * { max-width: none; }
+.pile-card-fan { position: absolute; left: 50%; top: -3.15rem; display: flex; justify-content: center; height: 3.5rem; translate: -50% 0; }
+.pile-card-fan svg { height: 100%; width: auto; aspect-ratio: 2 / 3; overflow: visible; margin: 0 -0.5rem; transform-origin: 50% 95%; }
+.pile-card-fan svg:nth-child(1) { transform: rotate(-26deg); }
+.pile-card-fan svg:nth-child(2) { transform: translateY(-0.4rem); z-index: 1; }
+.pile-card-fan svg:nth-child(3) { transform: rotate(26deg); }
+.pile-card-actions { display: grid; justify-items: center; gap: 0.65rem; width: 100%; margin-top: 0.25rem; }
+.pile-stars { display: flex; align-items: flex-end; gap: 0.1rem; margin-top: 0.15rem; }
+.pile-star { width: 2.6rem; height: 2.6rem; color: #b9aedb; fill: #e9e4f6; stroke-width: 1.8; }
+.pile-star:nth-child(1) { rotate: -12deg; }
+.pile-star:nth-child(2) { width: 3.3rem; height: 3.3rem; margin-bottom: 0.3rem; }
+.pile-star:nth-child(3) { rotate: 12deg; }
 .pile-star.is-on {
-  color: var(--gold-deep);
-  fill: var(--gold);
-  filter: drop-shadow(0 3px 0 rgba(240, 169, 0, 0.35));
+  color: var(--pk-ink);
+  fill: #ffd14a;
+  filter: drop-shadow(0 3px 0 var(--pk-ink));
   animation: pile-star-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.8) both;
 }
-.pile-star:nth-child(2) { transform: translateY(-6px); }
 @keyframes pile-star-in {
-  0% { scale: 0; rotate: -40deg; }
-  100% { scale: 1; rotate: 0deg; }
+  0% { scale: 0; }
+  100% { scale: 1; }
 }
-.pile-card p.pile-reward {
-  padding: 0.2rem 0.9rem;
-  border-radius: 999px;
+.pile-card-title {
+  margin: 0;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 1.05rem;
-  color: var(--ink);
-  background: linear-gradient(135deg, #fff3b0, var(--gold));
-}
-.pile-card p.pile-reward.is-quiet { background: var(--sky-1); font-size: 0.85rem; color: var(--ink-soft); }
-.pile-magic {
-  display: grid;
-  gap: 0.05rem;
-  width: 100%;
-  padding: 0.45rem 0.75rem 0.55rem;
-  border-radius: 1rem;
-  background: var(--cream);
-  border: 2px dashed color-mix(in srgb, var(--gold-deep) 70%, white);
-}
-.pile-magic span {
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--magenta) 70%, var(--ink));
-}
-.pile-magic strong {
-  font-family: var(--font-baloo), sans-serif;
-  font-weight: 800;
-  font-size: 1.9rem;
+  font-size: 1.95rem;
   line-height: 1;
-  letter-spacing: 0.08em;
-  background: linear-gradient(180deg, var(--magenta), var(--purple));
+  background: linear-gradient(135deg, var(--pink) 0%, var(--magenta) 55%, var(--purple) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+.pile-card-title.is-ink { background: none; color: var(--pk-ink); }
+.pile-card p.pile-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.95rem 0.12rem;
+  border: 2.5px solid var(--pk-ink);
+  border-radius: 999px;
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  color: var(--pk-ink);
+  background: linear-gradient(180deg, #fff3b0, #ffd14a);
+  box-shadow: 0 3px 0 var(--pk-ink);
+}
+.pile-reward svg { width: 0.95rem; height: 1.42rem; margin: -0.3rem 0 -0.2rem; overflow: visible; rotate: 16deg; }
+.pile-card p.pile-reward.is-quiet { font-size: 0.85rem; background: #dff3ff; }
+/* The magic word: a ticket with one tile per letter. */
+.pile-magic {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem 0.65rem;
+  border: 2.5px dashed #e0a100;
+  border-radius: 1rem;
+  background: #fff3c4;
+}
+.pile-magic > span {
+  font-family: var(--font-baloo), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a05a00;
+}
+.pile-magic-word {
+  --tile: min(2rem, calc((100% - 4px * (var(--n, 5) - 1)) / var(--n, 5)));
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+.pile-magic-word i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tile);
+  aspect-ratio: 1 / 1.12;
+  padding-top: 0.12rem;
+  border: 2px solid var(--pk-ink);
+  border-radius: 0.45rem;
+  font-family: var(--font-baloo), sans-serif;
+  font-style: normal;
+  font-weight: 800;
+  font-size: min(1.4rem, calc(15rem / var(--n, 5)));
+  line-height: 1;
+  color: var(--pk-ink);
+  background: #ffe98a;
+  box-shadow: 0 3px 0 var(--pk-ink);
+  animation: pile-letter-tile 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.6) both;
+}
+.pile-magic-word i:nth-child(odd) { rotate: -3deg; }
+.pile-magic-word i:nth-child(even) { rotate: 3deg; }
+.pile-magic-word i:nth-child(3n + 2) { background: #ffc4df; }
+.pile-magic-word i:nth-child(3n) { background: #bfeaff; }
+@keyframes pile-letter-tile {
+  0% { scale: 0; opacity: 0; }
+  100% { scale: 1; opacity: 1; }
+}
+/* Try-again card: the branch you filled, wobbling. */
+.app-shell .pile-fullbranch * { max-width: none; }
+.pile-fullbranch { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 3.7rem; margin-top: 0.35rem; padding: 0 0.7rem; }
+.pile-fullbranch svg {
+  position: relative;
+  z-index: 1;
+  height: 3.2rem;
+  width: auto;
+  aspect-ratio: 2 / 3;
+  margin: 0 -0.28rem;
+  overflow: visible;
+  transform-origin: 50% 95%;
+  animation: pile-wobble 0.7s ease-in-out infinite alternate;
+}
+.pile-fullbranch svg:nth-child(even) { animation-delay: -0.7s; }
+.pile-fullbranch > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2rem;
+  height: 0.75rem;
+  border: 2.5px solid #4a2a10;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #dba567 0 32%, #a8682f 32%);
+}
+@keyframes pile-wobble {
+  0% { rotate: -8deg; }
+  100% { rotate: 8deg; }
 }
 
 /* ---- Level trail ---- */
@@ -11352,116 +11829,148 @@ a.progress-badge-v2 {
   align-items: center;
   gap: 0.45rem;
   height: 100%;
-  padding: 0.5rem 0.5rem 0.25rem;
+  padding: 0.3rem 0.35rem 0.3rem;
   text-align: center;
+  overflow-x: hidden;
   overflow-y: auto;
 }
-.pile-map h1 { margin: 0; color: white; text-shadow: 0 3px 0 rgba(61, 26, 163, 0.55), 0 8px 18px rgba(26, 15, 58, 0.4); }
-.pile-crest { display: flex; justify-content: center; height: 3.6rem; flex: none; margin-bottom: -0.35rem; }
-.pile-crest svg { height: 100%; width: auto; aspect-ratio: 2 / 3; overflow: visible; margin: 0 -0.4rem; transform-origin: 50% 95%; animation: pile-sway 3.4s ease-in-out infinite; }
-.pile-crest svg:nth-child(1) { --rot: -22deg; }
-.pile-crest svg:nth-child(2) { --rot: 0deg; animation-delay: -1.1s; margin-top: -0.3rem; z-index: 1; }
-.pile-crest svg:nth-child(3) { --rot: 22deg; animation-delay: -2.2s; }
-.pile-map-head { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
-.pile-map-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
+.pile-map-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; flex: none; padding-bottom: 3px; }
+.pile-logo { position: relative; flex: none; padding-top: 2.5rem; }
+.app-shell .pile-crest, .app-shell .pile-crest * { max-width: none; }
+.pile-crest { position: absolute; left: 50%; top: 0; display: flex; justify-content: center; height: 4.2rem; translate: -50% 0; }
+.pile-crest svg { height: 100%; width: auto; aspect-ratio: 2 / 3; overflow: visible; margin: 0 0.15rem; transform-origin: 50% 95%; animation: pile-sway 3.4s ease-in-out infinite; }
+.pile-crest svg:nth-child(1) { --rot: -34deg; }
+.pile-crest svg:nth-child(2) { --rot: 0deg; animation-delay: -1.1s; margin-top: -0.45rem; z-index: 1; }
+.pile-crest svg:nth-child(3) { --rot: 34deg; animation-delay: -2.2s; }
+.pile-logo h1 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  rotate: -3deg;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 0.85rem;
-  color: var(--ink);
-  background: linear-gradient(135deg, #fff3b0, var(--gold));
+  line-height: 0.86;
+  text-transform: uppercase;
 }
-.pile-map-stars svg { fill: var(--gold-deep); color: var(--gold-deep); }
+.pile-logo h1 span { display: block; font-size: 2.2rem; letter-spacing: 0.04em; color: #fff; text-shadow: var(--pk-outline-3), 0 6px 0 var(--pk-ink); }
+.pile-logo h1 strong { display: block; font-size: 3.5rem; letter-spacing: 0.06em; color: #ffd14a; text-shadow: var(--pk-outline-3), 0 7px 0 var(--pk-ink); }
 /* The trail takes whatever height is left, so the Play button is always on screen. */
-.pile-trail { position: relative; width: min(20rem, 100%); flex: 1 1 auto; min-height: 15rem; }
-.pile-trail-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pile-trail { position: relative; width: min(20rem, 100%); flex: 1 1 auto; min-height: 11.5rem; margin-bottom: 1.25rem; }
+.pile-trail-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pile-trail-line polyline {
-  stroke: rgba(255, 255, 255, 0.95);
+  stroke: #fff;
   stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 2 13;
-  filter: drop-shadow(0 2px 2px rgba(26, 15, 58, 0.25));
+  stroke-dasharray: 1 13;
+  filter: drop-shadow(0 2px 0 rgba(42, 20, 102, 0.55));
 }
+.pile-trail-line polyline.is-walked { stroke: #ffd14a; stroke-dasharray: none; stroke-width: 6; }
 .pile-node {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  margin: -1.6rem 0 0 -1.6rem;
+  width: 3.3rem;
+  height: 3.3rem;
+  margin: -1.65rem 0 0 -1.65rem;
+  padding: 0.15rem 0 0;
+  border: 2.5px solid var(--pk-ink);
   border-radius: 50%;
-  border: 3px solid white;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  font-size: 1.25rem;
-  color: var(--ink);
-  background: linear-gradient(160deg, #fff3b0, var(--gold));
-  box-shadow: 0 5px 0 var(--gold-deep), 0 10px 16px rgba(26, 15, 58, 0.25);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--pk-ink);
+  background: linear-gradient(180deg, #ffe98a, #ffc530);
+  box-shadow: 0 5px 0 var(--pk-ink);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A curved shine across the top of each node. */
+.pile-node::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border-top: 3px solid rgba(255, 255, 255, 0.75);
+  pointer-events: none;
 }
 .pile-node.is-locked {
-  color: rgba(26, 15, 58, 0.45);
-  background: linear-gradient(160deg, #f1eef9, #cfc8e6);
-  box-shadow: 0 5px 0 #a9a0c8, 0 10px 16px rgba(26, 15, 58, 0.15);
+  color: rgba(42, 20, 102, 0.5);
+  border-color: rgba(42, 20, 102, 0.6);
+  background: linear-gradient(180deg, #f6f3fd, #cfc8e8);
+  box-shadow: 0 5px 0 rgba(42, 20, 102, 0.5);
   cursor: default;
 }
+.pile-node.is-hard { color: #fff; text-shadow: 0 2px 0 rgba(42, 20, 102, 0.55); background: linear-gradient(180deg, #ffb04a, #ff4a2e); }
+.pile-node.is-hard.is-locked { color: rgba(255, 255, 255, 0.9); background: linear-gradient(180deg, #ffd3b0, #f0a090); }
 .pile-node.is-current {
-  width: 4.2rem;
-  height: 4.2rem;
-  margin: -2.1rem 0 0 -2.1rem;
-  font-size: 1.7rem;
-  color: white;
-  background: linear-gradient(160deg, var(--pink), var(--magenta) 60%, var(--purple));
-  box-shadow: 0 6px 0 var(--purple-deep), 0 12px 20px rgba(106, 45, 255, 0.4);
-  animation: pile-node-pulse 1.5s ease-in-out infinite;
+  width: 4.4rem;
+  height: 4.4rem;
+  margin: -2.2rem 0 0 -2.2rem;
+  border-width: 3px;
+  font-size: 1.95rem;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(42, 20, 102, 0.55);
+  background: linear-gradient(180deg, #ff6fb5, #c93cff);
+  box-shadow: 0 6px 0 var(--pk-ink);
+  z-index: 2;
 }
-@keyframes pile-node-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
+.pile-node.is-current.is-hard { background: linear-gradient(180deg, #ffb04a, #ff4a2e); }
+/* "You are here": a ring pulses out from the level to play, and a feather bobs above it. */
+.pile-node.is-current::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  pointer-events: none;
+  animation: pile-node-ring 1.5s ease-out infinite;
+}
+@keyframes pile-node-ring {
+  0% { transform: scale(1); opacity: 0.95; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.app-shell .pile-node-marker, .app-shell .pile-node-marker * { max-width: none; }
+.pile-node-marker { position: absolute; left: 50%; bottom: 88%; width: 1.7rem; height: 2.55rem; margin-left: -0.85rem; pointer-events: none; animation: pile-marker 1.1s ease-in-out infinite; }
+.pile-node-marker svg { display: block; width: 100%; height: 100%; overflow: visible; rotate: 14deg; }
+@keyframes pile-marker {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
 }
 .pile-node-flame {
   position: absolute;
-  top: -0.45rem;
-  right: -0.45rem;
+  top: -0.5rem;
+  right: -0.5rem;
   display: grid;
   place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 2px solid var(--pk-ink);
   border-radius: 50%;
-  color: white;
-  background: linear-gradient(135deg, #ff8a3d, #ff3d6e);
-  border: 2px solid white;
+  color: #fff;
+  background: linear-gradient(180deg, #ffb04a, #ff4a2e);
 }
+.pile-node-flame svg { fill: #ffe27a; }
 .pile-node-stars {
   position: absolute;
-  bottom: -1rem;
+  bottom: -1.2rem;
   left: 50%;
   display: flex;
-  gap: 1px;
+  gap: 0;
   transform: translateX(-50%);
 }
-.pile-node-stars svg { width: 0.8rem; height: 0.8rem; color: #b7aed6; fill: #e3def2; }
-.pile-node-stars svg.is-on { color: var(--gold-deep); fill: var(--gold); }
+.pile-node-stars svg { width: 1.1rem; height: 1.1rem; color: rgba(42, 20, 102, 0.55); fill: #e9e4f6; stroke-width: 2.4; }
+.pile-node-stars svg.is-on { color: var(--pk-ink); fill: #ffd14a; }
+.pile-node-stars svg:nth-child(2) { translate: 0 2px; }
 .pile-play { width: min(20rem, 100%); flex: none; }
-.pile-map-sub {
-  flex: none;
-  max-width: 21rem;
-  margin: 0;
-  padding: 0.3rem 0.7rem;
-  border-radius: 0.9rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.82);
-}
+.pile-map-sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; flex: none; margin: 0.2rem 0 0; padding-bottom: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
   .pile-tile, .pile-tile.ph-nest { transition-duration: 1ms; }
-  .pile-node.is-current, .pile-field.is-danger, .pile-ghost, .pile-dust i, .pile-crest svg,
+  .pile-node.is-current::after, .pile-node-marker, .pile-field.is-danger::after, .pile-ghost, .pile-dust i, .pile-crest svg,
+  .pile-sun-rays, .pile-cloud, .pile-sky-stars i, .pile-sign svg, .pile-btn.is-bob, .pile-overlay.is-win::before,
+  .pile-fullbranch svg, .pile-goal.is-done .pile-goal-art, .pile-hint-arrow,
   .pile-tile.is-free .pile-feather, .pile-tile.is-hint .pile-feather { animation: none; }
+  .pile-intro { display: none; }
 }

@@ -3,13 +3,14 @@
 // Feather Pile — playable prototype of the level-based Feather Match.
 // The rules, level generator and hint solver are pure code in
 // src/lib/feather-pile.ts; the feather drawings are in src/lib/feather-art.ts.
-// This file is the screen: level trail, the pile, the branch, the goal row,
+// The scenery and small drawn pieces are in ./PileScene.tsx.
+// This file is the screen: level trail, the pile, the branch, the nests,
 // effects and sounds, and the win / try-again cards.
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Flame, Lock, MapPin, Play, RefreshCw, Shuffle, Sparkles, Star, Undo2 } from "lucide-react";
+import { ArrowLeft, Flame, Lightbulb, Lock, MapPin, Play, RefreshCw, Shuffle, Star, Undo2 } from "lucide-react";
 import {
   BRANCH_SIZE,
   PILE_SHUFFLES,
@@ -36,6 +37,7 @@ import { pickEagleWordAction } from "@/lib/park-hunt-actions";
 import { useNavGuard } from "@/lib/use-nav-guard";
 import { Confetti } from "@/components/Confetti";
 import { Feather, FeatherDefs, GHOST, MYSTERY } from "./FeatherArt";
+import { Branch, BuntingString, HintArrow, NestBack, NestFront, NestTwig, PileScene, buntingSag, worldOf } from "./PileScene";
 import {
   pileBlocked,
   pileDanger,
@@ -76,6 +78,9 @@ function vibe(pattern: number | number[]) {
 
 const tintOf = (design: number) => featherTint(designOf(design).color);
 
+/** The plain yellow feather: stands for "feathers you win" on chips and the win card. */
+const REWARD_FEATHER = 24;
+
 const TIPS: Record<number, string> = {
   1: "Tap a feather! Three the same fly home.",
   2: "Feathers underneath are stuck. Take the ones on top first!",
@@ -86,7 +91,7 @@ const TIPS: Record<number, string> = {
 
 // ---------------------------------------------------------------------------
 // Geometry: everything in the play field is placed from one measured size, so
-// the goal row, the pile and the branch always fit a phone without scrolling.
+// the nests, the pile and the branch always fit a phone without scrolling.
 
 interface Layout {
   w: number;
@@ -118,7 +123,7 @@ const ART = 1.3;
 
 function computeLayout(w: number, h: number, tiles: PileTile[], kinds: number[], tipSpace: number): Layout {
   const pad = 8;
-  const goalH = Math.max(44, Math.min(58, h * 0.11));
+  const goalH = Math.max(46, Math.min(64, h * 0.12));
   const slotGap = 2;
   const slotW = Math.min(56, (w - pad * 2 - slotGap * (BRANCH_SIZE - 1)) / BRANCH_SIZE);
   const slotH = slotW * (TILE_H / TILE_W);
@@ -127,7 +132,8 @@ function computeLayout(w: number, h: number, tiles: PileTile[], kinds: number[],
   const slotBottom = barTop + 9 - (slotH * (ART - 1)) / 2;
   const slotX0 = (w - (slotW * BRANCH_SIZE + slotGap * (BRANCH_SIZE - 1))) / 2;
 
-  const top = goalH + 8 + tipSpace;
+  // The nests sit on a twig just under the goal row; the pile starts below it.
+  const top = goalH + 9 + tipSpace;
   const areaW = w - pad * 2;
   const areaH = slotBottom - slotH - (slotH * (ART - 1)) / 2 - 8 - top;
   let minX = Infinity;
@@ -175,7 +181,7 @@ function tilePlacement(t: PileTile, branchIndex: number, L: Layout): { x: number
   }
   // Flying home to its goal.
   const cx = L.goalX[t.kind] ?? L.w / 2;
-  return { x: cx - L.tileW / 2, y: L.goalH / 2 - L.tileH / 2, scale: (L.goalH * 0.6) / L.tileH, z: 300 };
+  return { x: cx - L.tileW / 2, y: L.goalH * 0.42 - L.tileH / 2, scale: (L.goalH * 0.6) / L.tileH, z: 300 };
 }
 
 // ---------------------------------------------------------------------------
@@ -431,14 +437,17 @@ export function FeatherPileGame() {
 
   if (view === "map" || !game) {
     return (
-      <div className="sort-stage pile-stage">
-        <FeatherDefs designs={MAP_FEATHERS} />
+      <div className="pile-stage is-map" data-world={worldOf(unlocked).key}>
+        <PileScene />
+        <FeatherDefs designs={[...MAP_FEATHERS, REWARD_FEATHER]} />
         <LevelMap unlocked={unlocked} stars={stars} onPlay={(level) => startLevel(level)} />
       </div>
     );
   }
 
-  // Tutorial levels keep a strip under the goals for the tip, so it never covers a feather.
+  const world = worldOf(game.level);
+  const hard = game.config.hard;
+  // Tutorial levels keep a strip under the nests for the tip, so it never covers a feather.
   const levelTip = TIPS[game.level] ?? null;
   const L = size ? computeLayout(size.w, size.h, game.tiles, game.kinds, levelTip ? 46 : 0) : null;
   const load = branchLoad(game);
@@ -449,27 +458,37 @@ export function FeatherPileGame() {
   const alarm = game.status === "won" ? "" : load >= BRANCH_SIZE - 1 ? "is-danger" : load >= BRANCH_SIZE - 2 ? "is-warn" : "";
 
   return (
-    <div className={`sort-stage pile-stage ${game.config.hard ? "is-hard" : ""}`}>
-      <FeatherDefs designs={game.kinds} />
+    <div className={`pile-stage ${hard ? "is-hard" : ""}`} data-world={world.key}>
+      <PileScene />
+      <FeatherDefs designs={[...game.kinds, REWARD_FEATHER]} />
       <Confetti trigger={confettiKey} pieces={90} />
 
       <header className="pile-hud">
         <button type="button" className="pile-back" onClick={backToMap} aria-label="Back to levels">
-          <ArrowLeft aria-hidden className="h-5 w-5" />
+          <ArrowLeft aria-hidden className="h-5 w-5" strokeWidth={3} />
         </button>
-        <div className="pile-level">
-          <span>Level {game.level}</span>
-          {game.config.hard ? (
-            <em className="pile-hard" role="img" aria-label="Hard level" title="Hard level">
-              <Flame aria-hidden className="h-4 w-4" />
-            </em>
-          ) : null}
+        <div className={`pile-sign ${hard ? "is-hard" : ""}`} title={hard ? "Hard level" : undefined}>
+          {hard ? <Flame aria-hidden className="h-4 w-4" /> : null}
+          <small>Level</small>
+          <b>{game.level}</b>
         </div>
         {letters.length ? (
-          <div className="pile-word" aria-label={`Magic word: ${shown} of ${letters.length} letters found`}>
+          <div
+            className="pile-word"
+            style={{ ["--n" as string]: letters.length }}
+            aria-label={`Magic word: ${shown} of ${letters.length} letters found`}
+          >
+            <BuntingString />
             {letters.map((ch, i) => (
-              <span key={i} className={`pile-letter ${i < shown ? "is-on" : ""}`}>
-                {i < shown ? ch : "?"}
+              <span
+                key={i}
+                className={`pile-flag ${i < shown ? "is-on" : ""}`}
+                style={{
+                  ["--sag" as string]: `${buntingSag(i, letters.length).toFixed(1)}px`,
+                  ["--tilt" as string]: `${i % 2 ? 3 : -3}deg`,
+                }}
+              >
+                <b>{i < shown ? ch : "?"}</b>
               </span>
             ))}
           </div>
@@ -487,24 +506,32 @@ export function FeatherPileGame() {
 
         {L ? (
           <>
-            {game.kinds.map((k) => {
+            <NestTwig top={L.goalH - 9} width={L.w} />
+            {game.kinds.map((k, i) => {
               const left = (game.totals[k] ?? 0) - (game.collected[k] ?? 0);
               return (
                 <div
                   key={k}
                   className={`pile-goal ${left <= 0 ? "is-done" : ""}`}
-                  style={{ left: (L.goalX[k] ?? 0) - L.goalW / 2, width: L.goalW, height: L.goalH }}
+                  style={{
+                    left: (L.goalX[k] ?? 0) - L.goalW / 2,
+                    width: L.goalW,
+                    height: L.goalH,
+                    ["--lean" as string]: `${i % 2 ? 7 : -7}deg`,
+                  }}
                   aria-label={`${designName(k)}: ${left <= 0 ? "all home" : `${left} to go`}`}
                 >
+                  <NestBack />
                   <span key={left} className={left < (game.totals[k] ?? 0) ? "pile-goal-art is-pop" : "pile-goal-art"}>
                     <Feather design={k} />
                   </span>
+                  <NestFront />
                   <b>{left <= 0 ? "✓" : left}</b>
                 </div>
               );
             })}
 
-            <Branch top={L.barTop - 20} width={L.w} />
+            <Branch top={L.barTop} width={L.w} />
             {Array.from({ length: BRANCH_SIZE }, (_, i) => {
               const c = slotCentre(i, L);
               return (
@@ -541,7 +568,7 @@ export function FeatherPileGame() {
                 width: L.tileW,
                 height: L.tileH,
                 transform: `translate3d(${place.x}px, ${place.y}px, 0) scale(${place.scale})`,
-                // The hinted feather is lifted above the pile so its pointing hand is never hidden.
+                // The hinted feather is lifted above the pile so its arrow is never hidden.
                 zIndex: hinted ? 150 : place.z,
                 ["--glow" as string]: tintOf(t.kind),
                 ["--rot" as string]: `${t.rot}deg`,
@@ -559,11 +586,7 @@ export function FeatherPileGame() {
                   aria-disabled={!free}
                 >
                   <Feather design={faceDown ? MYSTERY : t.kind} className="pile-feather" />
-                  {hinted ? (
-                    <span className="pile-tile-hand" aria-hidden>
-                      👆
-                    </span>
-                  ) : null}
+                  {hinted ? <HintArrow /> : null}
                 </button>
               );
             })}
@@ -574,20 +597,26 @@ export function FeatherPileGame() {
                   ? slotCentre(f.slot, L)
                   : { x: f.goal !== undefined ? (L.goalX[f.goal] ?? L.w / 2) : L.w / 2, y: L.goalH / 2 };
               return f.kind === "praise" ? (
-                <span key={f.id} className="pile-praise" style={{ left: at.x, top: at.y, ["--tint" as string]: f.tint }}>
+                // Kept away from the edges so a long word is never cut off.
+                <span
+                  key={f.id}
+                  className="pile-praise"
+                  style={{ left: Math.min(Math.max(at.x, 92), L.w - 92), top: at.y, ["--tint" as string]: f.tint }}
+                >
                   {f.text}
                 </span>
               ) : (
                 <span key={f.id} className="pile-burst" style={{ left: at.x, top: at.y, ["--tint" as string]: f.tint }} aria-hidden>
                   {Array.from({ length: 10 }, (_, i) => (
-                    <i key={i} style={{ ["--a" as string]: `${i * 36}deg`, ["--r" as string]: `${34 + (i % 3) * 14}px` }} />
+                    <i key={i} style={{ ["--a" as string]: `${i * 36}deg`, ["--r" as string]: `${38 + (i % 3) * 16}px` }} />
                   ))}
                 </span>
               );
             })}
 
             {tip ? (
-              <p className="pile-tip" style={{ top: L.goalH + 6 }}>
+              <p className="pile-tip" style={{ top: L.goalH + 12 }}>
+                <Lightbulb aria-hidden />
                 {tip}
               </p>
             ) : null}
@@ -596,43 +625,59 @@ export function FeatherPileGame() {
       </div>
 
       <footer className="pile-tools">
-        <button type="button" className="pile-tool" onClick={onUndo} disabled={!canUndo || game.status === "won"}>
-          <Undo2 aria-hidden className="h-5 w-5" />
+        <button type="button" className="pile-tool is-undo" onClick={onUndo} disabled={!canUndo || game.status === "won"}>
+          <Undo2 aria-hidden className="h-5 w-5" strokeWidth={3} />
           Undo
           <span className="pile-tool-count">{game.undoLeft}</span>
         </button>
         <button
           type="button"
-          className="pile-tool"
+          className="pile-tool is-shuffle"
           onClick={onShuffle}
           disabled={game.shuffleLeft <= 0 || game.status !== "playing"}
         >
-          <Shuffle aria-hidden className="h-5 w-5" />
+          <Shuffle aria-hidden className="h-5 w-5" strokeWidth={3} />
           Shuffle
           <span className="pile-tool-count">{game.shuffleLeft}</span>
         </button>
       </footer>
 
+      {/* A banner swoops across as each level (or retry) starts. Purely decorative; taps pass through. */}
+      <div key={`${game.level}-${game.attempt}`} className={`pile-intro ${hard ? "is-hard" : ""}`} aria-hidden>
+        <small>{hard ? "Hard level!" : `World ${world.number} · ${world.name}`}</small>
+        <strong>Level {game.level}</strong>
+      </div>
+
       {game.status === "lost" ? (
         <div className="pile-overlay is-late" role="dialog" aria-label="The branch is full">
-          <div className="pile-card">
-            <span className="pile-card-emoji" aria-hidden>
-              🪵
-            </span>
-            <h2 className="h-display text-3xl">The branch is full!</h2>
-            <p>So close! Every explorer wobbles. Have another go.</p>
+          <div className="pile-card is-lost">
+            <div className="pile-ribbon is-sky">
+              <i />
+              <i />
+              <span>So close!</span>
+            </div>
+            {/* The seven feathers that filled the branch, wobbling on it. */}
+            <div className="pile-fullbranch" aria-hidden>
+              {game.branch.slice(0, BRANCH_SIZE).map((id) => {
+                const kind = game.tiles.find((t) => t.id === id)?.kind;
+                return kind === undefined ? null : <Feather key={id} design={kind} />;
+              })}
+              <i />
+            </div>
+            <h2 className="pile-card-title is-ink">The branch is full!</h2>
+            <p>Every explorer wobbles. Have another go!</p>
             <div className="pile-card-actions">
               {canUndo ? (
-                <button type="button" className="btn btn-sky" onClick={onUndo}>
-                  <Undo2 aria-hidden className="h-5 w-5" />
-                  Take the last feather back
+                <button type="button" className="pile-btn is-sky" onClick={onUndo}>
+                  <Undo2 aria-hidden className="h-5 w-5" strokeWidth={3} />
+                  Take the last one back
                 </button>
               ) : null}
-              <button type="button" className="btn btn-gold btn-lg" onClick={retry}>
-                <RefreshCw aria-hidden className="h-5 w-5" />
+              <button type="button" className="pile-btn is-gold is-big" onClick={retry}>
+                <RefreshCw aria-hidden className="h-5 w-5" strokeWidth={3} />
                 Try again
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={backToMap}>
+              <button type="button" className="pile-link" onClick={backToMap}>
                 All levels
               </button>
             </div>
@@ -642,27 +687,28 @@ export function FeatherPileGame() {
 
       {result ? (
         <div className="pile-overlay is-win" role="dialog" aria-label={`Level ${result.level} complete`}>
-          <div className="pile-card">
+          <div className="pile-card is-win">
             <div className="pile-card-fan" aria-hidden>
               {game.kinds.slice(0, 3).map((k) => (
                 <Feather key={k} design={k} />
               ))}
             </div>
-            <span className="kicker">
-              <Sparkles aria-hidden className="h-4 w-4" />
-              Level {result.level} complete
-            </span>
+            <div className="pile-ribbon">
+              <i />
+              <i />
+              <span>Level {result.level} complete!</span>
+            </div>
             <div className="pile-stars" aria-label={`${result.stars} of 3 stars`}>
               {[1, 2, 3].map((n) => (
                 <Star key={n} aria-hidden className={`pile-star ${n <= result.stars ? "is-on" : ""}`} style={{ animationDelay: `${0.45 + n * 0.18}s` }} />
               ))}
             </div>
-            <h2 className="h-display text-3xl">
-              <span className="h-gradient">All home safe!</span>
-            </h2>
+            <h2 className="pile-card-title">All home safe!</h2>
             {result.awarded > 0 ? (
               <p className="pile-reward">
-                +{result.awarded} 🪶 {result.awarded === 1 ? "feather" : "feathers"}
+                +{result.awarded}
+                <Feather design={REWARD_FEATHER} />
+                {result.awarded === 1 ? "feather" : "feathers"}
               </p>
             ) : (
               <p className="pile-reward is-quiet">Played again for fun</p>
@@ -670,21 +716,30 @@ export function FeatherPileGame() {
             {word ? (
               <div className="pile-magic">
                 <span>Magic word</span>
-                <strong>{word.toUpperCase()}</strong>
+                <strong className="pile-magic-word" style={{ ["--n" as string]: word.length }} aria-label={word.toUpperCase()}>
+                  {word
+                    .toUpperCase()
+                    .split("")
+                    .map((ch, i) => (
+                      <i key={i} aria-hidden style={{ animationDelay: `${1.7 + i * 0.07}s` }}>
+                        {ch}
+                      </i>
+                    ))}
+                </strong>
               </div>
             ) : null}
             <div className="pile-card-actions">
-              <button type="button" className="btn btn-gold btn-lg btn-pulse" onClick={() => startLevel(result.level + 1)}>
-                <Play aria-hidden className="h-5 w-5" />
+              <button type="button" className="pile-btn is-gold is-big is-bob" onClick={() => startLevel(result.level + 1)}>
+                <Play aria-hidden className="h-5 w-5" fill="currentColor" />
                 Level {result.level + 1}
               </button>
               {word ? (
-                <button type="button" className="btn btn-sky" onClick={goParkHunt}>
-                  <MapPin aria-hidden className="h-5 w-5" />
+                <button type="button" className="pile-btn is-sky" onClick={goParkHunt}>
+                  <MapPin aria-hidden className="h-5 w-5" strokeWidth={3} />
                   Find it at the park
                 </button>
               ) : null}
-              <button type="button" className="btn btn-ghost btn-sm" onClick={backToMap}>
+              <button type="button" className="pile-link" onClick={backToMap}>
                 All levels
               </button>
             </div>
@@ -702,40 +757,10 @@ function lettersShown(g: PileState, n: number): number {
   return Math.floor((gone / g.tiles.length) * n);
 }
 
-/** The branch the picked feathers perch on. Drawn, not boxed. */
-function Branch({ top, width }: { top: number; width: number }) {
-  const twig = (
-    <>
-      <path d="M22 24 q-9 -9 -5 -19" stroke="#4a2a10" strokeWidth="3.6" fill="none" strokeLinecap="round" />
-      <path d="M17 6 q-14 -2 -15 10 q13 2 15 -10z" fill="#4fc46a" stroke="#2c8a45" strokeWidth="1.2" />
-      <path d="M18 6 q9 -9 17 -2 q-8 9 -17 2z" fill="#86e07f" stroke="#2c8a45" strokeWidth="1.2" />
-    </>
-  );
-  return (
-    <svg className="pile-branch" style={{ top, width, height: 46 }} viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden focusable="false">
-      {twig}
-      <g transform="translate(360 0) scale(-1 1)">{twig}</g>
-      <path d="M8 29 C 70 21, 130 35, 190 28 S 300 22, 352 29" stroke="#4a2a10" strokeWidth="21" strokeLinecap="round" fill="none" />
-      <path d="M8 29 C 70 21, 130 35, 190 28 S 300 22, 352 29" stroke="#a36c36" strokeWidth="16.5" strokeLinecap="round" fill="none" />
-      <path d="M12 24.5 C 70 16.5, 130 30.5, 190 23.5 S 300 17.5, 348 24.5" stroke="#d6a165" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.9" />
-      <path
-        d="M30 33 q8 3 16 0 M92 35 q10 3 20 -1 M168 32 q9 4 18 1 M238 31 q8 4 18 1 M306 31 q7 3 14 1"
-        stroke="#6b3f1a"
-        strokeWidth="1.7"
-        fill="none"
-        strokeLinecap="round"
-        opacity="0.85"
-      />
-      <ellipse cx="134" cy="29" rx="5" ry="3.4" fill="#6b3f1a" opacity="0.55" />
-      <ellipse cx="272" cy="27" rx="4.4" ry="3" fill="#6b3f1a" opacity="0.55" />
-    </svg>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Level trail
 
-/** Three feathers shown as a little crest on the level trail (pink eye, yellow dots, blue stripes). */
+/** Three feathers shown as a crest behind the logo (pink eye, yellow dots, blue stripes). */
 const MAP_FEATHERS = [3, 26, 7];
 
 const TRAIL_X = [50, 76, 50, 24]; // % across, by level number — a gentle zigzag
@@ -749,50 +774,56 @@ function LevelMap({ unlocked, stars, onPlay }: { unlocked: number; stars: string
   const totalStars = stars.split("").reduce((s, d) => s + (Number(d) || 0), 0);
   const cfg = pileLevelConfig(unlocked);
   const reward = pileReward(unlocked);
+  const world = worldOf(unlocked);
+  const point = (lv: number, i: number) => `${TRAIL_X[lv % 4]},${trailY(i)}`;
 
   return (
     <div className="pile-map">
-      <div className="pile-map-head">
-        <span className="kicker">
-          <Sparkles aria-hidden className="h-4 w-4" />
-          Feather Pile
+      <div className="pile-map-top">
+        <span className="pile-chip">
+          <b>World {world.number}</b>
+          {world.name}
         </span>
-        <span className="pile-map-stars" aria-label={`${totalStars} stars`}>
-          <Star aria-hidden className="h-4 w-4" /> {totalStars}
+        <span className="pile-chip is-gold" aria-label={`${totalStars} stars`}>
+          <Star aria-hidden className="h-4 w-4" strokeWidth={2.4} /> {totalStars}
         </span>
       </div>
-      <div className="pile-crest" aria-hidden>
-        {MAP_FEATHERS.map((d) => (
-          <Feather key={d} design={d} />
-        ))}
+      <div className="pile-logo">
+        <div className="pile-crest" aria-hidden>
+          {MAP_FEATHERS.map((d) => (
+            <Feather key={d} design={d} />
+          ))}
+        </div>
+        <h1>
+          <span>Feather</span> <strong>Pile</strong>
+        </h1>
       </div>
-      <h1 className="h-display text-2xl">Send the feathers home!</h1>
 
       <div className="pile-trail">
         <svg className="pile-trail-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <polyline
-            points={levels.map((lv, i) => `${TRAIL_X[lv % 4]},${trailY(i)}`).join(" ")}
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
+          <polyline points={levels.map(point).join(" ")} fill="none" vectorEffect="non-scaling-stroke" />
+          {/* The stretch already walked, from the last cleared level to the one to play. */}
+          {first < unlocked ? (
+            <polyline className="is-walked" points={levels.slice(0, 2).map(point).join(" ")} fill="none" vectorEffect="non-scaling-stroke" />
+          ) : null}
         </svg>
         {levels.map((lv, i) => {
           const done = lv < unlocked;
           const current = lv === unlocked;
           const got = Number(stars[lv - 1]) || 0;
-          const hard = pileLevelConfig(lv).hard;
+          const levelHard = pileLevelConfig(lv).hard;
           return (
             <button
               key={lv}
               type="button"
-              className={`pile-node ${done ? "is-done" : current ? "is-current" : "is-locked"} ${hard ? "is-hard" : ""}`}
+              className={`pile-node ${done ? "is-done" : current ? "is-current" : "is-locked"} ${levelHard ? "is-hard" : ""}`}
               style={{ left: `${TRAIL_X[lv % 4]}%`, top: `${trailY(i)}%` }}
               onClick={() => onPlay(lv)}
               disabled={!done && !current}
-              aria-label={`Level ${lv}${hard ? ", hard" : ""}${done ? `, ${got} stars` : current ? ", play" : ", locked"}`}
+              aria-label={`Level ${lv}${levelHard ? ", hard" : ""}${done ? `, ${got} stars` : current ? ", play" : ", locked"}`}
             >
-              {done || current ? <span className="pile-node-num">{lv}</span> : <Lock aria-hidden className="h-5 w-5" />}
-              {hard ? (
+              {done || current ? <span className="pile-node-num">{lv}</span> : <Lock aria-hidden className="h-5 w-5" strokeWidth={2.6} />}
+              {levelHard ? (
                 <span className="pile-node-flame" aria-hidden>
                   <Flame className="h-3.5 w-3.5" />
                 </span>
@@ -804,17 +835,30 @@ function LevelMap({ unlocked, stars, onPlay }: { unlocked: number; stars: string
                   ))}
                 </span>
               ) : null}
+              {current ? (
+                <span className="pile-node-marker" aria-hidden>
+                  <Feather design={MAP_FEATHERS[0]} />
+                </span>
+              ) : null}
             </button>
           );
         })}
       </div>
 
-      <button type="button" className="btn btn-gold btn-lg btn-pulse pile-play" onClick={() => onPlay(unlocked)}>
-        <Play aria-hidden className="h-5 w-5" />
+      <button type="button" className="pile-btn is-gold is-big is-bob pile-play" onClick={() => onPlay(unlocked)}>
+        <Play aria-hidden className="h-5 w-5" fill="currentColor" />
         Play level {unlocked}
       </button>
       <p className="pile-map-sub">
-        {cfg.hard ? "🔥 Hard level · " : ""}Win {reward} 🪶 · Three the same fly home!
+        {cfg.hard ? (
+          <span className="pile-chip is-hot">
+            <Flame aria-hidden className="h-3.5 w-3.5" /> Hard level
+          </span>
+        ) : null}
+        <span className="pile-chip">
+          <Feather design={REWARD_FEATHER} className="pile-chip-feather" /> Win +{reward}
+        </span>
+        <span className="pile-chip">Three the same fly home!</span>
       </p>
     </div>
   );
