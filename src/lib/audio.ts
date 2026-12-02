@@ -346,6 +346,95 @@ function birdChirp(
   carrier.stop(t0 + dur + 0.05);
 }
 
+/* -------------------- Feather Pile SFX -------------------- */
+
+// C major pentatonic from C5 — every step sounds "right" after the last.
+const PILE_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+
+/**
+ * A feather hops onto the branch. `fill` = feathers now on the branch (1–7):
+ * the note climbs as the branch fills, so a crowded branch sounds tense.
+ */
+export function pilePick(fill = 1) {
+  const f = PILE_SCALE[Math.min(PILE_SCALE.length - 1, Math.max(0, fill - 1))];
+  noiseBurst(1800, 5200, 120, 3, 0.1); // airy swish
+  tone(f, 120, "triangle", 0.2, 0.02); // soft pluck
+  tone(f * 2, 80, "sine", 0.07, 0.03);
+  tone(196, 70, "sine", 0.17, 0.2); // "tok" as it lands on the wood
+  noiseBurst(900, 380, 55, 2, 0.08, 0.2);
+}
+
+/** Three of a kind: a rising chime. `streak` lifts the key, so a good run keeps climbing. */
+export function pileThree(streak = 0) {
+  const k = Math.pow(2, (Math.min(streak, 8) * 2) / 12);
+  [523.25, 659.25, 783.99].forEach((f, i) => {
+    tone(f * k, 180, "triangle", 0.2, i * 0.07);
+    tone(f * k * 2, 230, "sine", 0.08, i * 0.07);
+  });
+  tone(1046.5 * k, 440, "sine", 0.16, 0.22);
+  [2637, 3136, 3951].forEach((f, i) => tone(f, 90, "sine", 0.05, 0.3 + i * 0.05)); // sparkle dust
+  noiseBurst(3000, 7000, 280, 2, 0.06, 0.05); // flutter away
+}
+
+/** Tapped a feather that is stuck under another one. */
+export function pileBlocked() {
+  tone(150, 85, "sine", 0.2);
+  noiseBurst(500, 240, 70, 2, 0.08);
+}
+
+/** One space left on the branch — a soft double heartbeat. */
+export function pileDanger() {
+  tone(104, 120, "sine", 0.3);
+  tone(104, 120, "sine", 0.22, 0.2);
+}
+
+/** The branch is full. Sad, but gentle. */
+export function pileLose() {
+  [392, 349.23, 293.66, 233.08].forEach((f, i) => chirp(f, f * 0.94, 270, "triangle", 0.2, i * 0.2));
+  noiseBurst(400, 150, 520, 2, 0.06, 0.55);
+}
+
+/** Shuffle: a quick riffle of feathers. */
+export function pileShuffle() {
+  for (let i = 0; i < 7; i++) noiseBurst(1500 + i * 500, 3500 + i * 500, 70, 3, 0.09, i * 0.045);
+  chirp(500, 1100, 300, "sine", 0.08);
+}
+
+/** Undo: the feather slips back. */
+export function pileUndo() {
+  chirp(900, 500, 150, "triangle", 0.16);
+  noiseBurst(4000, 1500, 150, 3, 0.08);
+}
+
+/** One star on the win card (0, 1, 2 — each a step higher). */
+export function pileStar(index = 0) {
+  const f = [783.99, 987.77, 1318.51][Math.min(2, Math.max(0, index))];
+  tone(f, 280, "triangle", 0.24);
+  tone(f * 2, 340, "sine", 0.1, 0.02);
+  tone(f * 3, 200, "sine", 0.05, 0.04);
+}
+
+/** A letter of the magic word is uncovered. */
+export function pileLetter() {
+  tone(1568, 150, "sine", 0.14);
+  tone(2093, 190, "sine", 0.08, 0.05);
+}
+
+/** A level begins: a little harp run. */
+export function pileStart() {
+  [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 280, "triangle", 0.13, i * 0.055));
+  noiseBurst(2000, 6000, 360, 2, 0.05);
+}
+
+/** Level cleared: chord, run up, big finish, cheer. */
+export function pileWin() {
+  [523.25, 659.25, 783.99].forEach((f) => tone(f, 230, "triangle", 0.16));
+  [587.33, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 160, "triangle", 0.18, 0.22 + i * 0.09));
+  [783.99, 1046.5, 1318.51, 1568].forEach((f) => tone(f, 720, "triangle", 0.13, 0.62));
+  tone(2093, 820, "sine", 0.08, 0.62);
+  childCheer(0.78);
+}
+
 /* -------------------- Feather Sort SFX -------------------- */
 
 /** Soft "shwip" when a feather is picked up — short, airy. */

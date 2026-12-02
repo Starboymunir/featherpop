@@ -1,28 +1,28 @@
 // Feather Pile — the level-based upgrade of Feather Match (prototype).
 //
 // A layered pile of feathers. Tap a feather that isn't covered and it hops
-// onto the branch (BRANCH_SIZE spaces). Three of the same colour on the
-// branch fly home to their nest. Clear the whole pile to win; fill the branch
-// without making a three and you lose.
+// onto the branch (BRANCH_SIZE spaces). Three of the same DESIGN (colour +
+// marking, see feather-designs.ts) fly home. Clear the whole pile to win;
+// fill the branch without making a three and you lose.
 //
 // Pure logic only (no React, no server) so the rules can be unit-checked and
 // the server action can price a level. Levels are generated from the level
 // number with a seeded RNG, so they never run out and every pile is solvable.
 
-import type { FeatherType } from "@/lib/missions";
+import { pickDesigns } from "@/lib/feather-designs";
 
 export const BRANCH_SIZE = 7;
-/** Pile area in half-tile units (a tile is 2×2 units). */
-export const BOARD_UNITS = 12;
-
-/** Order colours are introduced. Falcon (orange) is last: it's the closest
- *  in colour to Joy (yellow), so it only appears in six-colour levels. */
-const KIND_ORDER: FeatherType[] = ["courage", "wind", "confidence", "wisdom", "joy", "falcon"];
+/** A feather is an upright 2 × 3 cell; the pile area is 12 × 12 of the same units. */
+export const TILE_W = 2;
+export const TILE_H = 3;
+export const BOARD_W = 12;
+export const BOARD_H = 12;
 
 export interface PileLevelConfig {
   level: number;
   triples: number; // number of threes to clear (tiles = triples × 3)
-  kinds: number; // distinct feather colours
+  kinds: number; // distinct feather designs
+  twins: number; // how many of those share a colour with another (look-alikes that differ only by marking)
   layers: number; // depth of the pile
   open: number; // how many threes are "in flight" in the guaranteed solution (1 easy … 3 tight)
   mystery: boolean; // covered feathers stay face-down until they are uncovered
@@ -35,16 +35,20 @@ export interface PileLevelConfig {
  * The difficulty curve. Tuned for children: with 3 colours the branch can
  * never fill up (2+2+2 = 6 < 7), so levels 1–3 are a no-lose tutorial; the
  * fourth colour introduces the risk; later levels grow the pile and add
- * colours slowly. Every 5th level is a "hard" level.
+ * colours slowly, and from level 6 some feathers share a colour and differ
+ * only by their marking. Every 5th level is a "hard" level.
  */
 export function pileLevelConfig(level: number): PileLevelConfig {
   const n = Math.max(1, Math.floor(level));
   const hard = n % 5 === 0;
-  const kinds = n <= 3 ? 3 : n <= 11 ? 4 : 5;
+  const kinds = Math.min(6, (n <= 3 ? 3 : n <= 11 ? 4 : 5) + (hard && n >= 10 ? 1 : 0));
+  // Look-alikes arrive at level 6 and build up slowly; hard levels add one more.
+  const twins = (n <= 5 ? 0 : n <= 11 ? 1 : n <= 19 ? 2 : 3) + (hard && n >= 10 ? 1 : 0);
   return {
     level: n,
     triples: Math.min(18, 3 + Math.floor((n - 1) * 0.6) + (hard ? 2 : 0)),
-    kinds: Math.min(6, kinds + (hard && n >= 10 ? 1 : 0)),
+    kinds,
+    twins: Math.min(twins, kinds - 2),
     layers: n <= 1 ? 1 : n <= 5 ? 2 : n <= 14 ? 3 : 4,
     open: n <= 5 ? 1 : n <= 19 ? 2 : 3,
     mystery: n >= 8,
@@ -74,9 +78,9 @@ export type TilePhase = "pile" | "branch" | "nest" | "gone";
 
 export interface PileTile {
   id: number;
-  kind: FeatherType;
-  x: number; // half-units, 0…BOARD_UNITS-2
-  y: number;
+  kind: number; // design id (feather-designs.ts)
+  x: number; // left edge, 0…BOARD_W-TILE_W
+  y: number; // top edge, 0…BOARD_H-TILE_H
   z: number; // layer, 0 = bottom
   rot: number; // degrees, cosmetic
   mystery: boolean;
@@ -98,7 +102,7 @@ function mulberry(seed: number): () => number {
 type Pos = { x: number; y: number; z: number };
 
 const covers = (upper: Pos, lower: Pos) =>
-  upper.z > lower.z && Math.abs(upper.x - lower.x) < 2 && Math.abs(upper.y - lower.y) < 2;
+  upper.z > lower.z && Math.abs(upper.x - lower.x) < TILE_W && Math.abs(upper.y - lower.y) < TILE_H;
 
 /** A pile tile is free when nothing still in the pile lies on top of it. */
 export function isFree(tile: PileTile, tiles: PileTile[]): boolean {
@@ -108,12 +112,15 @@ export function isFree(tile: PileTile, tiles: PileTile[]): boolean {
 
 /** Layered positions: a compact blob per layer, upper layers offset by half a tile. */
 function layoutPositions(rng: () => number, count: number, layers: number): Pos[] {
-  const centre = (BOARD_UNITS - 2) / 2;
+  const cx = (BOARD_W - TILE_W) / 2;
+  const cy = (BOARD_H - TILE_H) / 2;
   const cellsFor = (z: number): Pos[] => {
-    const off = z % 2; // odd layers sit between the tiles below
+    // Odd layers sit half a feather across and down, between the feathers below.
+    const ox = z % 2 ? TILE_W / 2 : 0;
+    const oy = z % 2 ? TILE_H / 2 : 0;
     const cells: Pos[] = [];
-    for (let x = off; x <= BOARD_UNITS - 2 - off; x += 2)
-      for (let y = off; y <= BOARD_UNITS - 2 - off; y += 2) cells.push({ x, y, z });
+    for (let x = ox; x <= BOARD_W - TILE_W - ox; x += TILE_W)
+      for (let y = oy; y <= BOARD_H - TILE_H - oy; y += TILE_H) cells.push({ x, y, z });
     return cells;
   };
   // Bottom-heavy split of the tiles across layers.
@@ -129,7 +136,8 @@ function layoutPositions(rng: () => number, count: number, layers: number): Pos[
   let carry = 0;
   for (let z = 0; z < layers; z++) {
     const cells = cellsFor(z)
-      .map((c) => ({ c, d: Math.hypot(c.x - centre, c.y - centre) + rng() * 1.6 }))
+      // Feathers are tall, so favour spreading sideways: the pile ends up wider than it is tall.
+      .map((c) => ({ c, d: Math.hypot(c.x - cx, (c.y - cy) * 2) + rng() * 1.6 }))
       .sort((a, b) => a.d - b.d)
       .map((e) => e.c);
     const want = per[z] + carry;
@@ -147,15 +155,14 @@ function layoutPositions(rng: () => number, count: number, layers: number): Pos[
  * a real solution needing at most 2×open+1 branch spaces (≤ 7), so every
  * pile can be won.
  */
-export function buildPile(config: PileLevelConfig, open: number, seed: number): { kinds: FeatherType[]; tiles: PileTile[] } {
+export function buildPile(config: PileLevelConfig, kinds: number[], open: number, seed: number): PileTile[] {
   const rng = mulberry(seed);
-  const kinds = KIND_ORDER.slice(0, config.kinds);
   const positions = layoutPositions(rng, config.triples * 3, config.layers);
 
-  const kindOf = new Map<Pos, FeatherType>();
+  const kindOf = new Map<Pos, number>();
   const remaining = new Set(positions);
-  const used: Record<string, number> = {};
-  const inFlight: { kind: FeatherType; need: number }[] = [];
+  const used: Record<number, number> = {};
+  const inFlight: { kind: number; need: number }[] = [];
   let toOpen = config.triples;
 
   const openNew = () => {
@@ -195,7 +202,18 @@ export function buildPile(config: PileLevelConfig, open: number, seed: number): 
   if (config.mystery) {
     for (const t of tiles) if (!isFree(t, tiles) && rng() < 0.4) t.mystery = true;
   }
-  return { kinds, tiles };
+  return tiles;
+}
+
+/** Each tile's design as a small index (0…k-1), for the fast simulators below. */
+function kindIndex(tiles: PileTile[]): { kind: number[]; count: number } {
+  const ids: number[] = [];
+  const kind = tiles.map((t) => {
+    let i = ids.indexOf(t.kind);
+    if (i < 0) i = ids.push(t.kind) - 1;
+    return i;
+  });
+  return { kind, count: ids.length };
 }
 
 /**
@@ -206,7 +224,7 @@ export function buildPile(config: PileLevelConfig, open: number, seed: number): 
  */
 export function estimateWinRate(tiles: PileTile[], games = 80, seed = 1): number {
   const n = tiles.length;
-  const kind = tiles.map((t) => KIND_ORDER.indexOf(t.kind));
+  const { kind, count: kindCount } = kindIndex(tiles);
   const under: number[][] = tiles.map((u) => tiles.flatMap((t, j) => (covers(u, t) ? [j] : [])));
   const coverCount = tiles.map((t) => tiles.filter((u) => covers(u, t)).length);
   const rng = mulberry(seed);
@@ -214,7 +232,7 @@ export function estimateWinRate(tiles: PileTile[], games = 80, seed = 1): number
   for (let g = 0; g < games; g++) {
     const cover = coverCount.slice();
     const inPile = new Array<boolean>(n).fill(true);
-    const held = [0, 0, 0, 0, 0, 0];
+    const held = new Array<number>(kindCount).fill(0);
     let load = 0;
     let left = n;
     while (left > 0) {
@@ -252,25 +270,28 @@ const CANDIDATES = 8;
 export function generatePile(
   level: number,
   attempt = 0,
-): { config: PileLevelConfig; kinds: FeatherType[]; tiles: PileTile[]; winRate: number } {
+): { config: PileLevelConfig; kinds: number[]; tiles: PileTile[]; winRate: number } {
   const config = pileLevelConfig(level);
-  // Lost twice already? Drop a colour as well — the biggest single easing.
-  const build: PileLevelConfig = attempt >= 2 ? { ...config, kinds: Math.max(4, config.kinds - 1) } : config;
+  // Lost twice already? Drop a design and a look-alike as well — the biggest single easing.
+  const build: PileLevelConfig =
+    attempt >= 2 ? { ...config, kinds: Math.max(4, config.kinds - 1), twins: Math.max(0, config.twins - 1) } : config;
+  // The designs belong to the level (not to a candidate), so a level always looks the same.
+  const kinds = pickDesigns(build.kinds, build.twins, mulberry(config.level * 2654435761 + attempt * 40503 + 7));
   const ease = Math.min(attempt, 3) * 0.08;
   const lo = Math.min(0.9, config.target[0] + ease);
   const hi = Math.min(1, config.target[1] + ease);
-  let best: { kinds: FeatherType[]; tiles: PileTile[]; winRate: number; miss: number } | null = null;
+  let best: { tiles: PileTile[]; winRate: number; miss: number } | null = null;
   for (let c = 0; c < CANDIDATES; c++) {
     // Later candidates loosen the solution (fewer threes in flight) to make hitting the band likelier.
     const open = Math.max(1, config.open - Math.floor(c / 3));
     const seed = config.level * 7919 + attempt * 104729 + c * 15485863 + 17;
-    const built = buildPile(build, open, seed);
-    const winRate = estimateWinRate(built.tiles, 80, seed ^ 0x9e3779b9);
+    const tiles = buildPile(build, kinds, open, seed);
+    const winRate = estimateWinRate(tiles, 80, seed ^ 0x9e3779b9);
     const miss = winRate < lo ? lo - winRate : winRate > hi ? winRate - hi : 0;
-    if (!best || miss < best.miss) best = { ...built, winRate, miss };
+    if (!best || miss < best.miss) best = { tiles, winRate, miss };
     if (miss === 0) break;
   }
-  return { config, kinds: best!.kinds, tiles: best!.tiles, winRate: best!.winRate };
+  return { config, kinds, tiles: best!.tiles, winRate: best!.winRate };
 }
 
 // ---------------------------------------------------------------------------
@@ -280,12 +301,12 @@ export interface PileState {
   level: number;
   attempt: number;
   config: PileLevelConfig;
-  kinds: FeatherType[];
+  kinds: number[]; // design ids in this level
   tiles: PileTile[];
   /** Tile ids on the branch in display order (includes matched ones until they fly). */
   branch: number[];
-  collected: Partial<Record<FeatherType, number>>;
-  totals: Partial<Record<FeatherType, number>>;
+  collected: Record<number, number>; // by design id
+  totals: Record<number, number>;
   status: "playing" | "won" | "lost";
   peakBranch: number;
   lastPicked: number | null;
@@ -303,7 +324,7 @@ export type PileAction =
 
 export function startPile(level: number, attempt = 0): PileState {
   const { config, kinds, tiles } = generatePile(level, attempt);
-  const totals: Partial<Record<FeatherType, number>> = {};
+  const totals: Record<number, number> = {};
   for (const t of tiles) totals[t.kind] = (totals[t.kind] ?? 0) + 1;
   return {
     level: config.level,
@@ -437,16 +458,17 @@ export function solvePile(s: PileState, budget = 20_000): number[] | null {
   const pile = s.tiles.filter((t) => t.phase === "pile");
   const n = pile.length;
   if (!n) return [];
-  const kind = pile.map((t) => KIND_ORDER.indexOf(t.kind));
+  const ids = s.kinds;
+  const kind = pile.map((t) => ids.indexOf(t.kind));
   const under: number[][] = pile.map((u) => pile.flatMap((t, j) => (covers(u, t) ? [j] : [])));
   const cover = pile.map((t) => pile.filter((u) => covers(u, t)).length);
   const inPile = new Array<boolean>(n).fill(true);
-  const held = [0, 0, 0, 0, 0, 0];
+  const held = new Array<number>(ids.length).fill(0);
   let load = 0;
   for (const id of s.branch) {
     const b = byId(s, id);
     if (b.matched) continue;
-    held[KIND_ORDER.indexOf(b.kind)]++;
+    held[ids.indexOf(b.kind)]++;
     load++;
   }
   // What is on the branch is fixed by which feathers have left the pile, so
@@ -468,7 +490,7 @@ export function solvePile(s: PileState, budget = 20_000): number[] | null {
     if (seen.has(key)) return false;
     seen.add(key);
     const free: number[] = [];
-    const freeOfKind = [0, 0, 0, 0, 0, 0];
+    const freeOfKind = new Array<number>(ids.length).fill(0);
     for (let i = 0; i < n; i++) {
       if (inPile[i] && cover[i] === 0) {
         free.push(i);
@@ -527,7 +549,7 @@ export function pileHint(s: PileState): number | null {
   if (!free.length) return null;
   const solution = solvePile(s);
   if (solution?.length) return solution[0];
-  const onBranch: Partial<Record<FeatherType, number>> = {};
+  const onBranch: Record<number, number> = {};
   for (const id of s.branch) {
     const b = byId(s, id);
     if (!b.matched) onBranch[b.kind] = (onBranch[b.kind] ?? 0) + 1;

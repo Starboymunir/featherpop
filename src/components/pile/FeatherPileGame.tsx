@@ -2,19 +2,20 @@
 
 // Feather Pile — playable prototype of the level-based Feather Match.
 // The rules, level generator and hint solver are pure code in
-// src/lib/feather-pile.ts; this file is the screen: level trail, the pile,
-// the branch, the nests, and the win / try-again cards.
+// src/lib/feather-pile.ts; the feather drawings are in src/lib/feather-art.ts.
+// This file is the screen: level trail, the pile, the branch, the goal row,
+// effects and sounds, and the win / try-again cards.
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Flame, Lock, MapPin, Play, RefreshCw, Shuffle, Sparkles, Star, Undo2 } from "lucide-react";
-import { FEATHER_META } from "@/lib/levels";
-import type { FeatherType } from "@/lib/missions";
 import {
   BRANCH_SIZE,
   PILE_SHUFFLES,
   PILE_UNDOS,
+  TILE_H,
+  TILE_W,
   branchLoad,
   isFree,
   pileHint,
@@ -27,27 +28,36 @@ import {
   type PileState,
   type PileTile,
 } from "@/lib/feather-pile";
+import { designName, designOf } from "@/lib/feather-designs";
+import { featherTint } from "@/lib/feather-art";
 import { useActiveChild } from "@/lib/use-active-child";
 import { completePileLevelAction } from "@/lib/child-progress-actions";
 import { pickEagleWordAction } from "@/lib/park-hunt-actions";
 import { useNavGuard } from "@/lib/use-nav-guard";
 import { Confetti } from "@/components/Confetti";
+import { Feather, FeatherDefs, GHOST, MYSTERY } from "./FeatherArt";
 import {
-  childCheer,
-  fanfare,
-  featherDrop,
-  featherPickup,
-  jingle,
-  pop,
+  pileBlocked,
+  pileDanger,
+  pileLetter,
+  pileLose,
+  pilePick,
+  pileShuffle,
+  pileStar,
+  pileStart,
+  pileThree,
+  pileUndo,
+  pileWin,
   startMusic,
   stopMusic,
   wordReveal,
-  wrongDrop,
 } from "@/lib/audio";
 
 // Timings (ms). FLY must cover the hop onto the branch + the "three!" pulse.
-const HOP_MS = 300;
+const HOP_MS = 320;
 const FLY_MS = 430;
+
+const PRAISE = ["Nice!", "Lovely!", "Super!", "Wow!", "Brilliant!", "Amazing!"];
 
 /** Best stars per level, one digit each; merge keeps the higher of two saves. */
 function mergeStars(a: string, b: string): string {
@@ -57,54 +67,69 @@ function mergeStars(a: string, b: string): string {
   return out;
 }
 
-// The Falcon (orange) and Joy (yellow) feathers are close in colour at tile
-// size, so Falcon is drawn as a clear red-orange here (see .k-falcon in CSS).
-const TILE_COLOR: Partial<Record<FeatherType, string>> = { falcon: "#ff5a1f" };
-const tileColor = (k: FeatherType) => TILE_COLOR[k] ?? FEATHER_META[k].color;
+/** A tiny buzz on phones that support it (Android). Never throws. */
+function vibe(pattern: number | number[]) {
+  try {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(pattern);
+  } catch {}
+}
+
+const tintOf = (design: number) => featherTint(designOf(design).color);
 
 const TIPS: Record<number, string> = {
-  1: "Tap a feather! Three the same fly home to their nest.",
+  1: "Tap a feather! Three the same fly home.",
   2: "Feathers underneath are stuck. Take the ones on top first!",
   4: "Careful! The branch only holds 7 feathers.",
-  8: "Some feathers are hiding. Uncover them to see their colour!",
+  6: "Look closely! Same colour, but different markings.",
+  8: "Some feathers are hiding. Uncover them to see!",
 };
 
 // ---------------------------------------------------------------------------
 // Geometry: everything in the play field is placed from one measured size, so
-// the pile, the branch and the nests always fit a phone without scrolling.
+// the goal row, the pile and the branch always fit a phone without scrolling.
 
 interface Layout {
-  tile: number;
+  w: number;
   u: number;
+  tileW: number;
+  tileH: number;
   ox: number;
   oy: number;
   lift: number;
-  slot: number;
+  slotW: number;
+  slotH: number;
   slotGap: number;
-  branchX: number;
-  branchY: number;
-  branchW: number;
-  branchH: number;
-  nestW: number;
-  nestH: number;
-  nestX: Partial<Record<FeatherType, number>>;
+  slotX0: number;
+  slotBottom: number;
+  barTop: number;
+  goalH: number;
+  goalW: number;
+  goalX: Record<number, number>;
 }
 
-const BRANCH_PAD = 6;
+const BRANCH_BAR = 18;
+/**
+ * The drawing is this much bigger than its grid cell (see .pile-feather in
+ * CSS). A feather is slimmer than a 2 × 3 cell, so drawing it larger packs
+ * the pile like real plumage: neighbours nearly touch and each row tucks its
+ * quills behind the tips of the row below.
+ */
+const ART = 1.3;
 
-function computeLayout(w: number, h: number, tiles: PileTile[], kinds: FeatherType[], tipSpace: number): Layout {
+function computeLayout(w: number, h: number, tiles: PileTile[], kinds: number[], tipSpace: number): Layout {
   const pad = 8;
-  const nestH = Math.max(50, Math.min(76, h * 0.13));
-  const slotGap = 4;
-  const slot = Math.min(58, (w - pad * 2 - BRANCH_PAD * 2 - slotGap * (BRANCH_SIZE - 1)) / BRANCH_SIZE);
-  const branchW = slot * BRANCH_SIZE + slotGap * (BRANCH_SIZE - 1) + BRANCH_PAD * 2;
-  const branchH = slot + BRANCH_PAD * 2;
-  const branchX = (w - branchW) / 2;
-  const branchY = h - branchH - 4;
+  const goalH = Math.max(44, Math.min(58, h * 0.11));
+  const slotGap = 2;
+  const slotW = Math.min(56, (w - pad * 2 - slotGap * (BRANCH_SIZE - 1)) / BRANCH_SIZE);
+  const slotH = slotW * (TILE_H / TILE_W);
+  const barTop = h - BRANCH_BAR - 6;
+  // Bottom of the grid cell of a perched feather: its drawn quill ends ~9px inside the branch.
+  const slotBottom = barTop + 9 - (slotH * (ART - 1)) / 2;
+  const slotX0 = (w - (slotW * BRANCH_SIZE + slotGap * (BRANCH_SIZE - 1))) / 2;
 
-  const top = nestH + 8 + tipSpace;
+  const top = goalH + 8 + tipSpace;
   const areaW = w - pad * 2;
-  const areaH = branchY - 12 - top;
+  const areaH = slotBottom - slotH - (slotH * (ART - 1)) / 2 - 8 - top;
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -117,49 +142,40 @@ function computeLayout(w: number, h: number, tiles: PileTile[], kinds: FeatherTy
     maxY = Math.max(maxY, t.y);
     maxZ = Math.max(maxZ, t.z);
   }
-  const extW = maxX + 2 - minX;
-  const extH = maxY + 2 - minY;
-  const liftK = 0.12; // each layer sits a little higher, as a share of u
-  const u = Math.max(8, Math.min(40, areaW / extW, areaH / (extH + maxZ * liftK)));
+  const extW = maxX + TILE_W - minX;
+  const extH = maxY + TILE_H - minY;
+  const liftK = 0.16; // each layer sits a little higher, as a share of u
+  // The drawing overflows the top and bottom rows by (ART - 1) / 2 of a feather each.
+  const u = Math.max(7, Math.min(34, areaW / extW, areaH / (extH + maxZ * liftK + TILE_H * (ART - 1))));
   const lift = u * liftK;
   const ox = pad + (areaW - extW * u) / 2 - minX * u;
   const oy = top + (areaH - (extH * u + maxZ * lift)) / 2 + maxZ * lift - minY * u;
 
-  const nestX: Partial<Record<FeatherType, number>> = {};
+  const goalW = Math.min(60, areaW / kinds.length - 4);
+  const goalX: Record<number, number> = {};
   kinds.forEach((k, i) => {
-    nestX[k] = pad + ((i + 0.5) * areaW) / kinds.length;
+    goalX[k] = w / 2 + (i - (kinds.length - 1) / 2) * (goalW + 4);
   });
-  return {
-    tile: u * 2,
-    u,
-    ox,
-    oy,
-    lift,
-    slot,
-    slotGap,
-    branchX,
-    branchY,
-    branchW,
-    branchH,
-    nestW: Math.min(nestH * 1.2, areaW / kinds.length - 6),
-    nestH,
-    nestX,
-  };
+  return { w, u, tileW: u * TILE_W, tileH: u * TILE_H, ox, oy, lift, slotW, slotH, slotGap, slotX0, slotBottom, barTop, goalH, goalW, goalX };
+}
+
+/** Centre of the i-th space on the branch (where a perched feather's middle sits). */
+function slotCentre(i: number, L: Layout): { x: number; y: number } {
+  return { x: L.slotX0 + i * (L.slotW + L.slotGap) + L.slotW / 2, y: L.slotBottom - L.slotH / 2 };
 }
 
 function tilePlacement(t: PileTile, branchIndex: number, L: Layout): { x: number; y: number; scale: number; z: number } {
   if (t.phase === "pile") {
-    return { x: L.ox + t.x * L.u, y: L.oy + t.y * L.u - t.z * L.lift, scale: 1, z: 10 + t.z };
+    // Within a layer, lower rows sit in front, so quills tuck behind the feathers below.
+    return { x: L.ox + t.x * L.u, y: L.oy + t.y * L.u - t.z * L.lift, scale: 1, z: 10 + t.z * 10 + Math.round(t.y / (TILE_H / 2)) };
   }
   if (t.phase === "branch") {
-    const cx = L.branchX + BRANCH_PAD + branchIndex * (L.slot + L.slotGap) + L.slot / 2;
-    const cy = L.branchY + BRANCH_PAD + L.slot / 2;
-    return { x: cx - L.tile / 2, y: cy - L.tile / 2, scale: (L.slot * 0.96) / L.tile, z: 200 + branchIndex };
+    const c = slotCentre(branchIndex, L);
+    return { x: c.x - L.tileW / 2, y: c.y - L.tileH / 2, scale: L.slotW / L.tileW, z: 200 + branchIndex };
   }
-  // Flying home to (or already in) the nest.
-  const cx = L.nestX[t.kind] ?? 0;
-  const cy = L.nestH * 0.5;
-  return { x: cx - L.tile / 2, y: cy - L.tile / 2, scale: Math.min(0.5, (L.nestW * 0.5) / L.tile), z: 300 };
+  // Flying home to its goal.
+  const cx = L.goalX[t.kind] ?? L.w / 2;
+  return { x: cx - L.tileW / 2, y: L.goalH / 2 - L.tileH / 2, scale: (L.goalH * 0.6) / L.tileH, z: 300 };
 }
 
 // ---------------------------------------------------------------------------
@@ -169,6 +185,16 @@ interface WinResult {
   stars: 1 | 2 | 3;
   awarded: number;
   firstClear: boolean;
+}
+
+/** A short-lived effect, anchored to a branch space or a goal so it follows the layout. */
+interface Fx {
+  id: number;
+  kind: "burst" | "praise";
+  slot?: number;
+  goal?: number;
+  tint: string;
+  text?: string;
 }
 
 export function FeatherPileGame() {
@@ -189,6 +215,7 @@ export function FeatherPileGame() {
   const [shakeId, setShakeId] = useState<number | null>(null);
   const [shuffling, setShuffling] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
+  const [fx, setFx] = useState<Fx[]>([]);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 
   // The latest game state for event handlers and timers (never read in render).
@@ -197,6 +224,7 @@ export function FeatherPileGame() {
   const runRef = useRef(0);
   const attemptsRef = useRef<Record<number, number>>({});
   const threesRef = useRef(0);
+  const fxId = useRef(0);
   const fieldRef = useRef<HTMLDivElement>(null);
 
   useNavGuard(view === "play" && game?.status === "playing" && game.moves > 0);
@@ -237,7 +265,13 @@ export function FeatherPileGame() {
     return next;
   }
 
-  /** Nudge a child who has stopped: pulse a feather that leads to a win. */
+  function addFx(effect: Omit<Fx, "id">, life = 900) {
+    const id = ++fxId.current;
+    setFx((list) => [...list, { ...effect, id }]);
+    later(() => setFx((list) => list.filter((f) => f.id !== id)), life);
+  }
+
+  /** Nudge a child who has stopped: point at a feather that leads to a win. */
   function armHint(level: number) {
     const t = timers.current;
     if (t.hint) window.clearTimeout(t.hint);
@@ -264,8 +298,10 @@ export function FeatherPileGame() {
     setHintId(null);
     setShakeId(null);
     setShuffling(false);
+    setFx([]);
     armHint(level);
     startMusic();
+    pileStart();
     // The magic word hidden behind this pile (one of this week's Park Hunt words).
     pickEagleWordAction()
       .then((res) => {
@@ -283,6 +319,7 @@ export function FeatherPileGame() {
     gameRef.current = null;
     setGame(null);
     setResult(null);
+    setFx([]);
     setView("map");
   }
 
@@ -296,9 +333,11 @@ export function FeatherPileGame() {
       stars: mergeStars(l.stars, "0".repeat(won.level - 1) + String(earned)),
     }));
     setConfettiKey((k) => k + 1);
-    fanfare();
-    later(() => childCheer(), 300);
-    later(() => wordReveal(), 900);
+    pileWin();
+    vibe([20, 60, 20, 60, 40]);
+    // One ding per star, in time with the stars popping onto the card.
+    for (let i = 0; i < earned; i++) later(() => pileStar(i), 760 + i * 180);
+    later(() => wordReveal(), 1800);
     completePileLevelAction(won.level, earned).catch(() => null);
   }
 
@@ -309,6 +348,8 @@ export function FeatherPileGame() {
     if (!tile || tile.phase !== "pile") return;
     if (!isFree(tile, cur.tiles)) {
       // Stuck under another feather — wobble to show it can't move yet.
+      pileBlocked();
+      vibe(6);
       setShakeId(id);
       later(() => setShakeId((s) => (s === id ? null : s)), 380);
       return;
@@ -316,31 +357,50 @@ export function FeatherPileGame() {
     const next = pileStep(cur, { type: "pick", id });
     if (next === cur) return;
     commit(next);
-    featherPickup();
     setHintId(null);
     armHint(next.level);
 
     const three = next.tiles.filter((t) => t.matched && !cur.tiles.find((c) => c.id === t.id)?.matched).map((t) => t.id);
+    const load = branchLoad(next);
+    pilePick(Math.min(BRANCH_SIZE, load + three.length));
+    vibe(8);
+
     if (three.length) {
       const step = threesRef.current++;
+      const tint = tintOf(tile.kind);
+      const middle = next.branch.indexOf(three[1]);
+      const last = next.tiles.filter((t) => t.phase === "pile").length === 0 && load === 0;
       later(() => {
         apply({ type: "fly", ids: three });
-        featherDrop();
-        jingle(step % 7);
+        pileThree(step);
+        vibe([10, 40, 22]);
+        addFx({ kind: "burst", slot: middle, tint });
+        if (!last) addFx({ kind: "praise", slot: middle, tint, text: PRAISE[step % PRAISE.length] });
       }, HOP_MS);
       later(() => {
+        const before = gameRef.current;
         const after = apply({ type: "land", ids: three });
-        if (after?.status === "won") onWin(after);
+        if (!after) return;
+        addFx({ kind: "burst", goal: tile.kind, tint }, 700);
+        // A new letter of the magic word?
+        if (word && before && lettersShown(after, word.length) > lettersShown(before, word.length)) pileLetter();
+        if (after.status === "won") onWin(after);
       }, HOP_MS + FLY_MS);
+    } else if (next.status === "lost") {
+      later(() => {
+        pileLose();
+        vibe(90);
+      }, HOP_MS);
+    } else if (load === BRANCH_SIZE - 1) {
+      later(() => pileDanger(), HOP_MS);
     }
-    if (next.status === "lost") later(() => wrongDrop(), HOP_MS);
   }
 
   function onUndo() {
     const cur = gameRef.current;
     const next = apply({ type: "undo" });
     if (!next || next === cur) return;
-    pop();
+    pileUndo();
     setHintId(null);
     armHint(next.level);
   }
@@ -349,7 +409,7 @@ export function FeatherPileGame() {
     const cur = gameRef.current;
     const next = apply({ type: "shuffle" });
     if (!next || next === cur) return;
-    pop();
+    pileShuffle();
     setHintId(null);
     setShuffling(true);
     later(() => setShuffling(false), 450);
@@ -372,25 +432,26 @@ export function FeatherPileGame() {
   if (view === "map" || !game) {
     return (
       <div className="sort-stage pile-stage">
+        <FeatherDefs designs={MAP_FEATHERS} />
         <LevelMap unlocked={unlocked} stars={stars} onPlay={(level) => startLevel(level)} />
       </div>
     );
   }
 
-  // Tutorial levels keep a strip under the nests for the tip, so it never covers a feather.
+  // Tutorial levels keep a strip under the goals for the tip, so it never covers a feather.
   const levelTip = TIPS[game.level] ?? null;
   const L = size ? computeLayout(size.w, size.h, game.tiles, game.kinds, levelTip ? 46 : 0) : null;
   const load = branchLoad(game);
-  const total = game.tiles.length;
-  const gone = game.tiles.filter((t) => t.phase === "gone").length;
   const letters = word ? word.toUpperCase().split("") : [];
-  const shown = game.status === "won" ? letters.length : Math.floor((gone / total) * letters.length);
+  const shown = letters.length ? lettersShown(game, letters.length) : 0;
   const tip = game.moves < 3 ? levelTip : null;
   const canUndo = game.undoLeft > 0 && game.lastPicked !== null;
+  const alarm = game.status === "won" ? "" : load >= BRANCH_SIZE - 1 ? "is-danger" : load >= BRANCH_SIZE - 2 ? "is-warn" : "";
 
   return (
     <div className={`sort-stage pile-stage ${game.config.hard ? "is-hard" : ""}`}>
-      <Confetti trigger={confettiKey} pieces={80} />
+      <FeatherDefs designs={game.kinds} />
+      <Confetti trigger={confettiKey} pieces={90} />
 
       <header className="pile-hud">
         <button type="button" className="pile-back" onClick={backToMap} aria-label="Back to levels">
@@ -417,57 +478,54 @@ export function FeatherPileGame() {
         )}
       </header>
 
-      <div className="pile-field" ref={fieldRef}>
+      <div className={`pile-field ${alarm}`} ref={fieldRef}>
+        <div className="pile-dust" aria-hidden>
+          {Array.from({ length: 8 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
+
         {L ? (
           <>
             {game.kinds.map((k) => {
-              const have = game.collected[k] ?? 0;
-              const need = game.totals[k] ?? 0;
+              const left = (game.totals[k] ?? 0) - (game.collected[k] ?? 0);
               return (
                 <div
                   key={k}
-                  className={`pile-nest k-${k} ${have >= need ? "is-full" : ""}`}
-                  style={{
-                    left: (L.nestX[k] ?? 0) - L.nestW / 2,
-                    width: L.nestW,
-                    height: L.nestH,
-                    ["--k" as string]: tileColor(k),
-                    ["--glow" as string]: FEATHER_META[k].glow,
-                  }}
+                  className={`pile-goal ${left <= 0 ? "is-done" : ""}`}
+                  style={{ left: (L.goalX[k] ?? 0) - L.goalW / 2, width: L.goalW, height: L.goalH }}
+                  aria-label={`${designName(k)}: ${left <= 0 ? "all home" : `${left} to go`}`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img key={have} className={have ? "is-pop" : ""} src={`/media/sort/nest-${k}.png`} alt="" draggable={false} />
-                  <span className="pile-nest-count">
-                    {have >= need ? "✓" : `${have}/${need}`}
+                  <span key={left} className={left < (game.totals[k] ?? 0) ? "pile-goal-art is-pop" : "pile-goal-art"}>
+                    <Feather design={k} />
                   </span>
+                  <b>{left <= 0 ? "✓" : left}</b>
                 </div>
               );
             })}
 
-            <div
-              className={`pile-branch ${load >= BRANCH_SIZE - 1 ? "is-danger" : load >= BRANCH_SIZE - 2 ? "is-warn" : ""}`}
-              style={{ left: L.branchX, top: L.branchY, width: L.branchW, height: L.branchH }}
-              aria-label={`Branch: ${load} of ${BRANCH_SIZE} spaces used`}
-            >
-              {Array.from({ length: BRANCH_SIZE }, (_, i) => (
+            <Branch top={L.barTop - 20} width={L.w} />
+            {Array.from({ length: BRANCH_SIZE }, (_, i) => {
+              const c = slotCentre(i, L);
+              return (
                 <span
                   key={i}
-                  className="pile-slot"
-                  style={{ left: BRANCH_PAD + i * (L.slot + L.slotGap), top: BRANCH_PAD, width: L.slot, height: L.slot }}
-                />
-              ))}
-            </div>
+                  className="pile-ghost"
+                  style={{ left: c.x - L.slotW / 2, top: c.y - L.slotH / 2, width: L.slotW, height: L.slotH }}
+                >
+                  <Feather design={GHOST} />
+                </span>
+              );
+            })}
 
             {game.tiles.map((t) => {
               if (t.phase === "gone") return null;
               const free = t.phase === "pile" && isFree(t, game.tiles);
               const faceDown = t.phase === "pile" && t.mystery && !free;
               const place = tilePlacement(t, game.branch.indexOf(t.id), L);
-              const meta = FEATHER_META[t.kind];
               const hinted = hintId === t.id && free;
               const cls = [
                 "pile-tile",
-                faceDown ? "" : `k-${t.kind}`,
                 `ph-${t.phase}`,
                 t.phase === "pile" ? (free ? "is-free" : "is-covered") : "",
                 faceDown ? "is-facedown" : "",
@@ -480,14 +538,14 @@ export function FeatherPileGame() {
                 .filter(Boolean)
                 .join(" ");
               const style: CSSProperties = {
-                width: L.tile,
-                height: L.tile,
+                width: L.tileW,
+                height: L.tileH,
                 transform: `translate3d(${place.x}px, ${place.y}px, 0) scale(${place.scale})`,
                 // The hinted feather is lifted above the pile so its pointing hand is never hidden.
                 zIndex: hinted ? 150 : place.z,
-                ["--k" as string]: faceDown ? "#7a55f0" : tileColor(t.kind),
-                ["--glow" as string]: meta.glow,
+                ["--glow" as string]: tintOf(t.kind),
                 ["--rot" as string]: `${t.rot}deg`,
+                ["--d" as string]: `${-((t.id * 0.47) % 3.4).toFixed(2)}s`,
               };
               return (
                 <button
@@ -497,15 +555,10 @@ export function FeatherPileGame() {
                   style={style}
                   onClick={() => onTap(t.id)}
                   tabIndex={free ? 0 : -1}
-                  aria-label={faceDown ? "Hidden feather" : free ? meta.name : `${meta.name}, covered`}
+                  aria-label={faceDown ? "Hidden feather" : free ? designName(t.kind) : `${designName(t.kind)}, covered`}
                   aria-disabled={!free}
                 >
-                  <span className="pile-tile-face">
-                    {faceDown ? null : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/media/sort/feather-${t.kind}.png`} alt="" draggable={false} />
-                    )}
-                  </span>
+                  <Feather design={faceDown ? MYSTERY : t.kind} className="pile-feather" />
                   {hinted ? (
                     <span className="pile-tile-hand" aria-hidden>
                       👆
@@ -515,8 +568,26 @@ export function FeatherPileGame() {
               );
             })}
 
+            {fx.map((f) => {
+              const at =
+                f.slot !== undefined
+                  ? slotCentre(f.slot, L)
+                  : { x: f.goal !== undefined ? (L.goalX[f.goal] ?? L.w / 2) : L.w / 2, y: L.goalH / 2 };
+              return f.kind === "praise" ? (
+                <span key={f.id} className="pile-praise" style={{ left: at.x, top: at.y, ["--tint" as string]: f.tint }}>
+                  {f.text}
+                </span>
+              ) : (
+                <span key={f.id} className="pile-burst" style={{ left: at.x, top: at.y, ["--tint" as string]: f.tint }} aria-hidden>
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <i key={i} style={{ ["--a" as string]: `${i * 36}deg`, ["--r" as string]: `${34 + (i % 3) * 14}px` }} />
+                  ))}
+                </span>
+              );
+            })}
+
             {tip ? (
-              <p className="pile-tip" style={{ top: L.nestH + 6 }}>
+              <p className="pile-tip" style={{ top: L.goalH + 6 }}>
                 {tip}
               </p>
             ) : null}
@@ -570,15 +641,20 @@ export function FeatherPileGame() {
       ) : null}
 
       {result ? (
-        <div className="pile-overlay" role="dialog" aria-label={`Level ${result.level} complete`}>
+        <div className="pile-overlay is-win" role="dialog" aria-label={`Level ${result.level} complete`}>
           <div className="pile-card">
+            <div className="pile-card-fan" aria-hidden>
+              {game.kinds.slice(0, 3).map((k) => (
+                <Feather key={k} design={k} />
+              ))}
+            </div>
             <span className="kicker">
               <Sparkles aria-hidden className="h-4 w-4" />
               Level {result.level} complete
             </span>
             <div className="pile-stars" aria-label={`${result.stars} of 3 stars`}>
               {[1, 2, 3].map((n) => (
-                <Star key={n} aria-hidden className={`pile-star ${n <= result.stars ? "is-on" : ""}`} style={{ animationDelay: `${n * 0.16}s` }} />
+                <Star key={n} aria-hidden className={`pile-star ${n <= result.stars ? "is-on" : ""}`} style={{ animationDelay: `${0.45 + n * 0.18}s` }} />
               ))}
             </div>
             <h2 className="h-display text-3xl">
@@ -619,8 +695,48 @@ export function FeatherPileGame() {
   );
 }
 
+/** How many letters of an n-letter magic word the cleared part of the pile has uncovered. */
+function lettersShown(g: PileState, n: number): number {
+  if (g.status === "won") return n;
+  const gone = g.tiles.filter((t) => t.phase === "gone").length;
+  return Math.floor((gone / g.tiles.length) * n);
+}
+
+/** The branch the picked feathers perch on. Drawn, not boxed. */
+function Branch({ top, width }: { top: number; width: number }) {
+  const twig = (
+    <>
+      <path d="M22 24 q-9 -9 -5 -19" stroke="#4a2a10" strokeWidth="3.6" fill="none" strokeLinecap="round" />
+      <path d="M17 6 q-14 -2 -15 10 q13 2 15 -10z" fill="#4fc46a" stroke="#2c8a45" strokeWidth="1.2" />
+      <path d="M18 6 q9 -9 17 -2 q-8 9 -17 2z" fill="#86e07f" stroke="#2c8a45" strokeWidth="1.2" />
+    </>
+  );
+  return (
+    <svg className="pile-branch" style={{ top, width, height: 46 }} viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden focusable="false">
+      {twig}
+      <g transform="translate(360 0) scale(-1 1)">{twig}</g>
+      <path d="M8 29 C 70 21, 130 35, 190 28 S 300 22, 352 29" stroke="#4a2a10" strokeWidth="21" strokeLinecap="round" fill="none" />
+      <path d="M8 29 C 70 21, 130 35, 190 28 S 300 22, 352 29" stroke="#a36c36" strokeWidth="16.5" strokeLinecap="round" fill="none" />
+      <path d="M12 24.5 C 70 16.5, 130 30.5, 190 23.5 S 300 17.5, 348 24.5" stroke="#d6a165" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.9" />
+      <path
+        d="M30 33 q8 3 16 0 M92 35 q10 3 20 -1 M168 32 q9 4 18 1 M238 31 q8 4 18 1 M306 31 q7 3 14 1"
+        stroke="#6b3f1a"
+        strokeWidth="1.7"
+        fill="none"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+      <ellipse cx="134" cy="29" rx="5" ry="3.4" fill="#6b3f1a" opacity="0.55" />
+      <ellipse cx="272" cy="27" rx="4.4" ry="3" fill="#6b3f1a" opacity="0.55" />
+    </svg>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Level trail
+
+/** Three feathers shown as a little crest on the level trail (pink eye, yellow dots, blue stripes). */
+const MAP_FEATHERS = [3, 26, 7];
 
 const TRAIL_X = [50, 76, 50, 24]; // % across, by level number — a gentle zigzag
 const TRAIL_SHOWN = 5;
@@ -645,9 +761,12 @@ function LevelMap({ unlocked, stars, onPlay }: { unlocked: number; stars: string
           <Star aria-hidden className="h-4 w-4" /> {totalStars}
         </span>
       </div>
-      <h1 className="h-display text-2xl">
-        <span className="h-gradient">Send the feathers home!</span>
-      </h1>
+      <div className="pile-crest" aria-hidden>
+        {MAP_FEATHERS.map((d) => (
+          <Feather key={d} design={d} />
+        ))}
+      </div>
+      <h1 className="h-display text-2xl">Send the feathers home!</h1>
 
       <div className="pile-trail">
         <svg className="pile-trail-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
