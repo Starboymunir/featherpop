@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
-import { Camera, Feather, Gamepad2, Gift, Home, Wand2 } from "lucide-react";
+import { Camera, Feather, Gamepad2, Gift, Home, Trophy, Wand2 } from "lucide-react";
 import { SoundToggle } from "@/components/SoundToggle";
 import { ActiveChildChip } from "@/components/ActiveChildChip";
 import { ChampionsBattleRing } from "@/components/ChampionsBattleWords";
@@ -67,7 +67,12 @@ export function BrandBar() {
           <ChampionsBattleRing member={isMember} />
           <ActiveChildChip />
           <SoundToggle />
-          <UserButton />
+          {/* Leaderboard also lives in the account menu, so it is one tap away on every page. */}
+          <UserButton>
+            <UserButton.MenuItems>
+              <UserButton.Link label="Leaderboard" labelIcon={<Trophy className="h-4 w-4" />} href="/leaderboard" />
+            </UserButton.MenuItems>
+          </UserButton>
         </div>
       </div>
     </header>

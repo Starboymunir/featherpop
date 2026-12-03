@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
-import { Crown, MapPin, Trophy } from "lucide-react";
+import { Crown, Gamepad2, Lock, MapPin, Trophy } from "lucide-react";
 import {
   WEEKLY_PRIZES,
   currentWeekKey,
   daysLeftInWeek,
   getLeaderboardHistory,
+  letterPopBoard,
   monthLabel,
   monthKeyOf,
   monthlyParkHuntBoard,
@@ -29,6 +30,10 @@ function fmtWeek(key: string) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+function avatarSrc(avatar?: string) {
+  return `/media/avatars/${avatar ?? "kid-ari"}-idle.png`;
+}
+
 function Board({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: string | null; unit: string }) {
   if (!entries.length) {
     return <p className="lb-empty">No one is on the board yet — be the first! 🪶</p>;
@@ -42,7 +47,7 @@ function Board({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: s
     <li key={`${e.userId}-${e.childId}`} className={`lb-row ${e.userId === myUserId ? "is-me" : ""} ${rank <= 3 ? `is-top is-top-${rank}` : ""}`}>
       <span className="lb-rank">{rank <= 3 ? MEDALS[rank - 1] : rank}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="lb-avatar" src={`/media/avatars/${e.avatar ?? "kid-ari"}-idle.png`} alt="" width={44} height={44} />
+      <img className="lb-avatar" src={avatarSrc(e.avatar)} alt="" width={44} height={44} />
       <span className="lb-name">
         {e.nickname}
         {e.userId === myUserId ? <em className="lb-you">you</em> : null}
@@ -61,21 +66,81 @@ function Board({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: s
   );
 }
 
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/**
+ * Free families are on the boards like everyone else, but only members can
+ * see ranks. Instead of the list they get this card over a blurred preview.
+ * (Inside the Android app there is no Subscribe button — see use-android-app.)
+ */
+function RankGate({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: string | null; unit: string }) {
+  const mine = entries.filter((e) => e.userId === myUserId).slice(0, 3);
+  const names = joinNames(mine.map((e) => e.nickname));
+  const onBoard = mine.length
+    ? `${names} ${mine.length > 1 ? "are" : "is"} on the board!`
+    : "Find words in any game to get on the board.";
+  return (
+    <div className="lb-gate">
+      <div className="lb-gate-card">
+        <div className="lb-gate-kids" aria-hidden>
+          {mine.length ? (
+            mine.map((e) => (
+              <span key={e.childId} className="lb-gate-kid">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="lb-avatar" src={avatarSrc(e.avatar)} alt="" width={64} height={64} />
+                <b>?</b>
+              </span>
+            ))
+          ) : (
+            <span className="lb-gate-lock">
+              <Lock className="h-7 w-7" />
+            </span>
+          )}
+        </div>
+        <WebOnly>
+          <h2 className="h-display text-2xl">Subscribe to view your current rank</h2>
+          <p>{onBoard} Members see every rank and can win the weekly feather gifts.</p>
+          <Link href="/membership" className="btn btn-gold btn-lg">
+            <Crown aria-hidden className="h-5 w-5" />
+            Subscribe
+          </Link>
+        </WebOnly>
+        <AppOnly>
+          <h2 className="h-display text-2xl">Members can view their current rank</h2>
+          <p>{onBoard} Members see every rank and can win the weekly feather gifts.</p>
+        </AppOnly>
+      </div>
+      {entries.length ? (
+        // A blurred taste of the board. Decorative only: hidden from screen readers and not clickable.
+        <div className="lb-blur" aria-hidden inert>
+          <Board entries={entries.slice(0, 6)} myUserId={null} unit={unit} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default async function LeaderboardPage({
   searchParams,
 }: {
   searchParams: Promise<{ board?: string }>;
 }) {
   const { board } = await searchParams;
-  const tab = board === "parkhunt" ? "parkhunt" : "weekly";
+  const tab = board === "parkhunt" ? "parkhunt" : board === "letterpop" ? "letterpop" : "weekly";
   const [{ userId }, membership, owner] = await Promise.all([auth(), getMembership(), isOwner()]);
   const member = isMemberActive(membership);
+  // Free families are listed on the Weekly Word Race and Letter Pop boards but
+  // cannot see ranks there. Park Hunt stays open to everyone, as before.
+  const canSeeRanks = member || owner;
 
   const week = currentWeekKey();
   const lastWeek = previousWeekKey();
   const month = monthKeyOf();
   const [entries, history] = await Promise.all([
-    tab === "weekly" ? weeklyBoard(week) : monthlyParkHuntBoard(month),
+    tab === "weekly" ? weeklyBoard(week) : tab === "parkhunt" ? monthlyParkHuntBoard(month) : letterPopBoard(),
     getLeaderboardHistory(),
   ]);
   const lastWinners = history.find((h) => h.week === lastWeek);
@@ -99,6 +164,9 @@ export default async function LeaderboardPage({
         <Link href="/leaderboard" className={`lb-tab ${tab === "weekly" ? "is-active" : ""}`}>
           <Crown aria-hidden className="h-4 w-4" /> Weekly Word Race
         </Link>
+        <Link href="/leaderboard?board=letterpop" className={`lb-tab ${tab === "letterpop" ? "is-active" : ""}`}>
+          <Gamepad2 aria-hidden className="h-4 w-4" /> Letter Pop Records
+        </Link>
         <Link href="/leaderboard?board=parkhunt" className={`lb-tab ${tab === "parkhunt" ? "is-active" : ""}`}>
           <MapPin aria-hidden className="h-4 w-4" /> Park Hunt · {monthName}
         </Link>
@@ -108,23 +176,14 @@ export default async function LeaderboardPage({
         <section className="card lb-card">
           <p className="lb-sub">
             Words found this week in every game. Ends in <strong>{daysLeft} {daysLeft === 1 ? "day" : "days"}</strong>.
-            The top 3 win a feather gift: 🥇 <strong>{WEEKLY_PRIZES[0]}</strong> · 🥈{" "}
+            Members in the top 3 win a feather gift: 🥇 <strong>{WEEKLY_PRIZES[0]}</strong> · 🥈{" "}
             <strong>{WEEKLY_PRIZES[1]}</strong> · 🥉 <strong>{WEEKLY_PRIZES[2]}</strong> feathers!
           </p>
-          {!member && !owner ? (
-            <div className="lb-locked">
-              <strong>👑 The Weekly Word Race is for members.</strong>
-              <WebOnly>
-                {" "}
-                <Link href="/membership" className="underline">
-                  Become a member
-                </Link>{" "}
-                to race for feather gifts every week.
-              </WebOnly>
-              <AppOnly> Members race for feather gifts every week.</AppOnly>
-            </div>
-          ) : null}
-          <Board entries={entries} myUserId={userId} unit="words" />
+          {canSeeRanks ? (
+            <Board entries={entries} myUserId={userId} unit="words" />
+          ) : (
+            <RankGate entries={entries} myUserId={userId} unit="words" />
+          )}
 
           {lastWinners ? (
             <div className="lb-winners">
@@ -133,7 +192,8 @@ export default async function LeaderboardPage({
                 <ul>
                   {lastWinners.winners.map((w) => (
                     <li key={w.childId}>
-                      {MEDALS[w.place - 1]} <strong>{w.nickname}</strong> — {w.words} words · +{w.feathers} feathers
+                      {MEDALS[w.place - 1]} <strong>{w.nickname}</strong> — {w.words} words
+                      {w.feathers > 0 ? ` · +${w.feathers} feathers` : ""}
                     </li>
                   ))}
                 </ul>
@@ -150,8 +210,27 @@ export default async function LeaderboardPage({
                 ? `Week of ${fmtWeek(lastWeek)} was settled and gifts were sent.`
                 : `Week of ${fmtWeek(lastWeek)} hasn't been settled yet (it runs automatically every Monday).`}
               {!lastWinners ? <SettleWeekButton /> : null}
+              <br />
+              Free players are listed too, but only members in the top 3 get the gift.
             </div>
           ) : null}
+        </section>
+      ) : tab === "letterpop" ? (
+        <section className="card lb-card">
+          <p className="lb-sub">
+            The best Letter Pop score each explorer has ever made. This board never resets — can you beat the record?
+          </p>
+          {canSeeRanks ? (
+            <Board entries={entries} myUserId={userId} unit="points" />
+          ) : (
+            <RankGate entries={entries} myUserId={userId} unit="points" />
+          )}
+          <p className="lb-cta">
+            <Link href="/play" className="btn btn-primary">
+              <Gamepad2 aria-hidden className="h-5 w-5" />
+              Play Letter Pop
+            </Link>
+          </p>
         </section>
       ) : (
         <section className="card lb-card">

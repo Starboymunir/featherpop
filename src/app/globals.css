@@ -313,6 +313,39 @@ a { color: inherit; }
   transform: translateY(-2px);
 }
 .bottom-nav a:hover { color: white; }
+/* Leaderboard tab: rides on top of the bar so the five slots keep their places.
+   Solid (the bar's own colour over the app's light backgrounds) because a
+   backdrop blur does not work on a child of the blurred bar, and page text
+   would otherwise read through it. It tucks 2px into the bar so no seam shows. */
+.bottom-nav a.bottom-nav-tab {
+  --tab: #281e48;
+  position: absolute;
+  right: 2.1rem;
+  bottom: calc(100% - 2px);
+  flex: none;
+  gap: 1px;
+  padding: 0.42rem 0.55rem calc(0.22rem + 2px);
+  border-radius: 16px 16px 0 0;
+  background: var(--tab);
+  color: #fff;
+  font-size: 0.6rem;
+  overflow: visible;
+  transform: none;
+}
+.bottom-nav a.bottom-nav-tab svg { color: var(--gold); }
+.bottom-nav a.bottom-nav-tab.is-active { color: var(--gold); background: var(--tab); }
+/* a small fillet where the tab's left side flows into the bar; the right side
+   runs into the bar's rounded end, so it needs none */
+.bottom-nav-tab::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  bottom: 1px;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  background: radial-gradient(circle at 0 0, transparent 8.5px, var(--tab) 9px);
+}
 @media (min-width: 900px) { .bottom-nav { display: none; } }
 
 /* ---------- Top nav (desktop) ---------- */
@@ -4995,6 +5028,9 @@ a { color: inherit; }
   border: 3px solid var(--gold);
   opacity: 0.6;
   animation: play-ring 2s ease-out infinite;
+  /* Decorative. Without this the growing (invisible) ring swallowed taps on
+     the links below the button — "I keep pressing Play instead". */
+  pointer-events: none;
 }
 .play-button-ring-2 { animation-delay: 1s; }
 @keyframes play-ring {
@@ -7931,14 +7967,17 @@ a.prize-card-spin-link .prize-card-cta {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
+  gap: 0.6rem;
+  margin-top: 1.9rem;
+  position: relative;
+  z-index: 3;
 }
 .home-secondary-link {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.6rem 1rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.1rem;
   border-radius: 999px;
   background: white;
   color: var(--purple-deep);
@@ -7949,6 +7988,16 @@ a.prize-card-spin-link .prize-card-cta {
   transition: transform 200ms ease;
 }
 .home-secondary-link:hover { transform: translateY(-2px); }
+.home-secondary-link.is-trophy {
+  flex-basis: 100%;
+  justify-content: center;
+  max-width: 17rem;
+  margin-inline: auto;
+  font-size: 1.05rem;
+  color: white;
+  background: linear-gradient(135deg, #a76bff, #6a2dff);
+  box-shadow: 0 8px 20px rgba(106, 45, 255, 0.4);
+}
 .home-secondary-link.is-gold {
   background: linear-gradient(135deg, var(--gold), #ff9a3a);
   color: var(--ink);
@@ -10840,10 +10889,80 @@ a.progress-badge-v2 {
   padding: 0.45rem 0.75rem; border-radius: 1rem;
   background: color-mix(in srgb, var(--purple) 5%, white);
 }
-.lb-row.is-top-1 { background: linear-gradient(90deg, #fff3c4, #fffaf0); }
-.lb-row.is-top-2 { background: linear-gradient(90deg, #eef1f7, #fafbff); }
-.lb-row.is-top-3 { background: linear-gradient(90deg, #ffe4cf, #fff8f2); }
-.lb-row.is-me { outline: 3px solid #a76bff; }
+/* 1st place: gold, with a bright ring that pulses. */
+.lb-row.is-top-1 {
+  padding-block: 0.7rem;
+  margin: 0.35rem 0.25rem 0.3rem;
+  background: linear-gradient(100deg, #ffd84d 0%, #fff4c2 48%, #ffc933 100%);
+  box-shadow: 0 0 0 3px #ffb300, 0 0 16px 4px rgba(255, 190, 20, 0.7);
+  animation: lb-glow 1.7s ease-in-out infinite;
+}
+@keyframes lb-glow {
+  0%, 100% { box-shadow: 0 0 0 3px #ffb300, 0 0 10px 2px rgba(255, 190, 20, 0.5); }
+  50% { box-shadow: 0 0 0 4px #ffc21a, 0 0 28px 10px rgba(255, 200, 30, 0.95); }
+}
+.lb-row.is-top-1 .lb-avatar { width: 3.1rem; height: 3.1rem; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ffb300, 0 0 14px 4px rgba(255, 190, 20, 0.8); }
+.lb-row.is-top-1 .lb-name { font-size: 1.2rem; }
+.lb-row.is-top-1 .lb-score { color: #8a4b00; }
+/* 2nd place: silver. */
+.lb-row.is-top-2 {
+  margin-inline: 0.25rem;
+  background: linear-gradient(100deg, #cfd8e8 0%, #f6f8fc 50%, #b8c4da 100%);
+  box-shadow: 0 0 0 2.5px #8e9db8;
+}
+.lb-row.is-top-2 .lb-avatar { box-shadow: 0 0 0 3px #8e9db8; }
+.lb-row.is-top-2 .lb-score { color: #3f4c66; }
+/* 3rd place: bronze. */
+.lb-row.is-top-3 {
+  margin-inline: 0.25rem;
+  background: linear-gradient(100deg, #f2b07c 0%, #ffe9d6 50%, #e29a62 100%);
+  box-shadow: 0 0 0 2.5px #c9783a;
+}
+.lb-row.is-top-3 .lb-avatar { box-shadow: 0 0 0 3px #c9783a; }
+.lb-row.is-top-3 .lb-score { color: #7a3d10; }
+.lb-row.is-me { outline: 3px solid #a76bff; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .lb-row.is-top-1 { animation: none; }
+}
+/* Free families: "Subscribe to view your current rank" over a blurred taste of the board. */
+.lb-gate { display: grid; gap: 0.9rem; }
+.lb-gate-card {
+  display: grid; justify-items: center; gap: 0.6rem;
+  padding: 1.2rem 1rem; border-radius: 1.25rem; text-align: center;
+  background: linear-gradient(135deg, #fff6d6, #ffe6f3); border: 3px solid #ffd14a;
+}
+.lb-gate-card p { margin: 0; color: var(--ink-soft); font-weight: 600; line-height: 1.45; }
+.lb-gate-kids { display: flex; gap: 0.9rem; margin-bottom: 0.2rem; }
+.lb-gate-kid { position: relative; }
+.lb-gate-kid .lb-avatar { width: 4rem; height: 4rem; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #a76bff; }
+.lb-gate-kid b {
+  position: absolute; right: -0.55rem; bottom: -0.4rem;
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem;
+  border-radius: 50%; border: 2px solid #fff;
+  font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 1.15rem; line-height: 1;
+  color: #fff; background: var(--purple);
+}
+.lb-gate-lock {
+  display: grid; place-items: center; width: 4rem; height: 4rem;
+  border-radius: 50%; background: #fff; color: var(--purple); box-shadow: 0 0 0 4px #ffd14a;
+}
+.lb-blur {
+  max-height: 15rem; overflow: hidden; padding: 0.4rem 0.2rem 0;
+  filter: blur(7px); opacity: 0.8; pointer-events: none; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
+}
+.lb-cta { display: flex; justify-content: center; margin: 1rem 0 0; }
+/* Shortcut to the leaderboards from My Progress (which is in the bottom menu). */
+.lb-shortcut {
+  display: flex; align-items: center; gap: 0.7rem;
+  max-width: 40rem; margin: 0 auto 1rem; padding: 0.7rem 1rem; border-radius: 1.25rem;
+  font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 1.1rem;
+  color: white; text-decoration: none;
+  background: linear-gradient(135deg, #a76bff, #6a2dff); box-shadow: 0 8px 20px rgba(106, 45, 255, 0.35);
+}
+.lb-shortcut span:first-child { font-size: 1.6rem; line-height: 1; }
+.lb-shortcut small { display: block; font-family: var(--font-fredoka), sans-serif; font-weight: 600; font-size: 0.8rem; opacity: 0.9; }
+.lb-shortcut svg { margin-left: auto; flex: none; }
 .lb-rank { font-weight: 800; font-size: 1.15rem; text-align: center; color: var(--purple-deep); }
 .lb-row.is-top .lb-rank { font-size: 1.6rem; }
 .lb-avatar { width: 2.75rem; height: 2.75rem; object-fit: contain; border-radius: 999px; background: white; }

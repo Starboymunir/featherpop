@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Gamepad2, Gift, Home, Wand2 } from "lucide-react";
+import { BarChart3, Gamepad2, Gift, Home, Trophy, Wand2 } from "lucide-react";
 
 // Renders inside a <Link>, so it can read that link's pending state and show
 // a small spinner on the tapped tab while the next page loads.
@@ -37,11 +37,18 @@ const links: LinkDef[] = [
   { href: "/rewards", label: "Prizes", icon: Gift },
 ];
 
+// The Leaderboard rides on top of the bar as a small tab, so the five slots
+// keep their places and sizes (a sixth slot squeezed every label and pushed
+// the big Letter Pop button off-centre). It shows on the browsing pages only,
+// never over a game, where it could sit on top of the controls.
+const TAB_PAGES = ["/progress", "/rewards", "/feathers", "/wallet", "/leaderboard"];
+
 export function BottomNav() {
   const pathname = usePathname();
   if (pathname?.startsWith("/sign-in") || pathname?.startsWith("/sign-up")) {
     return null;
   }
+  const showTab = pathname === "/" || TAB_PAGES.some((p) => pathname?.startsWith(p));
   return (
     <nav className="bottom-nav" aria-label="Game navigation">
       {links.map((link) => {
@@ -71,6 +78,18 @@ export function BottomNav() {
           </Link>
         );
       })}
+      {showTab ? (
+        <Link
+          href="/leaderboard"
+          className={`bottom-nav-tab ${pathname?.startsWith("/leaderboard") ? "is-active" : ""}`}
+        >
+          <span className="bottom-nav-icon">
+            <Trophy aria-hidden className="h-4 w-4" />
+            <NavPending />
+          </span>
+          <span className="bottom-nav-name">Leaderboard</span>
+        </Link>
+      ) : null}
     </nav>
   );
 }

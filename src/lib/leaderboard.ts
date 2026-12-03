@@ -1,12 +1,16 @@
 // Leaderboards — computed from every family's Clerk metadata (no DB).
 //
-// 1) Weekly Word Race (members only): words found Mon–Sun across all games.
-//    Every Monday the finished week is "settled": the top 3 children get a
-//    feather gift (WEEKLY_PRIZES) + a celebration card on Home. Settlement
+// 1) Weekly Word Race (everyone is listed): words found Mon–Sun across all
+//    games. Every Monday the finished week is "settled": children in the top
+//    3 get a feather gift (WEEKLY_PRIZES) + a celebration card on Home — but
+//    ONLY if their family is a member; a free player in the top 3 keeps the
+//    place and gets no gift. Free families cannot see ranks (the page shows
+//    "Subscribe to view your current rank" instead). Settlement
 //    is triggered by Vercel Cron (/api/cron/weekly-leaderboard) and can be
 //    run by the owner from /leaderboard as a fallback. Idempotent: settled
 //    weeks are recorded on the owner account (privateMetadata.leaderboardHistory).
 // 2) Monthly Park Hunt (everyone): words found by scanning station QRs.
+// 3) Letter Pop records (everyone is listed): best-ever round score. Never resets.
 //
 // Only child nicknames + avatars are shown publicly.
 
@@ -29,11 +33,14 @@ export interface BoardEntry {
   nickname: string;
   avatar?: string;
   score: number;
+  /** Is this child's family a paying member right now? Only members win gifts. */
+  member: boolean;
 }
 
 export interface SettledWeek {
   week: string;
   settledAt: number;
+  /** `feathers` is 0 for a free player who placed (no gift). */
   winners: { userId: string; childId: string; nickname: string; avatar?: string; words: number; place: 1 | 2 | 3; feathers: number }[];
 }
 
@@ -114,21 +121,37 @@ function rank(entries: BoardEntry[]): BoardEntry[] {
     .sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname));
 }
 
-/** Weekly Word Race — members' children only. */
+/** Weekly Word Race — every family's children. (Only members can win the gifts: see settleWeek.) */
 export async function weeklyBoard(week = currentWeekKey(), fresh = false): Promise<BoardEntry[]> {
   const families = await loadFamilies(fresh);
   return rank(
-    families
-      .filter((f) => f.member)
-      .flatMap((f) =>
-        f.children.map((c) => ({
-          userId: f.userId,
-          childId: c.id,
-          nickname: c.nickname,
-          avatar: c.avatar,
-          score: wordsInWeek(f.progress[c.id] ?? defaultChildProgress, week),
-        })),
-      ),
+    families.flatMap((f) =>
+      f.children.map((c) => ({
+        userId: f.userId,
+        childId: c.id,
+        nickname: c.nickname,
+        avatar: c.avatar,
+        member: f.member,
+        score: wordsInWeek(f.progress[c.id] ?? defaultChildProgress, week),
+      })),
+    ),
+  );
+}
+
+/** Letter Pop records — each child's best-ever round score. Never resets. */
+export async function letterPopBoard(): Promise<BoardEntry[]> {
+  const families = await loadFamilies();
+  return rank(
+    families.flatMap((f) =>
+      f.children.map((c) => ({
+        userId: f.userId,
+        childId: c.id,
+        nickname: c.nickname,
+        avatar: c.avatar,
+        member: f.member,
+        score: f.progress[c.id]?.letterPopBest ?? 0,
+      })),
+    ),
   );
 }
 
@@ -144,6 +167,7 @@ export async function monthlyParkHuntBoard(month = monthKeyOf()): Promise<BoardE
           childId: c.id,
           nickname: c.nickname,
           avatar: c.avatar,
+          member: f.member,
           score: p?.parkHuntMonthKey === month ? p.parkHuntThisMonth ?? 0 : 0,
         };
       }),
@@ -172,7 +196,9 @@ export async function getLeaderboardHistory(): Promise<SettledWeek[]> {
 }
 
 /**
- * Award the top 3 of `week` (default: last week). Safe to call repeatedly —
+ * Award the top 3 of `week` (default: last week). Free players are ranked
+ * like everyone else but get no gift, and the gift does not pass down to the
+ * next member. Safe to call repeatedly —
  * a week is only ever settled once. The settled marker is written BEFORE
  * feathers are handed out so a second concurrent call can't double-award.
  */
@@ -196,7 +222,7 @@ export async function settleWeek(
       avatar: e.avatar,
       words: e.score,
       place: (i + 1) as 1 | 2 | 3,
-      feathers: WEEKLY_PRIZES[i],
+      feathers: e.member ? WEEKLY_PRIZES[i] : 0,
     })),
   };
 
@@ -212,6 +238,7 @@ export async function settleWeek(
 
   // 2) Hand out the feather gifts.
   for (const w of result.winners) {
+    if (w.feathers <= 0) continue; // free player: keeps the place, no gift
     try {
       const u = await client.users.getUser(w.userId);
       const map = (u.privateMetadata?.childProgress ?? {}) as Record<string, ChildProgress>;

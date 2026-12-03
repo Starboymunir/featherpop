@@ -113,11 +113,11 @@ export function HomeHero() {
       </button>
 
       <div className="home-secondary-links">
+        <Link href="/leaderboard" className="home-secondary-link is-trophy">
+          <span aria-hidden>🏆</span> Leaderboard
+        </Link>
         <Link href="/progress" className="home-secondary-link">
           <span aria-hidden>📊</span> My Progress
-        </Link>
-        <Link href="/leaderboard" className="home-secondary-link">
-          <span aria-hidden>🏆</span> Leaderboard
         </Link>
         <Link href="/membership" className="home-secondary-link is-gold">
           <span aria-hidden>👑</span> Membership
