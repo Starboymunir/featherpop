@@ -10953,6 +10953,109 @@ a.progress-badge-v2 {
 }
 .lb-cta { display: flex; justify-content: center; margin: 1rem 0 0; }
 /* Shortcut to the leaderboards from My Progress (which is in the bottom menu). */
+/* ---------- Letter Pop Challenge (member vs member on the same board) ---------- */
+.ch-pitch { margin: 0.5rem auto 0; max-width: 34ch; color: var(--ink-soft); font-weight: 600; line-height: 1.45; }
+.ch-start { display: grid; justify-items: center; gap: 0.6rem; text-align: center; margin-bottom: 1rem; }
+.ch-find { width: 100%; max-width: 20rem; justify-content: center; }
+.ch-find:disabled { opacity: 0.6; }
+.ch-start-note { margin: 0; color: var(--ink-soft); font-weight: 600; }
+.ch-notice {
+  margin: 0; padding: 0.5rem 0.8rem; border-radius: 0.8rem; font-weight: 700;
+  background: color-mix(in srgb, #ff9a3a 16%, white); color: #7a3d10;
+}
+.ch-title { font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 1.1rem; margin: 0 0 0.6rem; color: var(--ink); }
+.ch-start + .card, .ch-start ~ .card { margin-bottom: 1rem; }
+.ch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.ch-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem;
+  padding: 0.5rem 0.7rem; border-radius: 1rem;
+  background: color-mix(in srgb, var(--purple) 6%, white);
+}
+.ch-row.is-win { background: linear-gradient(100deg, #fff3c4, #fffaf0); box-shadow: inset 0 0 0 2px #ffd14a; }
+.ch-row.is-waiting { background: color-mix(in srgb, #3aa0ff 9%, white); }
+.ch-row-icon {
+  width: 2.75rem; height: 2.75rem; border-radius: 999px; display: grid; place-items: center;
+  background: white; color: #2f7fd6;
+}
+.ch-row-main { display: grid; min-width: 0; line-height: 1.25; }
+.ch-row-main b { font-family: var(--font-baloo), sans-serif; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-row.is-waiting .ch-row-main b { white-space: normal; }
+.ch-row-main small { color: var(--ink-soft); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-new { margin-left: 0.4rem; font-style: normal; font-size: 0.7rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: #ff2d8e; color: white; vertical-align: middle; }
+.ch-tag {
+  display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.6rem; border-radius: 999px;
+  font-weight: 800; font-size: 0.85rem; white-space: nowrap; background: white; color: var(--ink-soft);
+}
+.ch-tag.is-win { background: linear-gradient(135deg, var(--gold), #ff9a3a); color: var(--ink); }
+.ch-tag.is-tie { color: var(--purple-deep); }
+.ch-links { gap: 0.5rem; flex-wrap: wrap; }
+
+/* the strip above the board while a challenge is being played */
+.ch-versus {
+  display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+  margin: 0 auto 0.8rem; padding: 0.4rem 0.9rem; width: fit-content; max-width: 100%;
+  border-radius: 999px; background: white; box-shadow: 0 6px 14px rgba(106, 45, 255, 0.18);
+}
+.ch-versus-side { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.ch-versus-side b { font-family: var(--font-baloo), sans-serif; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6.5rem; }
+.ch-versus .lb-avatar { width: 2.4rem; height: 2.4rem; box-shadow: 0 0 0 2px #a76bff; }
+.ch-versus em, .ch-faceoff em {
+  font-style: normal; font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 0.85rem;
+  padding: 0.15rem 0.5rem; border-radius: 999px; color: white; background: linear-gradient(135deg, var(--pink), var(--purple));
+}
+.ch-mystery {
+  width: 2.4rem; height: 2.4rem; border-radius: 999px; display: grid; place-items: center; flex: none;
+  font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 1.3rem; color: white;
+  background: linear-gradient(135deg, #a76bff, #6a2dff);
+}
+
+/* result card. Sits under the egg / level-up celebrations (z-index 75+) so those show first. */
+.ch-overlay {
+  position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 1rem;
+  background: rgba(26, 15, 58, 0.62); backdrop-filter: blur(4px);
+  animation: ch-fade 240ms ease both;
+}
+.ch-result {
+  width: min(100%, 24rem); display: grid; justify-items: center; gap: 0.6rem; text-align: center;
+  padding: 1.4rem 1.2rem 1.3rem; border-radius: 1.75rem; background: white;
+  box-shadow: 0 24px 50px rgba(26, 15, 58, 0.45);
+  animation: ch-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.ch-result h2 { margin: 0; font-size: clamp(1.7rem, 7vw, 2.3rem); line-height: 1.1; color: var(--ink); }
+.ch-result p { margin: 0; color: var(--ink-soft); font-weight: 600; line-height: 1.45; }
+.ch-result-wait { padding: 1.2rem 0; font-size: 1.1rem; }
+.ch-result-emoji { font-size: 3rem; line-height: 1; }
+.ch-result-score strong { font-family: var(--font-baloo), sans-serif; font-size: 1.6rem; color: var(--purple-deep); }
+.ch-result-title.is-win { color: #d98200; }
+.ch-result-title.is-tie { color: var(--purple-deep); }
+.ch-faceoff { display: flex; align-items: center; justify-content: center; gap: 0.8rem; width: 100%; margin: 0.2rem 0; }
+.ch-faceoff-side {
+  flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 0.15rem;
+  padding: 0.7rem 0.4rem; border-radius: 1.2rem; background: color-mix(in srgb, var(--purple) 6%, white);
+}
+.ch-faceoff-side .lb-avatar { width: 4rem; height: 4rem; }
+.ch-faceoff-side b { font-family: var(--font-baloo), sans-serif; font-weight: 800; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-faceoff-side strong { font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 1.8rem; line-height: 1; color: var(--purple-deep); }
+.ch-faceoff-side.is-winner {
+  background: linear-gradient(160deg, #fff3c4, #ffe08a);
+  box-shadow: 0 0 0 3px #ffb300, 0 0 18px 4px rgba(255, 190, 20, 0.55);
+}
+.ch-faceoff-side.is-winner strong { color: #8a4b00; }
+@keyframes ch-fade { from { opacity: 0; } }
+@keyframes ch-pop { from { opacity: 0; transform: translateY(18px) scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .ch-overlay, .ch-result { animation: none; } }
+
+/* "Challenge a player" on the Letter Pop start card */
+.wordshake-challenge-link {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.9rem; padding: 0.5rem 1.1rem;
+  border-radius: 999px; text-decoration: none;
+  font-family: var(--font-baloo), sans-serif; font-weight: 800; color: white;
+  background: linear-gradient(135deg, #a76bff, #6a2dff); box-shadow: 0 8px 18px rgba(106, 45, 255, 0.35);
+}
+.wordshake-challenge-link em {
+  font-style: normal; font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #ff2d8e; color: white;
+}
+
 .lb-shortcut {
   display: flex; align-items: center; gap: 0.7rem;
   max-width: 40rem; margin: 0 auto 1rem; padding: 0.7rem 1rem; border-radius: 1.25rem;

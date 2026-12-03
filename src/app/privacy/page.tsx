@@ -44,8 +44,8 @@ export default function PrivacyPage() {
             <strong>Child profiles:</strong> a nickname and a chosen cartoon
             avatar that the parent sets up. A nickname does not need to be a
             real name. The nickname, avatar, word count and best Letter Pop
-            score can appear on the in-app leaderboards that other families
-            see — never a real name,
+            score can appear on the in-app leaderboards, and in Letter Pop
+            challenges between members, that other families see — never a real name,
             photo or contact details.
           </li>
           <li>

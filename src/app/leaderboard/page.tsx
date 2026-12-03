@@ -225,10 +225,14 @@ export default async function LeaderboardPage({
           ) : (
             <RankGate entries={entries} myUserId={userId} unit="points" />
           )}
-          <p className="lb-cta">
+          <p className="lb-cta ch-links">
             <Link href="/play" className="btn btn-primary">
               <Gamepad2 aria-hidden className="h-5 w-5" />
               Play Letter Pop
+            </Link>
+            <Link href="/play/challenge" className="btn btn-ghost">
+              <span aria-hidden>🆚</span>
+              Challenge a player
             </Link>
           </p>
         </section>

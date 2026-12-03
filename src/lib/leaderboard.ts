@@ -76,43 +76,60 @@ export function wordsInWeek(p: ChildProgress, week: string): number {
 // Scan all families. Cached briefly per server instance so a busy page
 // doesn't page through Clerk on every request.
 
-interface Family {
+export interface Family {
   userId: string;
+  /** The platform owner: never on the boards, but can play Letter Pop challenges. */
+  owner: boolean;
   member: boolean;
   children: ChildProfile[];
   progress: Record<string, ChildProgress>;
+  /** Raw privateMetadata.letterPopDuels — parsed by letter-pop-duel.ts. */
+  duels: unknown;
 }
 
-let cache: { at: number; families: Family[] } | null = null;
+let cache: { at: number; all: Family[] } | null = null;
 const TTL_MS = 60_000;
 
 function toFamily(u: User): Family | null {
-  if (isOwnerUser(u)) return null; // the owner runs the platform, doesn't compete
   const children = (Array.isArray(u.publicMetadata?.children) ? u.publicMetadata.children : []) as ChildProfile[];
   if (!children.length) return null;
+  const owner = isOwnerUser(u);
   const m = (u.publicMetadata?.membership ?? { status: "none" }) as Membership;
   return {
     userId: u.id,
-    member: isMemberActive({ status: m.status ?? "none" }),
+    owner,
+    member: owner || isMemberActive({ status: m.status ?? "none" }),
     children,
     progress: (u.privateMetadata?.childProgress ?? {}) as Record<string, ChildProgress>,
+    duels: u.privateMetadata?.letterPopDuels,
   };
 }
 
-async function loadFamilies(fresh = false): Promise<Family[]> {
-  if (!fresh && cache && Date.now() - cache.at < TTL_MS) return cache.families;
+/** Every account with at least one child — the owner included. */
+export async function loadAllFamilies(fresh = false): Promise<Family[]> {
+  if (!fresh && cache && Date.now() - cache.at < TTL_MS) return cache.all;
   const client = await clerkClient();
-  const families: Family[] = [];
+  const all: Family[] = [];
   for (let offset = 0; offset < 10_000; offset += 500) {
     const { data } = await client.users.getUserList({ limit: 500, offset });
     for (const u of data) {
       const f = toFamily(u);
-      if (f) families.push(f);
+      if (f) all.push(f);
     }
     if (data.length < 500) break;
   }
-  cache = { at: Date.now(), families };
-  return families;
+  cache = { at: Date.now(), all };
+  return all;
+}
+
+/** Forget the cached scan (after a write other pages should see right away). */
+export function forgetFamilies(): void {
+  cache = null;
+}
+
+/** The families that compete on the boards (the owner runs the platform, doesn't compete). */
+async function loadFamilies(fresh = false): Promise<Family[]> {
+  return (await loadAllFamilies(fresh)).filter((f) => !f.owner);
 }
 
 function rank(entries: BoardEntry[]): BoardEntry[] {

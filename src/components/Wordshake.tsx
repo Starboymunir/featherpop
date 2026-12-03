@@ -21,6 +21,7 @@ import {
   urgentTick,
 } from "@/lib/audio";
 import { isDictWord } from "@/lib/wordshake-dict";
+import { GRID_SIZE, rollGrid } from "@/lib/letter-pop-grid";
 import {
   awardFeatherPopAction,
   recordLetterPopScoreAction,
@@ -34,120 +35,7 @@ import { LevelUpReveal } from "@/components/progress/LevelUpReveal";
 import { useNavGuard } from "@/lib/use-nav-guard";
 import { Mascot, MascotMood } from "@/components/Mascot";
 
-const GRID_SIZE = 4;
 const ROUND_SECONDS = 120;
-
-// Weighted letter bags (kid-friendly, biased toward word-forming letters).
-const VOWELS = "AEIOU";
-const isVowel = (ch: string) => VOWELS.includes(ch);
-// Vowel frequency ~ English (E/A most common, U least).
-const VOWEL_BAG = "EEEEEAAAAOOOIIIU";
-// Common consonants weighted up; rare ones (J/X/Q/Z) appear rarely.
-const CONSONANT_BAG =
-  "RRRTTTNNNSSSLLLDDDGGBBCCMMPPHHFFWWYYKV" + "JXQZ";
-const pickFrom = (bag: string) => bag[Math.floor(Math.random() * bag.length)];
-
-// Target 5–7 vowels on a 16-cell board so words are always formable.
-const MIN_VOWELS = 5;
-const MAX_VOWELS = 7;
-// 2×2 quadrant of a cell — used to spread vowels so they're never all boxed
-// into one corner.
-const quadrantOf = (idx: number) => {
-  const r = Math.floor(idx / GRID_SIZE);
-  const c = idx % GRID_SIZE;
-  return (r < 2 ? 0 : 1) * 2 + (c < 2 ? 0 : 1);
-};
-
-function neighborsOf(idx: number): number[] {
-  const r = Math.floor(idx / GRID_SIZE);
-  const c = idx % GRID_SIZE;
-  const out: number[] = [];
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      if (dr === 0 && dc === 0) continue;
-      const nr = r + dr,
-        nc = c + dc;
-      if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) continue;
-      out.push(nr * GRID_SIZE + nc);
-    }
-  }
-  return out.sort(() => Math.random() - 0.5);
-}
-
-function rollGrid(seedWord?: string): {
-  grid: string[];
-  seededPath?: number[];
-} {
-  const cells = GRID_SIZE * GRID_SIZE;
-  const grid: (string | null)[] = new Array(cells).fill(null);
-  let seededPath: number[] | undefined;
-
-  // 1) Place the seeded key word along an adjacent path (fixed cells).
-  if (seedWord) {
-    const word = seedWord.toUpperCase().replace(/[^A-Z]/g, "");
-    if (word.length >= 1 && word.length <= cells) {
-      for (let tries = 0; tries < 60; tries++) {
-        const start = Math.floor(Math.random() * cells);
-        const path: number[] = [start];
-        let ok = true;
-        for (let i = 1; i < word.length; i++) {
-          const last = path[path.length - 1];
-          const next = neighborsOf(last).find((n) => !path.includes(n));
-          if (next === undefined) {
-            ok = false;
-            break;
-          }
-          path.push(next);
-        }
-        if (ok && path.length === word.length) {
-          for (let i = 0; i < word.length; i++) grid[path[i]] = word[i];
-          seededPath = path;
-          break;
-        }
-      }
-    }
-  }
-
-  // 2) Decide which empty cells become vowels: at least one per quadrant, and
-  //    at least MIN_VOWELS total, spread out rather than clustered.
-  const empties: number[] = [];
-  for (let i = 0; i < cells; i++) if (grid[i] === null) empties.push(i);
-  empties.sort(() => Math.random() - 0.5);
-
-  let vowelCount = 0;
-  const quadHasVowel = [false, false, false, false];
-  for (let i = 0; i < cells; i++) {
-    if (grid[i] !== null && isVowel(grid[i]!)) {
-      vowelCount++;
-      quadHasVowel[quadrantOf(i)] = true;
-    }
-  }
-
-  const vowelCells = new Set<number>();
-  const totalVowels = () => vowelCount + vowelCells.size;
-  // Ensure each quadrant has a vowel.
-  for (let q = 0; q < 4; q++) {
-    if (quadHasVowel[q] || totalVowels() >= MAX_VOWELS) continue;
-    const cell = empties.find(
-      (e) => quadrantOf(e) === q && !vowelCells.has(e),
-    );
-    if (cell !== undefined) vowelCells.add(cell);
-  }
-  // Top up to a random target in [MIN, MAX] for some variety.
-  const targetVowels =
-    MIN_VOWELS + Math.floor(Math.random() * (MAX_VOWELS - MIN_VOWELS + 1));
-  for (const e of empties) {
-    if (totalVowels() >= targetVowels) break;
-    if (!vowelCells.has(e)) vowelCells.add(e);
-  }
-
-  // 3) Fill the rest.
-  for (const e of empties) {
-    grid[e] = vowelCells.has(e) ? pickFrom(VOWEL_BAG) : pickFrom(CONSONANT_BAG);
-  }
-
-  return { grid: grid as string[], seededPath };
-}
 
 function scoreFor(word: string) {
   const n = word.length;
@@ -182,12 +70,39 @@ function areAdjacent(a: number, b: number) {
   return Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1 && a !== b;
 }
 
+/**
+ * A Letter Pop Challenge round (see lib/letter-pop-duel.ts): the board is
+ * fixed, so both players get the same letters, and everything random is
+ * switched off (no lucky words, no new board, one go).
+ */
+export interface DuelRound {
+  /** The 16 letters of the shared board, row by row. */
+  grid: string;
+  /** Who set the board. Absent when you are the one setting it. */
+  opponent?: { nickname: string; avatar?: string };
+  /** Called once when the two minutes are up. */
+  onFinish: (score: number, words: number) => void;
+}
+
 export function Wordshake({
   keyWord,
   initialBest = 0,
-}: { keyWord?: string; initialBest?: number } = {}) {
+  duel,
+  challengeNews = 0,
+}: {
+  keyWord?: string;
+  initialBest?: number;
+  duel?: DuelRound;
+  /** Unseen challenge results — shown on the "Challenge a player" button. */
+  challengeNews?: number;
+} = {}) {
   const router = useRouter();
-  const initial = useMemo(() => rollGrid(keyWord), [keyWord]);
+  const duelGrid = duel?.grid;
+  const onDuelFinish = duel?.onFinish;
+  const initial = useMemo(
+    () => (duelGrid ? { grid: duelGrid.split(""), seededPath: undefined } : rollGrid(keyWord)),
+    [keyWord, duelGrid],
+  );
   const [grid, setGrid] = useState<string[]>(initial.grid);
   const [keyWordPath, setKeyWordPath] = useState<number[] | undefined>(
     initial.seededPath,
@@ -366,6 +281,7 @@ export function Wordshake({
     () => found.reduce((s, w) => s + w.points, 0),
     [found],
   );
+  const wordCount = found.length;
 
   // When a round ends (timer hit 0 → running flips false) AND the kid
   // actually played it, record the score and update the high score.
@@ -376,6 +292,7 @@ export function Wordshake({
     }
     if (!hasPlayedRef.current || scoreHandledRef.current) return;
     scoreHandledRef.current = true;
+    onDuelFinish?.(totalPoints, wordCount);
     (async () => {
       const res = await recordLetterPopScoreAction(totalPoints).catch(
         () => null,
@@ -388,7 +305,7 @@ export function Wordshake({
         }
       }
     })();
-  }, [running, totalPoints]);
+  }, [running, totalPoints, wordCount, onDuelFinish]);
 
   function tap(idx: number) {
     if (!running) return;
@@ -452,8 +369,9 @@ export function Wordshake({
     const nextCombo = combo + 1;
     setCombo(nextCombo);
     const mult = comboMultiplier(nextCombo);
-    // ~1 in 6 non-magic words is a surprise "lucky" jackpot (3×).
-    const isLucky = !isMagic && Math.random() < 0.16;
+    // ~1 in 6 non-magic words is a surprise "lucky" jackpot (3×). Never in a
+    // challenge: luck must not decide who wins on the same board.
+    const isLucky = !duelGrid && !isMagic && Math.random() < 0.16;
     const base = scoreFor(w);
     const pts = base * mult * (isLucky ? 3 : 1);
     // Nest sub-goal: does this word complete a nest of NEST_SIZE?
@@ -655,7 +573,11 @@ export function Wordshake({
             Letter Pop
           </span>
           <h2 className="h-display wordshake-intro-title">
-            {keyWord ? (
+            {duel ? (
+              <span className="h-gradient">
+                {duel.opponent ? `You vs ${duel.opponent.nickname}` : "Set the challenge"}
+              </span>
+            ) : keyWord ? (
               <>
                 Spell <span className="h-gradient">{keyWord}</span>
               </>
@@ -664,19 +586,39 @@ export function Wordshake({
             )}
           </h2>
           <p className="wordshake-intro-sub">
-            Tap connected letters to spell words. You have 2 minutes!
+            {duel
+              ? duel.opponent
+                ? `${duel.opponent.nickname} already played this board. Same letters, same 2 minutes. Beat the score!`
+                : "Play this board. A member will get the very same letters and try to beat your score."
+              : "Tap connected letters to spell words. You have 2 minutes!"}
           </p>
           <ul className="wordshake-intro-rules">
             <li>
-              <span aria-hidden>🔤</span> Longer words &amp; combos score more{" "}
-              <strong>points</strong> — chase the high score!
+              <span aria-hidden>🔤</span>
+              <span>
+                Longer words &amp; combos score more <strong>points</strong>
+                {duel ? "." : " — chase the high score!"}
+              </span>
             </li>
-            <li>
-              <span aria-hidden>🪶</span> Every <strong>5 words</strong> you
-              spell earns <strong>1 feather</strong>.
-            </li>
+            {duel ? (
+              <li>
+                <span aria-hidden>⏱️</span>
+                <span>
+                  You get <strong>one go</strong>. The clock starts when you
+                  press Play.
+                </span>
+              </li>
+            ) : (
+              <li>
+                <span aria-hidden>🪶</span>
+                <span>
+                  Every <strong>5 words</strong> you spell earns{" "}
+                  <strong>1 feather</strong>.
+                </span>
+              </li>
+            )}
           </ul>
-          {best > 0 ? (
+          {best > 0 && !duel ? (
             <p className="wordshake-best-line">
               🏆 Best score: <strong>{best}</strong> — can you beat it?
             </p>
@@ -691,10 +633,20 @@ export function Wordshake({
             <span className="play-button-ring play-button-ring-2" aria-hidden />
             <span className="play-button-text">PLAY</span>
           </button>
-          <Link href="/" className="btn btn-ghost btn-sm">
-            <Home aria-hidden className="h-4 w-4" />
-            Back home
-          </Link>
+          {!duel && !keyWord ? (
+            <Link href="/play/challenge" className="wordshake-challenge-link">
+              <span aria-hidden>🆚</span> Challenge a player
+              {challengeNews > 0 ? (
+                <em>{challengeNews} new</em>
+              ) : null}
+            </Link>
+          ) : null}
+          {duel ? null : (
+            <Link href="/" className="btn btn-ghost btn-sm">
+              <Home aria-hidden className="h-4 w-4" />
+              Back home
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -846,16 +798,18 @@ export function Wordshake({
           ) : null}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          <button type="button" onClick={newGame} className="btn btn-ghost btn-sm">
-            <RefreshCw aria-hidden className="h-4 w-4" />
-            New game
-          </button>
-          <Link href="/" className="btn btn-ghost btn-sm">
-            <Home aria-hidden className="h-4 w-4" />
-            Home
-          </Link>
-        </div>
+        {duel ? null : (
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={newGame} className="btn btn-ghost btn-sm">
+              <RefreshCw aria-hidden className="h-4 w-4" />
+              New game
+            </button>
+            <Link href="/" className="btn btn-ghost btn-sm">
+              <Home aria-hidden className="h-4 w-4" />
+              Home
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* Mobile-only floating action dock — keeps the current word + the
@@ -967,15 +921,17 @@ export function Wordshake({
                 Best score: {best}
               </div>
             ) : null}
-            <div className="mt-2">
-              <button
-                type="button"
-                onClick={newGame}
-                className="shake-btn shake-btn-enter w-full"
-              >
-                Play again
-              </button>
-            </div>
+            {duel ? null : (
+              <div className="mt-2">
+                <button
+                  type="button"
+                  onClick={newGame}
+                  className="shake-btn shake-btn-enter w-full"
+                >
+                  Play again
+                </button>
+              </div>
+            )}
           </div>
         ) : null}
       </aside>
