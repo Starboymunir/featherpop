@@ -140,7 +140,7 @@ export function buildLobby(
   // Who has taken on which board: "<host account>:<key>" -> attempts.
   const attempts = new Map<string, { userId: string; j: JoinedDuel; player: DuelPlayer }[]>();
   const seenMe = all.some((f) => f.userId === me.userId);
-  const everyone = seenMe ? all : [...all, { userId: me.userId, owner: false, member: true, children: [], progress: {}, duels: null } as Family];
+  const everyone = seenMe ? all : [...all, { userId: me.userId, owner: false, member: true, children: [], progress: {}, duels: null, push: null } as Family];
   for (const f of everyone) {
     for (const [key, j] of Object.entries(storeOf(f).joined)) {
       const id = `${j.h}:${key}`;

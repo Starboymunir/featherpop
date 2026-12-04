@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
-import { Camera, Feather, Gamepad2, Gift, Home, Trophy, Wand2 } from "lucide-react";
+import { Bell, Camera, Feather, Gamepad2, Gift, Home, Trophy, Wand2 } from "lucide-react";
 import { SoundToggle } from "@/components/SoundToggle";
 import { ActiveChildChip } from "@/components/ActiveChildChip";
 import { ChampionsBattleRing } from "@/components/ChampionsBattleWords";
 import { useMembership } from "@/lib/use-membership";
+import { PUSH_KEY } from "@/lib/push-client";
 
 const links = [
   { href: "/", label: "Home", icon: Home },
@@ -71,6 +72,9 @@ export function BrandBar() {
           <UserButton>
             <UserButton.MenuItems>
               <UserButton.Link label="Leaderboard" labelIcon={<Trophy className="h-4 w-4" />} href="/leaderboard" />
+              {PUSH_KEY ? (
+                <UserButton.Link label="Daily reminder" labelIcon={<Bell className="h-4 w-4" />} href="/account" />
+              ) : null}
             </UserButton.MenuItems>
           </UserButton>
         </div>

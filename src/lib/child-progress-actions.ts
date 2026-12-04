@@ -151,6 +151,7 @@ export async function awardFeatherPopAction(
   const next: ChildProgress = {
     ...prev,
     featherPop: prev.featherPop + Math.floor(amount),
+    lastPlayedAt: Date.now(),
   };
   await writeMap({ ...map, [childId]: next });
   revalidatePath("/", "layout");
@@ -477,6 +478,7 @@ export async function recordWordsFoundAction(
     egg,
     hatched: nextHatched,
     freeSpins,
+    lastPlayedAt: Date.now(),
   };
 
   await writeMap({ ...map, [childId]: next });

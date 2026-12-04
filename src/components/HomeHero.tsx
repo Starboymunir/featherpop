@@ -7,6 +7,7 @@ import { Play, Sparkles } from "lucide-react";
 import { useActiveChild } from "@/lib/use-active-child";
 import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
 import { DailyGiftCard } from "@/components/DailyGiftCard";
+import { ReminderPrompt } from "@/components/reminders/ReminderPrompt";
 import { LeaderboardWinCard } from "@/components/leaderboard/LeaderboardWinCard";
 import { ExplorerLevelBar } from "@/components/ExplorerLevelBar";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
@@ -97,6 +98,8 @@ export function HomeHero() {
       <LeaderboardWinCard />
 
       <DailyGiftCard />
+
+      <ReminderPrompt />
 
       <button
         type="button"

@@ -62,6 +62,12 @@ export default function PrivacyPage() {
             <strong>Mailing list (optional):</strong> if you join our VIP /
             updates list, we store that email address.
           </li>
+          <li>
+            <strong>Daily reminder (optional):</strong> if you turn on the
+            daily reminder, we store the notification address your browser or
+            phone gives us for that device, and its time zone, so we can send
+            one reminder a day. Turning the reminder off deletes it.
+          </li>
         </ul>
 
         <h2 className="h-display text-xl">Camera</h2>
@@ -82,7 +88,9 @@ export default function PrivacyPage() {
         <h2 className="h-display text-xl">Who processes data for us</h2>
         <p>
           Clerk (accounts and sign-in), Stripe (payments) and Vercel (hosting)
-          process data only to run the service. Data is sent over encrypted
+          process data only to run the service. If you turn on the daily
+          reminder, it is delivered by your browser&apos;s own notification
+          service (Google, Apple or Mozilla). Data is sent over encrypted
           (HTTPS) connections.
         </p>
 

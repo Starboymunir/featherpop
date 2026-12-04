@@ -54,9 +54,9 @@ export function previousWeekKey(now: Date = new Date()): string {
   return weekKey(new Date(now.getTime() - 7 * 86_400_000));
 }
 
-/** Whole days until the week starting `week` (a Monday) ends. */
+/** Days left in the week starting `week` (a Monday), counting today. It ends when Sunday does. */
 export function daysLeftInWeek(week: string, now: Date = new Date()): number {
-  const end = new Date(`${week}T12:00:00`);
+  const end = new Date(`${week}T00:00:00`);
   end.setDate(end.getDate() + 7);
   return Math.max(1, Math.ceil((end.getTime() - now.getTime()) / 86_400_000));
 }
@@ -85,6 +85,8 @@ export interface Family {
   progress: Record<string, ChildProgress>;
   /** Raw privateMetadata.letterPopDuels — parsed by letter-pop-duel.ts. */
   duels: unknown;
+  /** Raw privateMetadata.push (daily reminder devices) — parsed by push.ts. */
+  push: unknown;
 }
 
 let cache: { at: number; all: Family[] } | null = null;
@@ -102,6 +104,7 @@ function toFamily(u: User): Family | null {
     children,
     progress: (u.privateMetadata?.childProgress ?? {}) as Record<string, ChildProgress>,
     duels: u.privateMetadata?.letterPopDuels,
+    push: u.privateMetadata?.push,
   };
 }
 

@@ -108,6 +108,9 @@ export interface ChildProgress {
   history: CompletedMissionEntry[]; // newest first, capped at 50
   streakDays: number;
   lastActiveDate: string; // yyyy-mm-dd
+  // When this child last earned something in a game (ms). The daily reminder
+  // reads it so no reminder goes out on a day the child already played.
+  lastPlayedAt?: number;
 
   // V2 (Word Hero / egg system) — optional so old saves keep working.
   wordsFound?: number;

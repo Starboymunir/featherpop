@@ -4,6 +4,7 @@ import { isOwner } from "@/lib/owner";
 import { MEMBERSHIP_PRICE_LABEL } from "@/lib/stripe";
 import { ChampionsBattleWords } from "@/components/ChampionsBattleWords";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
+import { ReminderSettings } from "@/components/reminders/ReminderSettings";
 import { WebOnly } from "@/lib/use-android-app";
 
 export const metadata = { title: "Account" };
@@ -54,6 +55,8 @@ export default async function AccountPage() {
           <ChampionsBattleWords member={member} />
         </div>
       </section>
+
+      <ReminderSettings />
 
       <section className="grid place-items-center">
         <UserProfile routing="hash" />

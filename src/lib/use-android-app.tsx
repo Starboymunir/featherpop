@@ -50,6 +50,11 @@ function detect(): boolean {
   return inApp;
 }
 
+/** Plain (non-hook) check, for event handlers. Browser only. */
+export function isAndroidAppNow(): boolean {
+  return typeof window !== "undefined" && detect();
+}
+
 const noopSubscribe = () => () => {};
 
 /**

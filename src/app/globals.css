@@ -11056,6 +11056,73 @@ a.progress-badge-v2 {
   font-style: normal; font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #ff2d8e; color: white;
 }
 
+/* ---------- Daily reminder ---------- */
+/* Home: slim offer that takes the Daily Gift's place once the gift is open. */
+.reminder-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(24rem, 100%);
+  margin: 0.25rem auto 0.5rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.75rem;
+  border-radius: 1.1rem;
+  text-align: left;
+  border: 2px solid rgba(177, 59, 255, 0.28);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 18px rgba(90, 40, 160, 0.14);
+  animation: daily-gift-in 0.4s ease-out both;
+}
+.reminder-prompt.is-done { border-color: rgba(46, 160, 90, 0.4); padding-right: 0.8rem; }
+.reminder-prompt-icon { flex: 0 0 auto; font-size: 1.35rem; line-height: 1; }
+.reminder-prompt-text { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.2; }
+.reminder-prompt-text strong,
+.reminder-prompt-text small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reminder-prompt-text strong { color: var(--ink); font-size: 0.86rem; }
+.reminder-prompt-text small { color: var(--ink-soft); font-size: 0.72rem; }
+.reminder-prompt-yes {
+  flex: 0 0 auto;
+  min-height: 2.2rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--magenta), #7a2cf0);
+}
+.reminder-prompt-yes:disabled { opacity: 0.6; }
+.reminder-prompt-no {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+}
+.reminder-prompt-no:active { background: rgba(26, 15, 58, 0.08); }
+
+/* Account: the reminder settings card. */
+.reminder-card .kicker { display: inline-flex; align-items: center; gap: 0.35rem; }
+.reminder-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1rem; max-width: 26rem; }
+.reminder-time {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 0.9rem;
+  border: 2px solid rgba(26, 15, 58, 0.14);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-baloo), sans-serif;
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1.15;
+  text-align: center;
+}
+.reminder-time small { font-family: var(--font-fredoka), sans-serif; font-weight: 500; font-size: 0.75rem; color: var(--ink-soft); }
+.reminder-time.is-on { border-color: var(--magenta); background: #f6ecff; box-shadow: 0 0 0 3px rgba(177, 59, 255, 0.16); }
+.reminder-note { margin-top: 0.9rem; max-width: 34rem; font-size: 0.9rem; color: var(--ink-soft); }
+
 .lb-shortcut {
   display: flex; align-items: center; gap: 0.7rem;
   max-width: 40rem; margin: 0 auto 1rem; padding: 0.7rem 1rem; border-radius: 1.25rem;

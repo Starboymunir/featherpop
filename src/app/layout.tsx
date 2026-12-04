@@ -7,6 +7,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { TopLoadingBar } from "@/components/TopLoadingBar";
 import { AudioNavCleanup } from "@/components/AudioNavCleanup";
 import { NavGuardProvider } from "@/components/NavGuardProvider";
+import { PushKeeper } from "@/components/reminders/PushKeeper";
 import { ActiveChildProvider } from "@/lib/use-active-child";
 import { resolveActiveChild } from "@/lib/active-child-server";
 import { getChildProgressAction } from "@/lib/child-progress-actions";
@@ -88,6 +89,7 @@ export default async function RootLayout({
                 {children}
                 <BottomNav />
                 <AudioNavCleanup />
+                <PushKeeper />
               </div>
             </NavGuardProvider>
           </ActiveChildProvider>

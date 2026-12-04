@@ -52,6 +52,11 @@ bar. The app's code is the live website.
      running in the Android app, so it hides prices and the Subscribe button
      (see section 6)
    - **Display mode:** standalone · **Orientation:** portrait
+   - **Notification delegation:** **on** (PWABuilder calls it "Enable
+     notifications"). The daily reminder then shows under the app's own name
+     and icon, and Android 13+ asks for the notification permission inside
+     the app. With it off, reminders still arrive but look like they come
+     from Chrome.
    - **Signing key:** *Create new*
 3. Download the zip. It contains the `.aab` (upload this to Play), the
    `.apk` (for testing on a phone), `signing.keystore` and
@@ -119,6 +124,10 @@ Without this step the app shows a browser address bar at the top.
     progress** (app functionality).
   - Not collected: location, photos/videos (QR scanning stays on the phone),
     contacts, device IDs for ads.
+  - Optional daily reminder: if a parent turns it on, the app stores that
+    device's push-notification address (declare under **Device or other
+    IDs**, purpose *app functionality*, optional). Reminders are never ads:
+    they only mention the child's own progress.
   - Data is encrypted in transit: **Yes**. Users can request deletion: **Yes**.
   - Shared with third parties: **No** (Clerk, Stripe and Vercel are service
     providers, not "sharing").
