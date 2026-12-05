@@ -87,11 +87,14 @@ export interface DuelRound {
 export function Wordshake({
   keyWord,
   initialBest = 0,
+  initialPoints = 0,
   duel,
   challengeNews = 0,
 }: {
   keyWord?: string;
   initialBest?: number;
+  /** All-time Letter Pop points so far (the points leaderboard). */
+  initialPoints?: number;
   duel?: DuelRound;
   /** Unseen challenge results — shown on the "Challenge a player" button. */
   challengeNews?: number;
@@ -131,6 +134,10 @@ export function Wordshake({
   // bumps live when a round beats it. `isNewBest` drives the celebration.
   const [best, setBest] = useState(initialBest);
   const [isNewBest, setIsNewBest] = useState(false);
+  // All-time points (the Letter Pop points leaderboard) once the finished
+  // round has been saved into them. Null while a round is being played or
+  // still saving, so the end-of-round link never shows an old total.
+  const [savedTotal, setSavedTotal] = useState<number | null>(null);
   // Combo: consecutive correct words → a climbing multiplier; resets on a
   // genuine wrong guess. Plus a random "lucky word" jackpot for surprise.
   const [combo, setCombo] = useState(0);
@@ -300,6 +307,7 @@ export function Wordshake({
       if (res) {
         setBest(res.best);
         setIsNewBest(res.isNewBest);
+        setSavedTotal(res.total);
         if (res.isNewBest && totalPoints > 0) {
           childCheer();
         }
@@ -498,6 +506,7 @@ export function Wordshake({
     setRunning(true);
     hasPlayedRef.current = true;
     setIsNewBest(false);
+    setSavedTotal(null);
     setMood("idle");
     setMascotMessage(undefined);
     setMascotNudge((n) => n + 1);
@@ -641,6 +650,12 @@ export function Wordshake({
               ) : null}
             </Link>
           ) : null}
+          {duel ? null : (
+            <Link href="/leaderboard?board=letterpop" className="wordshake-board-link">
+              <span aria-hidden>🏆</span> Points leaderboard
+              {initialPoints > 0 ? <em>{initialPoints.toLocaleString("en-US")} pts</em> : null}
+            </Link>
+          )}
           {duel ? null : (
             <Link href="/" className="btn btn-ghost btn-sm">
               <Home aria-hidden className="h-4 w-4" />
@@ -920,6 +935,13 @@ export function Wordshake({
               <div className="mt-1 text-sm font-bold">
                 Best score: {best}
               </div>
+            ) : null}
+            {!duel && savedTotal !== null && savedTotal > 0 ? (
+              <Link href="/leaderboard?board=letterpop" className="wordshake-points-link">
+                <span aria-hidden>🏆</span> Leaderboard points:{" "}
+                <strong>{savedTotal.toLocaleString("en-US")}</strong>
+                <span aria-hidden> ›</span>
+              </Link>
             ) : null}
             {duel ? null : (
               <div className="mt-2">

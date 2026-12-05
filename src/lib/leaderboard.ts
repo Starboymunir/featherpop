@@ -10,7 +10,8 @@
 //    run by the owner from /leaderboard as a fallback. Idempotent: settled
 //    weeks are recorded on the owner account (privateMetadata.leaderboardHistory).
 // 2) Monthly Park Hunt (everyone): words found by scanning station QRs.
-// 3) Letter Pop records (everyone is listed): best-ever round score. Never resets.
+// 3) Letter Pop (everyone is listed), two views, neither resets:
+//    points = every point ever scored, added up; best = the best single round.
 //
 // Only child nicknames + avatars are shown publicly.
 
@@ -18,7 +19,7 @@ import "server-only";
 import { clerkClient } from "@clerk/nextjs/server";
 import type { User } from "@clerk/nextjs/server";
 import type { ChildProfile, ChildProgress, LeaderboardWin } from "@/lib/child-profile";
-import { defaultChildProgress } from "@/lib/child-profile";
+import { defaultChildProgress, letterPopTotal } from "@/lib/child-profile";
 import { isMemberActive, type Membership } from "@/lib/membership";
 import { getOwnerUserId, isOwnerUser } from "@/lib/owner";
 import { weekKey } from "@/lib/park-hunt";
@@ -35,6 +36,8 @@ export interface BoardEntry {
   score: number;
   /** Is this child's family a paying member right now? Only members win gifts. */
   member: boolean;
+  /** Small second line under the name (e.g. "Best round 48"). */
+  note?: string;
 }
 
 export interface SettledWeek {
@@ -135,6 +138,21 @@ async function loadFamilies(fresh = false): Promise<Family[]> {
   return (await loadAllFamilies(fresh)).filter((f) => !f.owner);
 }
 
+/**
+ * The person looking at a board, with their own progress read fresh for this
+ * request. The scan of all families is cached for a minute, so without this a
+ * child who just finished a round could open the board and not see it counted.
+ */
+export interface Viewer {
+  userId: string;
+  progress: Record<string, ChildProgress>;
+}
+
+function withViewer(families: Family[], me?: Viewer | null): Family[] {
+  if (!me) return families;
+  return families.map((f) => (f.userId === me.userId ? { ...f, progress: me.progress } : f));
+}
+
 function rank(entries: BoardEntry[]): BoardEntry[] {
   return entries
     .filter((e) => e.score > 0)
@@ -142,8 +160,8 @@ function rank(entries: BoardEntry[]): BoardEntry[] {
 }
 
 /** Weekly Word Race — every family's children. (Only members can win the gifts: see settleWeek.) */
-export async function weeklyBoard(week = currentWeekKey(), fresh = false): Promise<BoardEntry[]> {
-  const families = await loadFamilies(fresh);
+export async function weeklyBoard(week = currentWeekKey(), fresh = false, me?: Viewer | null): Promise<BoardEntry[]> {
+  const families = withViewer(await loadFamilies(fresh), me);
   return rank(
     families.flatMap((f) =>
       f.children.map((c) => ({
@@ -158,26 +176,43 @@ export async function weeklyBoard(week = currentWeekKey(), fresh = false): Promi
   );
 }
 
-/** Letter Pop records — each child's best-ever round score. Never resets. */
-export async function letterPopBoard(): Promise<BoardEntry[]> {
-  const families = await loadFamilies();
+export type LetterPopRanking = "points" | "best";
+
+/**
+ * Letter Pop leaderboard. "points": all the points each child has ever
+ * scored, added up round after round. "best": their best single round.
+ * Neither resets. Each row carries the other number as a small note.
+ */
+export async function letterPopBoard(by: LetterPopRanking = "points", me?: Viewer | null): Promise<BoardEntry[]> {
+  const families = withViewer(await loadFamilies(), me);
   return rank(
     families.flatMap((f) =>
-      f.children.map((c) => ({
-        userId: f.userId,
-        childId: c.id,
-        nickname: c.nickname,
-        avatar: c.avatar,
-        member: f.member,
-        score: f.progress[c.id]?.letterPopBest ?? 0,
-      })),
+      f.children.map((c) => {
+        const p = f.progress[c.id];
+        const best = p?.letterPopBest ?? 0;
+        const total = letterPopTotal(p);
+        return {
+          userId: f.userId,
+          childId: c.id,
+          nickname: c.nickname,
+          avatar: c.avatar,
+          member: f.member,
+          score: by === "best" ? best : total,
+          note:
+            by === "best"
+              ? `${total.toLocaleString("en-US")} points in all`
+              : best > 0
+                ? `Best round ${best.toLocaleString("en-US")}`
+                : undefined,
+        };
+      }),
     ),
   );
 }
 
 /** Monthly Park Hunt — every family. */
-export async function monthlyParkHuntBoard(month = monthKeyOf()): Promise<BoardEntry[]> {
-  const families = await loadFamilies();
+export async function monthlyParkHuntBoard(month = monthKeyOf(), me?: Viewer | null): Promise<BoardEntry[]> {
+  const families = withViewer(await loadFamilies(), me);
   return rank(
     families.flatMap((f) =>
       f.children.map((c) => {

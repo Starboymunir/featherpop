@@ -20,6 +20,7 @@ import {
   HatchedEntry,
   WORDS_TO_HATCH,
   defaultChildProgress,
+  letterPopTotal,
 } from "@/lib/child-profile";
 import { Mission, getMission } from "@/lib/missions";
 import { pileReward } from "@/lib/feather-pile";
@@ -158,14 +159,18 @@ export async function awardFeatherPopAction(
   return next;
 }
 
+/** The most one round can add to the points leaderboard (far above any real round). */
+const LETTER_POP_MAX_ROUND = 9999;
+
 /**
- * Record a finished Letter Pop round's score for the active child and keep
- * the per-child high score. Returns the (possibly new) best plus whether this
- * round beat it, so the game can show a "NEW HIGH SCORE!" banner.
+ * Record a finished Letter Pop round's score for the active child: keep the
+ * per-child high score and add the round to their all-time points (the
+ * Letter Pop points leaderboard). Returns the (possibly new) best, whether
+ * this round beat it (for the "NEW HIGH SCORE!" banner) and the new total.
  */
 export async function recordLetterPopScoreAction(
   score: number,
-): Promise<{ best: number; isNewBest: boolean } | null> {
+): Promise<{ best: number; isNewBest: boolean; total: number } | null> {
   if (!Number.isFinite(score) || score < 0) return null;
   const childId = await getActiveChildId();
   if (!childId) return null;
@@ -174,17 +179,19 @@ export async function recordLetterPopScoreAction(
 
   const map = readMap(user.privateMetadata);
   const prev = map[childId] ?? defaultChildProgress;
-  const s = Math.floor(score);
+  const s = Math.min(LETTER_POP_MAX_ROUND, Math.floor(score));
   const prevBest = prev.letterPopBest ?? 0;
   const isNewBest = s > prevBest;
+  const total = letterPopTotal(prev) + s;
   const next: ChildProgress = {
     ...prev,
     letterPopBest: isNewBest ? s : prevBest,
     letterPopRounds: (prev.letterPopRounds ?? 0) + 1,
+    letterPopPoints: total,
   };
   await writeMap({ ...map, [childId]: next });
   revalidatePath("/", "layout");
-  return { best: next.letterPopBest ?? s, isNewBest };
+  return { best: next.letterPopBest ?? s, isNewBest, total };
 }
 
 /**

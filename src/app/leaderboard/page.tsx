@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { Crown, Gamepad2, Lock, MapPin, Trophy } from "lucide-react";
 import {
   WEEKLY_PRIZES,
@@ -13,7 +13,9 @@ import {
   previousWeekKey,
   weeklyBoard,
   type BoardEntry,
+  type Viewer,
 } from "@/lib/leaderboard";
+import type { ChildProgress } from "@/lib/child-profile";
 import { getMembership, isMemberActive } from "@/lib/membership";
 import { isOwner } from "@/lib/owner";
 import { AppOnly, WebOnly } from "@/lib/use-android-app";
@@ -51,6 +53,7 @@ function Board({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: s
       <span className="lb-name">
         {e.nickname}
         {e.userId === myUserId ? <em className="lb-you">you</em> : null}
+        {e.note ? <small className="lb-note">{e.note}</small> : null}
       </span>
       <span className="lb-score">
         {e.score.toLocaleString()} <small>{unit}</small>
@@ -76,12 +79,23 @@ function joinNames(names: string[]): string {
  * see ranks. Instead of the list they get this card over a blurred preview.
  * (Inside the Android app there is no Subscribe button — see use-android-app.)
  */
-function RankGate({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: string | null; unit: string }) {
+function RankGate({
+  entries,
+  myUserId,
+  unit,
+  howTo = "Find words in any game to get on the board.",
+}: {
+  entries: BoardEntry[];
+  myUserId: string | null;
+  unit: string;
+  /** What to do to get listed, shown when none of the viewer's children are on the board. */
+  howTo?: string;
+}) {
   const mine = entries.filter((e) => e.userId === myUserId).slice(0, 3);
   const names = joinNames(mine.map((e) => e.nickname));
   const onBoard = mine.length
     ? `${names} ${mine.length > 1 ? "are" : "is"} on the board!`
-    : "Find words in any game to get on the board.";
+    : howTo;
   return (
     <div className="lb-gate">
       <div className="lb-gate-card">
@@ -126,11 +140,17 @@ function RankGate({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId
 export default async function LeaderboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ board?: string }>;
+  searchParams: Promise<{ board?: string; by?: string }>;
 }) {
-  const { board } = await searchParams;
+  const { board, by } = await searchParams;
   const tab = board === "parkhunt" ? "parkhunt" : board === "letterpop" ? "letterpop" : "weekly";
-  const [{ userId }, membership, owner] = await Promise.all([auth(), getMembership(), isOwner()]);
+  // Letter Pop has two rankings: all points added up (default) or the best single round.
+  const letterPopBy = by === "best" ? "best" : "points";
+  const [{ userId }, membership, owner, user] = await Promise.all([auth(), getMembership(), isOwner(), currentUser()]);
+  // The viewer's own numbers, fresh: their row is never behind the cached scan.
+  const me: Viewer | null = user
+    ? { userId: user.id, progress: (user.privateMetadata?.childProgress ?? {}) as Record<string, ChildProgress> }
+    : null;
   const member = isMemberActive(membership);
   // Free families are listed on the Weekly Word Race and Letter Pop boards but
   // cannot see ranks there. Park Hunt stays open to everyone, as before.
@@ -140,7 +160,11 @@ export default async function LeaderboardPage({
   const lastWeek = previousWeekKey();
   const month = monthKeyOf();
   const [entries, history] = await Promise.all([
-    tab === "weekly" ? weeklyBoard(week) : tab === "parkhunt" ? monthlyParkHuntBoard(month) : letterPopBoard(),
+    tab === "weekly"
+      ? weeklyBoard(week, false, me)
+      : tab === "parkhunt"
+        ? monthlyParkHuntBoard(month, me)
+        : letterPopBoard(letterPopBy, me),
     getLeaderboardHistory(),
   ]);
   const lastWinners = history.find((h) => h.week === lastWeek);
@@ -165,7 +189,7 @@ export default async function LeaderboardPage({
           <Crown aria-hidden className="h-4 w-4" /> Weekly Word Race
         </Link>
         <Link href="/leaderboard?board=letterpop" className={`lb-tab ${tab === "letterpop" ? "is-active" : ""}`}>
-          <Gamepad2 aria-hidden className="h-4 w-4" /> Letter Pop Records
+          <Gamepad2 aria-hidden className="h-4 w-4" /> Letter Pop Points
         </Link>
         <Link href="/leaderboard?board=parkhunt" className={`lb-tab ${tab === "parkhunt" ? "is-active" : ""}`}>
           <MapPin aria-hidden className="h-4 w-4" /> Park Hunt · {monthName}
@@ -217,13 +241,31 @@ export default async function LeaderboardPage({
         </section>
       ) : tab === "letterpop" ? (
         <section className="card lb-card">
+          <div className="lb-switch" role="group" aria-label="Rank Letter Pop by">
+            <Link
+              href="/leaderboard?board=letterpop"
+              className={`lb-switch-btn ${letterPopBy === "points" ? "is-active" : ""}`}
+              aria-current={letterPopBy === "points" ? "true" : undefined}
+            >
+              Total points
+            </Link>
+            <Link
+              href="/leaderboard?board=letterpop&by=best"
+              className={`lb-switch-btn ${letterPopBy === "best" ? "is-active" : ""}`}
+              aria-current={letterPopBy === "best" ? "true" : undefined}
+            >
+              Best round
+            </Link>
+          </div>
           <p className="lb-sub">
-            The best Letter Pop score each explorer has ever made. This board never resets — can you beat the record?
+            {letterPopBy === "points"
+              ? "Every point scored in Letter Pop adds up here, round after round. This board never resets, so keep playing to climb!"
+              : "The best single round each explorer has ever played. This board never resets — can you beat the record?"}
           </p>
           {canSeeRanks ? (
             <Board entries={entries} myUserId={userId} unit="points" />
           ) : (
-            <RankGate entries={entries} myUserId={userId} unit="points" />
+            <RankGate entries={entries} myUserId={userId} unit="points" howTo="Play Letter Pop to get on the board." />
           )}
           <p className="lb-cta ch-links">
             <Link href="/play" className="btn btn-primary">

@@ -1,5 +1,6 @@
 import { Wordshake } from "@/components/Wordshake";
 import { getActiveChildProgress } from "@/lib/child-progress-actions";
+import { letterPopTotal } from "@/lib/child-profile";
 import { loadAllFamilies } from "@/lib/leaderboard";
 import { buildLobby, getDuelViewer } from "@/lib/letter-pop-duel";
 
@@ -37,6 +38,7 @@ export default async function PlayPage({
     keyWord ? 0 : challengeNews(),
   ]);
   const initialBest = progress?.letterPopBest ?? 0;
+  const initialPoints = letterPopTotal(progress);
 
   return (
     <main className="page">
@@ -51,7 +53,7 @@ export default async function PlayPage({
             : "Tap connected letters to build words. 2 minutes — every word earns points, and points become FeatherPop."}
         </p>
       </header>
-      <Wordshake keyWord={keyWord} initialBest={initialBest} challengeNews={news} />
+      <Wordshake keyWord={keyWord} initialBest={initialBest} initialPoints={initialPoints} challengeNews={news} />
     </main>
   );
 }

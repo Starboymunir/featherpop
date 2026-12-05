@@ -118,6 +118,10 @@ export interface ChildProgress {
   letterPopBest?: number;
   // How many Letter Pop rounds this child has finished (for stats).
   letterPopRounds?: number;
+  // Every Letter Pop point this child has ever scored: each finished round
+  // adds its score. Ranks the Letter Pop points leaderboard. Read it with
+  // letterPopTotal(), which covers children who played before it existed.
+  letterPopPoints?: number;
   // Free-tier daily play counters, per game, reset each day. Members are
   // unlimited and never touch this.
   dailyPlays?: {
@@ -209,6 +213,16 @@ export const defaultChildProgress: ChildProgress = {
   hatched: [],
   freeSpins: 0,
 };
+
+/**
+ * All-time Letter Pop points. A child who played before the running total
+ * existed starts from their best round — the least they can have scored.
+ */
+export function letterPopTotal(
+  p?: Pick<ChildProgress, "letterPopPoints" | "letterPopBest"> | null,
+): number {
+  return p?.letterPopPoints ?? p?.letterPopBest ?? 0;
+}
 
 export function totalFeathers(p: ChildProgress): number {
   return Object.values(p.feathers).reduce((s, n) => s + (n ?? 0), 0);
