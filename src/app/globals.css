@@ -11019,11 +11019,12 @@ a.progress-badge-v2 {
   animation: run-card 0.35s ease-out both;
 }
 .run-card.is-plain { box-shadow: none; background: rgba(14, 5, 34, 0.6); font-weight: 700; bottom: 45%; }
-.run-card h1 { margin: 0; font-size: 2.4rem; line-height: 1; font-weight: 800; background: linear-gradient(100deg, #ffe08a, #ffcf45 45%, #fff8d8 55%, #f0a51c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35)); }
+.run-card h1 { margin: 0; font-size: 2.2rem; line-height: 1; font-weight: 800; background: linear-gradient(100deg, #ffe08a, #ffcf45 45%, #fff8d8 55%, #f0a51c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35)); }
 .run-kicker { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ff8ad6; }
 .run-tag { margin: 0; font-family: var(--font-fredoka), sans-serif; font-size: 0.95rem; line-height: 1.35; color: #ead9ff; }
-.run-how { list-style: none; margin: 0.1rem 0; padding: 0; display: grid; gap: 0.15rem; font-family: var(--font-fredoka), sans-serif; font-size: 0.92rem; color: #fff; text-align: left; }
-.run-how b { display: inline-grid; place-items: center; width: 1.7rem; margin-right: 0.35rem; font-size: 1.15rem; color: #ffcf45; }
+.run-how { list-style: none; margin: 0.1rem 0; padding: 0; display: flex; justify-content: center; gap: 0.4rem; font-family: var(--font-fredoka), sans-serif; font-size: 0.9rem; color: #fff; }
+.run-how li { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.65rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2); }
+.run-how b { font-size: 1.1rem; line-height: 1; color: #ffcf45; }
 .run-stats { list-style: none; margin: 0.2rem 0; padding: 0; display: grid; gap: 0.3rem; font-family: var(--font-fredoka), sans-serif; font-size: 1rem; }
 .run-stats li { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem; }
 .run-stats b { color: #ffcf45; }
