@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Lock, Sparkles, X } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import { useActiveChild } from "@/lib/use-active-child";
 import { CountUp } from "./CountUp";
 
@@ -50,7 +51,7 @@ export function ChampionsBattleWords({ member }: { member: boolean }) {
   return (
     <div className="cbw">
       <span className="cbw-circle" aria-hidden>
-        <span className="cbw-feather">🪶</span>
+        <span className="cbw-feather"><FpIcon name="feather" size="1.2em" /></span>
         <span className="cbw-count">
           <CountUp to={monthlyWords} duration={800} />
         </span>
@@ -95,7 +96,7 @@ export function ChampionsBattleRing({ member }: { member: boolean }) {
       >
         {member ? (
           <>
-            <span className="cbw-ring-feather" aria-hidden>🪶</span>
+            <span className="cbw-ring-feather" aria-hidden><FpIcon name="feather" size="1.25em" /></span>
             <span className="cbw-ring-count">{monthlyWords.toLocaleString()}</span>
           </>
         ) : (
@@ -127,7 +128,7 @@ export function ChampionsBattleRing({ member }: { member: boolean }) {
             </span>
 
             <div className="cbw-circle cbw-pop-circle" aria-hidden>
-              <span className="cbw-feather">🪶</span>
+              <span className="cbw-feather"><FpIcon name="feather" size="1.2em" /></span>
               <span className="cbw-count">
                 <CountUp to={monthlyWords} duration={800} />
               </span>
@@ -150,13 +151,13 @@ export function ChampionsBattleRing({ member }: { member: boolean }) {
                   </div>
                   <p className="cbw-pop-goal">
                     {monthlyWords >= GOLDEN_FEATHER_GOAL ? (
-                      <>🏆 Golden Feather earned this month!</>
+                      <><FpIcon name="trophy" size="1.2em" /> Golden Feather earned this month!</>
                     ) : (
                       <>
                         <strong>
                           {(GOLDEN_FEATHER_GOAL - monthlyWords).toLocaleString()}
                         </strong>{" "}
-                        more words to the 🏆 Golden Feather!
+                        more words to the <FpIcon name="trophy" size="1.2em" /> Golden Feather!
                       </>
                     )}
                   </p>

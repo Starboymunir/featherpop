@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Play, Sparkles } from "lucide-react";
+import { Play } from "lucide-react";
 import { useActiveChild } from "@/lib/use-active-child";
 import { MagicStage } from "@/components/home/MagicStage";
+import { FpIcon } from "@/components/FpIcon";
 import type { HomeScene } from "@/lib/home-sky";
 import { DailyGiftCard } from "@/components/DailyGiftCard";
 import { ReminderPrompt } from "@/components/reminders/ReminderPrompt";
@@ -76,7 +77,7 @@ export function HomeHero({ scene }: { scene: HomeScene }) {
         subtitle="Where the Magic Begins"
         kicker={
           <>
-            <Sparkles aria-hidden className="h-4 w-4" />
+            <FpIcon name="sparkle" size={18} />
             {scene.greeting}
             {active ? `, ${active.nickname}` : ""}
           </>
@@ -115,13 +116,13 @@ export function HomeHero({ scene }: { scene: HomeScene }) {
 
       <div className="home-secondary-links">
         <Link href="/leaderboard" className="home-secondary-link is-trophy">
-          <span aria-hidden>🏆</span> Leaderboard
+          <FpIcon name="trophy" size={24} /> Leaderboard
         </Link>
         <Link href="/progress" className="home-secondary-link">
-          <span aria-hidden>📊</span> My Progress
+          <FpIcon name="progress" size={24} /> My Progress
         </Link>
         <Link href="/membership" className="home-secondary-link is-gold">
-          <span aria-hidden>👑</span> Membership
+          <FpIcon name="crown" size={24} /> Membership
         </Link>
       </div>
 

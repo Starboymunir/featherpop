@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Gamepad2, Gift, Home, Trophy, Wand2 } from "lucide-react";
+import { FpIcon, type FpIconName } from "@/components/FpIcon";
 
 // Renders inside a <Link>, so it can read that link's pending state and show
 // a small spinner on the tapped tab while the next page loads.
@@ -22,7 +22,7 @@ type LinkDef = {
   // When true, the label renders as a small 'Play' kicker on top of the
   // game name (per client: kids don't realize the nav items are games).
   prefix?: "Play";
-  icon: typeof Home;
+  icon: FpIconName;
   featured?: boolean;
 };
 
@@ -30,11 +30,11 @@ type LinkDef = {
 // flow that opens after the eagle hands the child a target word. Bottom nav
 // is the always-on shortcut to the things the child reaches between sessions.
 const links: LinkDef[] = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/sort", label: "Feather Match", icon: Wand2, prefix: "Play" },
-  { href: "/play", label: "Letter Pop", icon: Gamepad2, prefix: "Play", featured: true },
-  { href: "/progress", label: "My Progress", icon: BarChart3 },
-  { href: "/rewards", label: "Prizes", icon: Gift },
+  { href: "/", label: "Home", icon: "castle" },
+  { href: "/sort", label: "Feather Match", icon: "nest", prefix: "Play" },
+  { href: "/play", label: "Letter Pop", icon: "letter", prefix: "Play", featured: true },
+  { href: "/progress", label: "My Progress", icon: "progress" },
+  { href: "/rewards", label: "Prizes", icon: "gift" },
 ];
 
 // The Leaderboard rides on top of the bar as a small tab, so the five slots
@@ -56,7 +56,6 @@ export function BottomNav() {
           link.href === "/"
             ? pathname === "/"
             : pathname?.startsWith(link.href);
-        const Icon = link.icon;
         return (
           <Link
             key={link.href}
@@ -66,7 +65,7 @@ export function BottomNav() {
             }`}
           >
             <span className="bottom-nav-icon">
-              <Icon aria-hidden className="h-5 w-5" />
+              <FpIcon name={link.icon} size={link.featured ? 30 : 26} />
               <NavPending />
             </span>
             <span className="bottom-nav-label">
@@ -84,7 +83,7 @@ export function BottomNav() {
           className={`bottom-nav-tab ${pathname?.startsWith("/leaderboard") ? "is-active" : ""}`}
         >
           <span className="bottom-nav-icon">
-            <Trophy aria-hidden className="h-4 w-4" />
+            <FpIcon name="trophy" size={20} />
             <NavPending />
           </span>
           <span className="bottom-nav-name">Leaderboard</span>

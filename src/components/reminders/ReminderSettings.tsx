@@ -4,7 +4,8 @@
 // device, picks the time, and can send a sample to see what it looks like.
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Bell, BellOff, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import { useActiveChild } from "@/lib/use-active-child";
 import {
   PUSH_KEY,
@@ -104,7 +105,7 @@ export function ReminderSettings() {
   return (
     <section className="card reminder-card">
       <span className="kicker">
-        <Bell aria-hidden className="h-4 w-4" />
+        <FpIcon name="bell" size={18} />
         Daily reminder
       </span>
       <h2 className="h-display mt-2 text-2xl">
@@ -151,14 +152,14 @@ export function ReminderSettings() {
               Send a sample
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={turnOff} disabled={busy}>
-              <BellOff aria-hidden className="h-4 w-4" />
+              <FpIcon name="bellOff" size={18} />
               Turn off
             </button>
           </div>
         </>
       ) : (
         <button type="button" className="btn btn-gold btn-sm mt-4" onClick={turnOn} disabled={busy}>
-          <Bell aria-hidden className="h-4 w-4" />
+          <FpIcon name="bell" size={18} />
           {busy ? "Turning on…" : "Turn on reminders"}
         </button>
       )}

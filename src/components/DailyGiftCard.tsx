@@ -5,7 +5,7 @@
 // nothing once opened for the day.
 
 import { useState } from "react";
-import { Feather, Sparkles } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import { useActiveChild } from "@/lib/use-active-child";
 import { claimDailyGiftAction } from "@/lib/child-progress-actions";
 import { childCheer, fanfare, pop } from "@/lib/audio";
@@ -52,11 +52,11 @@ export function DailyGiftCard() {
             <span key={i} style={{ ["--i" as string]: i }} />
           ))}
         </div>
-        <span className="daily-gift-icon" aria-hidden>🎉</span>
+        <span className="daily-gift-icon" aria-hidden><FpIcon name="party" size="1.2em" /></span>
         <div className="daily-gift-body">
           <strong>Daily Gift opened!</strong>
           <span className="daily-gift-reward">
-            <Feather aria-hidden className="h-4 w-4" />
+            <FpIcon name="feather" size={18} />
             +{reward.featherPop} FeatherPop
             {reward.freeSpin ? " · +1 free spin!" : ""}
           </span>
@@ -80,10 +80,10 @@ export function DailyGiftCard() {
       disabled={opening}
       aria-label="Open your Daily Gift"
     >
-      <span className="daily-gift-icon daily-gift-wobble" aria-hidden>🎁</span>
+      <span className="daily-gift-icon daily-gift-wobble" aria-hidden><FpIcon name="gift" size="1.3em" /></span>
       <div className="daily-gift-body">
         <span className="daily-gift-eyebrow">
-          <Sparkles aria-hidden className="h-3 w-3" />
+          <FpIcon name="sparkle" size={14} />
           Daily Gift
         </span>
         <strong>{opening ? "Opening…" : "Tap to open your surprise!"}</strong>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Feather, Home, RefreshCw, Sparkles, Timer, Volume2, VolumeX } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import {
   buzz,
   childCheer,
@@ -603,7 +604,7 @@ export function Wordshake({
           </p>
           <ul className="wordshake-intro-rules">
             <li>
-              <span aria-hidden>🔤</span>
+              <FpIcon name="letter" size={24} />
               <span>
                 Longer words &amp; combos score more <strong>points</strong>
                 {duel ? "." : " — chase the high score!"}
@@ -619,7 +620,7 @@ export function Wordshake({
               </li>
             ) : (
               <li>
-                <span aria-hidden>🪶</span>
+                <FpIcon name="feather" size={24} />
                 <span>
                   Every <strong>5 words</strong> you spell earns{" "}
                   <strong>1 feather</strong>.
@@ -629,7 +630,7 @@ export function Wordshake({
           </ul>
           {best > 0 && !duel ? (
             <p className="wordshake-best-line">
-              🏆 Best score: <strong>{best}</strong> — can you beat it?
+              <FpIcon name="trophy" size="1.2em" /> Best score: <strong>{best}</strong> — can you beat it?
             </p>
           ) : null}
           <button
@@ -644,7 +645,7 @@ export function Wordshake({
           </button>
           {!duel && !keyWord ? (
             <Link href="/play/challenge" className="wordshake-challenge-link">
-              <span aria-hidden>🆚</span> Challenge a player
+              <FpIcon name="versus" size={24} /> Challenge a player
               {challengeNews > 0 ? (
                 <em>{challengeNews} new</em>
               ) : null}
@@ -652,7 +653,7 @@ export function Wordshake({
           ) : null}
           {duel ? null : (
             <Link href="/leaderboard?board=letterpop" className="wordshake-board-link">
-              <span aria-hidden>🏆</span> Points leaderboard
+              <FpIcon name="trophy" size={22} /> Points leaderboard
               {initialPoints > 0 ? <em>{initialPoints.toLocaleString("en-US")} pts</em> : null}
             </Link>
           )}
@@ -714,18 +715,18 @@ export function Wordshake({
           </div>
           {combo >= 2 ? (
             <div className="combo-pill" aria-live="polite">
-              🔥 {comboMultiplier(combo)}× · {combo} combo
+              <FpIcon name="fire" size="1.15em" /> {comboMultiplier(combo)}× · {combo} combo
             </div>
           ) : null}
           <div
             className={`nest-pill ${nestFlash ? "is-flash" : ""}`}
             key={`nest-${nestFlash}`}
           >
-            🪺 {found.length % NEST_SIZE}/{NEST_SIZE}
+            <FpIcon name="nest" size="1.15em" /> {found.length % NEST_SIZE}/{NEST_SIZE}
           </div>
           {best > 0 ? (
             <div className="found-pill" title="Your best score">
-              🏆 {best}
+              <FpIcon name="trophy" size="1.15em" /> {best}
             </div>
           ) : null}
           {sessionPop > 0 ? (
@@ -778,13 +779,13 @@ export function Wordshake({
 
           {luckyFlash ? (
             <span key={luckyFlash} className="shake-lucky-flash">
-              ✨ LUCKY! ✨
+              <FpIcon name="sparkle" size="1.1em" /> LUCKY! <FpIcon name="sparkle" size="1.1em" />
             </span>
           ) : null}
 
           {nestFlash ? (
             <span key={`nf-${nestFlash}`} className="shake-lucky-flash shake-nest-flash">
-              🪺 NEST FULL!
+              <FpIcon name="nest" size="1.1em" /> NEST FULL!
             </span>
           ) : null}
 
@@ -925,7 +926,7 @@ export function Wordshake({
             }}
           >
             {isNewBest && totalPoints > 0 ? (
-              <div className="wordshake-newbest">🏆 NEW HIGH SCORE!</div>
+              <div className="wordshake-newbest"><FpIcon name="trophy" size="1.2em" /> NEW HIGH SCORE!</div>
             ) : null}
             Time! You scored <strong>{totalPoints}</strong> points and{" "}
             {sessionPop > 0
@@ -938,7 +939,7 @@ export function Wordshake({
             ) : null}
             {!duel && savedTotal !== null && savedTotal > 0 ? (
               <Link href="/leaderboard?board=letterpop" className="wordshake-points-link">
-                <span aria-hidden>🏆</span> Leaderboard points:{" "}
+                <FpIcon name="trophy" size="1.2em" /> Leaderboard points:{" "}
                 <strong>{savedTotal.toLocaleString("en-US")}</strong>
                 <span aria-hidden> ›</span>
               </Link>

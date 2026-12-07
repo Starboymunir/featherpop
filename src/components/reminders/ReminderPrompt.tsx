@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useActiveChild } from "@/lib/use-active-child";
+import { FpIcon } from "@/components/FpIcon";
 import {
   shouldOfferReminders,
   snoozeReminderOffer,
@@ -62,7 +63,7 @@ export function ReminderPrompt() {
     return (
       <div className="reminder-prompt is-done" role="status">
         <span className="reminder-prompt-icon" aria-hidden>
-          {view === "on" ? "✅" : "🔕"}
+          <FpIcon name={view === "on" ? "check" : "bellOff"} size="1.25em" />
         </span>
         <span className="reminder-prompt-text">
           <strong>{view === "on" ? "Reminders are on" : "Notifications are blocked"}</strong>
@@ -79,7 +80,7 @@ export function ReminderPrompt() {
   return (
     <div className="reminder-prompt" role="group" aria-label="Daily reminder">
       <span className="reminder-prompt-icon" aria-hidden>
-        🔔
+        <FpIcon name="bell" size="1.25em" />
       </span>
       <span className="reminder-prompt-text">
         <strong>Daily reminder</strong>

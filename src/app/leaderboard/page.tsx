@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { Crown, Gamepad2, Lock, MapPin, Trophy } from "lucide-react";
+import { FpIcon, type FpIconName } from "@/components/FpIcon";
 import {
   WEEKLY_PRIZES,
   currentWeekKey,
@@ -24,7 +24,7 @@ import { SettleWeekButton } from "@/components/leaderboard/SettleWeekButton";
 export const metadata = { title: "Leaderboards" };
 export const dynamic = "force-dynamic";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+const MEDALS: FpIconName[] = ["medal1", "medal2", "medal3"];
 const SHOW = 20;
 
 function fmtWeek(key: string) {
@@ -38,7 +38,7 @@ function avatarSrc(avatar?: string) {
 
 function Board({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: string | null; unit: string }) {
   if (!entries.length) {
-    return <p className="lb-empty">No one is on the board yet — be the first! 🪶</p>;
+    return <p className="lb-empty">No one is on the board yet — be the first! <FpIcon name="feather" size="1.1em" /></p>;
   }
   const top = entries.slice(0, SHOW);
   // Show the viewer's own kids even if they're below the top 20.
@@ -47,7 +47,7 @@ function Board({ entries, myUserId, unit }: { entries: BoardEntry[]; myUserId: s
     .filter(({ e, rank }) => e.userId === myUserId && rank > SHOW);
   const row = (e: BoardEntry, rank: number) => (
     <li key={`${e.userId}-${e.childId}`} className={`lb-row ${e.userId === myUserId ? "is-me" : ""} ${rank <= 3 ? `is-top is-top-${rank}` : ""}`}>
-      <span className="lb-rank">{rank <= 3 ? MEDALS[rank - 1] : rank}</span>
+      <span className="lb-rank">{rank <= 3 ? <FpIcon name={MEDALS[rank - 1]} size="1.25em" label={`Place ${rank}`} /> : rank}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="lb-avatar" src={avatarSrc(e.avatar)} alt="" width={44} height={44} />
       <span className="lb-name">
@@ -110,7 +110,7 @@ function RankGate({
             ))
           ) : (
             <span className="lb-gate-lock">
-              <Lock className="h-7 w-7" />
+              <FpIcon name="lock" size={32} />
             </span>
           )}
         </div>
@@ -118,7 +118,7 @@ function RankGate({
           <h2 className="h-display text-2xl">Subscribe to view your current rank</h2>
           <p>{onBoard} Members see every rank and can win the weekly feather gifts.</p>
           <Link href="/membership" className="btn btn-gold btn-lg">
-            <Crown aria-hidden className="h-5 w-5" />
+            <FpIcon name="crown" size={24} />
             Subscribe
           </Link>
         </WebOnly>
@@ -176,7 +176,7 @@ export default async function LeaderboardPage({
     <main className="page lb-page">
       <header className="lb-header">
         <span className="kicker">
-          <Trophy aria-hidden className="h-4 w-4" />
+          <FpIcon name="trophy" size={18} />
           Leaderboards
         </span>
         <h1 className="h-display mt-2 text-3xl">
@@ -186,13 +186,13 @@ export default async function LeaderboardPage({
 
       <nav className="lb-tabs" aria-label="Leaderboards">
         <Link href="/leaderboard" className={`lb-tab ${tab === "weekly" ? "is-active" : ""}`}>
-          <Crown aria-hidden className="h-4 w-4" /> Weekly Word Race
+          <FpIcon name="crown" size={20} /> Weekly Word Race
         </Link>
         <Link href="/leaderboard?board=letterpop" className={`lb-tab ${tab === "letterpop" ? "is-active" : ""}`}>
-          <Gamepad2 aria-hidden className="h-4 w-4" /> Letter Pop Points
+          <FpIcon name="letter" size={20} /> Letter Pop Points
         </Link>
         <Link href="/leaderboard?board=parkhunt" className={`lb-tab ${tab === "parkhunt" ? "is-active" : ""}`}>
-          <MapPin aria-hidden className="h-4 w-4" /> Park Hunt · {monthName}
+          <FpIcon name="hunt" size={20} /> Park Hunt · {monthName}
         </Link>
       </nav>
 
@@ -200,8 +200,8 @@ export default async function LeaderboardPage({
         <section className="card lb-card">
           <p className="lb-sub">
             Words found this week in every game. Ends in <strong>{daysLeft} {daysLeft === 1 ? "day" : "days"}</strong>.
-            Members in the top 3 win a feather gift: 🥇 <strong>{WEEKLY_PRIZES[0]}</strong> · 🥈{" "}
-            <strong>{WEEKLY_PRIZES[1]}</strong> · 🥉 <strong>{WEEKLY_PRIZES[2]}</strong> feathers!
+            Members in the top 3 win a feather gift: <FpIcon name="medal1" size="1.2em" /> <strong>{WEEKLY_PRIZES[0]}</strong> · <FpIcon name="medal2" size="1.2em" />{" "}
+            <strong>{WEEKLY_PRIZES[1]}</strong> · <FpIcon name="medal3" size="1.2em" /> <strong>{WEEKLY_PRIZES[2]}</strong> feathers!
           </p>
           {canSeeRanks ? (
             <Board entries={entries} myUserId={userId} unit="words" />
@@ -211,12 +211,12 @@ export default async function LeaderboardPage({
 
           {lastWinners ? (
             <div className="lb-winners">
-              <h2 className="h-display text-xl">🏆 Last week&apos;s champions</h2>
+              <h2 className="h-display text-xl"><FpIcon name="trophy" size="1.1em" /> Last week&apos;s champions</h2>
               {lastWinners.winners.length ? (
                 <ul>
                   {lastWinners.winners.map((w) => (
                     <li key={w.childId}>
-                      {MEDALS[w.place - 1]} <strong>{w.nickname}</strong> — {w.words} words
+                      <FpIcon name={MEDALS[w.place - 1]} size="1.3em" /> <strong>{w.nickname}</strong> — {w.words} words
                       {w.feathers > 0 ? ` · +${w.feathers} feathers` : ""}
                     </li>
                   ))}
@@ -269,11 +269,11 @@ export default async function LeaderboardPage({
           )}
           <p className="lb-cta ch-links">
             <Link href="/play" className="btn btn-primary">
-              <Gamepad2 aria-hidden className="h-5 w-5" />
+              <FpIcon name="letter" size={24} />
               Play Letter Pop
             </Link>
             <Link href="/play/challenge" className="btn btn-ghost">
-              <span aria-hidden>🆚</span>
+              <FpIcon name="versus" size={24} />
               Challenge a player
             </Link>
           </p>

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import { ProgressClient } from "@/components/ProgressClient";
 import { TestSeedWords } from "@/components/TestSeedWords";
 
@@ -14,7 +15,7 @@ export default function ProgressPage() {
         <TestSeedWords />
       </Suspense>
       <Link href="/leaderboard" className="lb-shortcut">
-        <span aria-hidden>🏆</span>
+        <FpIcon name="trophy" size={28} />
         <span>
           Leaderboard
           <small>See who&apos;s on top this week</small>

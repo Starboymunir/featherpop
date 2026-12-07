@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Play } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 
 export const metadata = { title: "Feather Run — the idea" };
 
@@ -12,7 +13,7 @@ const MOVES = [
   { icon: "↔", name: "Three lanes", text: "Swipe left or right to go round the crystal rocks and the spider's webs." },
   { icon: "↑", name: "Jump", text: "Swipe up to hop over a log. Feathers arc over each one." },
   { icon: "↓", name: "Slide", text: "Swipe down to slide under the bunting arches." },
-  { icon: "🪽", name: "Catch the wind", text: "A wind gust lifts her onto her wings to fly through a ribbon of feathers." },
+  { icon: "wing", name: "Catch the wind", text: "A wind gust lifts her onto her wings to fly through a ribbon of feathers." },
 ];
 
 const CAST = [
@@ -69,7 +70,7 @@ export default function RunPitchPage() {
         <div className="pitch-grid">
           {MOVES.map((m) => (
             <div key={m.name} className="pitch-card">
-              <i aria-hidden>{m.icon}</i>
+              {m.icon === "wing" ? <FpIcon name="wing" size={30} /> : <i aria-hidden>{m.icon}</i>}
               <b>{m.name}</b>
               <span>{m.text}</span>
             </div>

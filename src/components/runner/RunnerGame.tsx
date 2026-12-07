@@ -9,7 +9,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Feather, Heart, Home, Pause, Play, RotateCcw } from "lucide-react";
+import { Home, Pause, Play, RotateCcw } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import type { Hud, RunnerEngine } from "@/lib/runner/engine";
 import type { Move, RunnerEvent, RunnerState } from "@/lib/runner/sim";
 import {
@@ -237,12 +238,12 @@ export function RunnerGame() {
           <div className="run-hud-row">
             <span className="run-hearts" aria-label={`${hud.hearts} hearts left`}>
               {[0, 1, 2].map((i) => (
-                <Heart key={i} aria-hidden className={`h-6 w-6 ${i < hud.hearts ? "is-full" : ""}`} />
+                <FpIcon key={i} name="heart" size={26} className={i < hud.hearts ? "is-full" : "is-empty"} />
               ))}
             </span>
             <span className="run-score">
               <span className="run-chip">
-                <Feather aria-hidden className="h-4 w-4" />
+                <FpIcon name="feather" size={20} />
                 {hud.feathers}
               </span>
               <span className="run-chip is-distance">{hud.distance} m</span>
@@ -330,16 +331,16 @@ export function RunnerGame() {
           <h1>{result.distance} m</h1>
           <ul className="run-stats">
             <li>
-              <Feather aria-hidden className="h-5 w-5" />
+              <FpIcon name="feather" size={24} />
               <b>{result.feathers}</b> feathers
             </li>
             <li>
-              <span aria-hidden>🔤</span>
+              <FpIcon name="letter" size={24} />
               <b>{result.words.length}</b> {result.words.length === 1 ? "word" : "words"}
               {result.words.length ? <small>{result.words.join(" · ")}</small> : null}
             </li>
             <li>
-              <span aria-hidden>🏆</span>
+              <FpIcon name="trophy" size={24} />
               Best <b>{result.best} m</b>
             </li>
           </ul>

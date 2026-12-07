@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Gamepad2, Hourglass, Search, Trophy } from "lucide-react";
+import { Hourglass, Search } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import { Wordshake, type DuelRound } from "@/components/Wordshake";
 import {
   finishChallengeAction,
@@ -164,7 +165,7 @@ export function ChallengeLobby({
               ) : result.kind === "host" ? (
                 <>
                   <span className="ch-result-emoji" aria-hidden>
-                    📮
+                    <FpIcon name="versus" size="1.1em" />
                   </span>
                   <h2 className="h-display">Challenge set!</h2>
                   <p className="ch-result-score">
@@ -206,7 +207,7 @@ export function ChallengeLobby({
           onClick={() => begin("find", startChallengeAction)}
           disabled={busy !== null || (!openNow.length && !canSetBoard)}
         >
-          {openNow.length ? <Search aria-hidden className="h-5 w-5" /> : <Gamepad2 aria-hidden className="h-5 w-5" />}
+          {openNow.length ? <Search aria-hidden className="h-5 w-5" /> : <FpIcon name="letter" size={24} />}
           {busy === "find" ? "Getting the board ready…" : findLabel}
         </button>
         <p className="ch-start-note">
@@ -282,7 +283,7 @@ export function ChallengeLobby({
                     </small>
                   </span>
                   <span className={`ch-tag is-${o}`}>
-                    {o === "win" ? <Trophy aria-hidden className="h-4 w-4" /> : null}
+                    {o === "win" ? <FpIcon name="trophy" size={18} /> : null}
                     {OUTCOME_TAG[o]}
                   </span>
                 </li>
@@ -294,11 +295,11 @@ export function ChallengeLobby({
 
       <p className="lb-cta ch-links">
         <Link href="/play" className="btn btn-ghost">
-          <Gamepad2 aria-hidden className="h-4 w-4" />
+          <FpIcon name="letter" size={20} />
           Play Letter Pop
         </Link>
         <Link href="/leaderboard?board=letterpop" className="btn btn-ghost">
-          <Trophy aria-hidden className="h-4 w-4" />
+          <FpIcon name="trophy" size={18} />
           Records
         </Link>
       </p>

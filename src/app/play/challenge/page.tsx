@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Crown, Gamepad2, Lock } from "lucide-react";
+import { FpIcon } from "@/components/FpIcon";
 import { ChallengeLobby } from "@/components/challenge/ChallengeLobby";
 import { getActiveChildProgress } from "@/lib/child-progress-actions";
 import { loadAllFamilies } from "@/lib/leaderboard";
@@ -25,7 +25,7 @@ export default async function ChallengePage() {
         <ChallengeHeader />
         <div className="lb-gate-card">
           <span className="lb-gate-lock">
-            <Lock className="h-7 w-7" />
+            <FpIcon name="lock" size={32} />
           </span>
           {v?.member ? (
             <>
@@ -41,7 +41,7 @@ export default async function ChallengePage() {
                 <h2 className="h-display text-2xl">Subscribe to challenge other players</h2>
                 <p>{PITCH}</p>
                 <Link href="/membership" className="btn btn-gold btn-lg">
-                  <Crown aria-hidden className="h-5 w-5" />
+                  <FpIcon name="crown" size={24} />
                   Subscribe
                 </Link>
               </WebOnly>
@@ -54,7 +54,7 @@ export default async function ChallengePage() {
         </div>
         <p className="lb-cta">
           <Link href="/play" className="btn btn-ghost">
-            <Gamepad2 aria-hidden className="h-4 w-4" />
+            <FpIcon name="letter" size={20} />
             Play Letter Pop
           </Link>
         </p>
@@ -83,7 +83,7 @@ function ChallengeHeader() {
   return (
     <header className="lb-header">
       <span className="kicker">
-        <Gamepad2 aria-hidden className="h-4 w-4" />
+        <FpIcon name="letter" size={20} />
         Letter Pop
       </span>
       <h1 className="h-display mt-2 text-3xl md:text-4xl">
