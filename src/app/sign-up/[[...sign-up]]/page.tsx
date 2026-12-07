@@ -1,22 +1,21 @@
 import { SignUp } from "@clerk/nextjs";
 import { Feather, Sparkles, Wand2 } from "lucide-react";
-import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
+import { MagicStage } from "@/components/home/MagicStage";
+import { homeScene } from "@/lib/home-sky";
 
 export const metadata = { title: "Create account" };
 
-export default function SignUpPage() {
+export default async function SignUpPage({
+  searchParams,
+}: {
+  // ?sky=day shows the daytime stage instead of the dark one.
+  searchParams: Promise<{ sky?: string }>;
+}) {
+  const scene = await homeScene((await searchParams).sky);
   return (
-    <main className="auth-page auth-split">
+    <main className={`auth-page auth-split ${scene.sky === "night" ? "auth-night" : ""}`}>
       <aside className="auth-art">
-        <div className="auth-art-stage">
-          <MsFeatherPopAvatar pose="cheer" size={260} />
-          <span className="auth-art-feather auth-art-feather-1" aria-hidden />
-          <span className="auth-art-feather auth-art-feather-2" aria-hidden />
-          <span className="auth-art-feather auth-art-feather-3" aria-hidden />
-        </div>
-        <h1 className="h-display text-4xl mt-3 text-center">
-          <span className="h-gradient">Join the flock</span>
-        </h1>
+        <MagicStage sky={scene.sky} pose={scene.pose} title="Join the flock" subtitle="Feather Adventures" banner />
         <p className="auth-art-tagline">
           Grown-ups in 30 seconds. Then add a child profile, scan a QR, and
           watch the first feather flutter in.

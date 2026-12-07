@@ -3652,56 +3652,21 @@ a { color: inherit; }
 @media (max-width: 899px) {
   .auth-page { min-height: 0; padding-top: 0.75rem; }
   .auth-split { gap: 1.5rem; }
+  /* The stage banner, then the form, then the tagline and perks. */
+  .auth-split { grid-template-columns: minmax(0, 1fr); }
+  .auth-split .auth-art { display: contents; }
+  .auth-split .auth-art .magic-stage { order: -2; margin-top: -0.75rem; }
   .auth-split .auth-form-wrap { order: -1; }
-  .auth-art { padding: 0.25rem 0.5rem 0; }
-  .auth-art-stage { width: 200px; height: 200px; }
-  .auth-art-stage > div,
-  .auth-art-stage > svg,
-  .auth-art-stage img { transform: scale(0.68); }
 }
 .auth-art {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   gap: 0.5rem;
   text-align: center;
   padding: 1rem 0.5rem;
 }
-.auth-art-stage {
-  position: relative;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 25%, #ffe7f7 0%, transparent 55%),
-    radial-gradient(circle at 70% 70%, #d8c8ff 0%, transparent 60%),
-    linear-gradient(135deg, var(--purple-deep) 0%, var(--purple) 50%, var(--magenta) 100%);
-  display: grid;
-  place-items: center;
-  box-shadow: 0 30px 60px rgba(106, 45, 255, 0.35);
-  overflow: hidden;
-}
-.auth-art-stage > div, .auth-art-stage > svg, .auth-art-stage img {
-  position: relative;
-  z-index: 2;
-}
-.auth-art-feather {
-  position: absolute;
-  width: 24px;
-  height: 36px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: linear-gradient(180deg, transparent 0 30%, var(--gold) 30% 100%);
-  clip-path: polygon(50% 0, 70% 25%, 80% 60%, 50% 100%, 20% 60%, 30% 25%);
-  filter: drop-shadow(0 4px 8px rgba(255, 209, 74, 0.6));
-  animation: float-feather 6s ease-in-out infinite;
-  z-index: 1;
-}
-.auth-art-feather-1 { top: 12%; left: 14%; background-color: var(--gold); animation-delay: 0s; }
-.auth-art-feather-2 { top: 70%; left: 78%; background-color: var(--pink); animation-delay: 1.5s; transform: rotate(20deg); }
-.auth-art-feather-3 { top: 20%; right: 12%; background-color: var(--sky-4); animation-delay: 3s; transform: rotate(-15deg); }
-@keyframes float-feather {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50%      { transform: translateY(-14px) rotate(8deg); }
-}
+@media (min-width: 900px) { .auth-art .magic-stage { border-radius: 2rem; margin-bottom: 0.75rem; box-shadow: 0 30px 60px rgba(106, 45, 255, 0.3); } }
 .auth-art-tagline {
   color: var(--ink-soft);
   max-width: 28ch;
@@ -11054,6 +11019,275 @@ a.progress-badge-v2 {
 }
 .wordshake-challenge-link em {
   font-style: normal; font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #ff2d8e; color: white;
+}
+
+/* ---------- Home: the magic stage ---------- */
+/* Ms. Feather Pop on her stage in the sky (MagicStage.tsx). The box is always
+   square, so everything inside is placed in % of it and sized in cqw. */
+.hero-home.hero-home-magic { padding-top: 0; gap: 0.7rem; grid-template-columns: minmax(0, 1fr); }
+.app-shell .magic-stage { max-width: none; }
+.magic-stage {
+  --feet: 71%;                 /* where the stage floor is, from the top */
+  justify-self: center;
+  position: relative;
+  width: min(100vw, 430px);
+  aspect-ratio: 1 / 1;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  background: #79c6ff url("/media/home/stage-day.webp") center / cover no-repeat;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  --fall: 108cqw;              /* how far the feathers fall */
+  --orbit: 31cqw;              /* radius of the ring of stars round her */
+  --scallop: 12%;              /* height of one cloud bump on the bottom edge */
+  /* A cloud-shaped bottom edge instead of a straight one. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) / 2) no-repeat,
+    radial-gradient(circle closest-side, #000 97%, transparent 100%) bottom left / 12.5% var(--scallop) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) / 2) no-repeat,
+    radial-gradient(circle closest-side, #000 97%, transparent 100%) bottom left / 12.5% var(--scallop) repeat-x;
+}
+.magic-stage.is-night {
+  --feet: 75%;
+  background-color: #2b1069;
+  background-image: url("/media/home/stage-night.webp");
+}
+.magic-stage > * { position: absolute; }
+
+/* Day: slow sun rays from the top corner. */
+.magic-rays {
+  right: -34%; top: -34%; width: 96%; aspect-ratio: 1 / 1; z-index: 1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.34) 0 7deg, transparent 7deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 68%);
+  mask: radial-gradient(circle, #000 0, transparent 68%);
+  animation: magic-spin 70s linear infinite;
+}
+/* Night: the moon breathes, and now and then a star falls. */
+.magic-moon {
+  left: 78.6%; top: 35%; width: 58%; aspect-ratio: 1 / 1; z-index: 1; pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.55) 0%, rgba(255, 190, 110, 0.22) 38%, transparent 66%);
+  animation: magic-breathe 4.5s ease-in-out infinite;
+}
+.magic-shoot {
+  left: 8%; top: 10%; width: 22%; height: 2px; z-index: 2; pointer-events: none; opacity: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95));
+  transform-origin: right center;
+  animation: magic-shoot 7.5s ease-in 1.5s infinite;
+}
+.magic-shoot-2 { left: 40%; top: 4%; width: 16%; animation-duration: 11s; animation-delay: 5s; }
+
+/* Twinkles: a four-point star that pulses. */
+.magic-twinkles { inset: 0; z-index: 2; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)); }
+.magic-twinkle {
+  position: absolute; display: block;
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: magic-twinkle 3s ease-in-out infinite;
+}
+.magic-stage.is-night .magic-twinkle:nth-child(3n) { background: #ffe58a; }
+.magic-stage.is-night .magic-twinkle:nth-child(4n) { background: #9fe8ff; }
+
+/* Feathers floating down. */
+.magic-feathers { inset: 0; z-index: 4; pointer-events: none; }
+.app-shell .magic-feather { max-width: none; }
+.magic-feather {
+  position: absolute; top: 0; height: auto; opacity: 0;
+  animation: magic-fall 14s linear infinite;
+  filter: drop-shadow(0 3px 4px rgba(60, 20, 120, 0.25));
+}
+
+/* Greeting + title. */
+.magic-title-wrap { left: 0; right: 0; top: 2.6%; z-index: 5; display: grid; justify-items: center; gap: 0.6cqw; pointer-events: none; }
+.magic-title-wrap .magic-kicker { font-size: 0.68rem; padding-block: 0.25rem; }
+.magic-kicker { background: rgba(255, 255, 255, 0.9); color: var(--ink-soft); box-shadow: 0 4px 14px rgba(60, 20, 120, 0.18); }
+.magic-title { margin: 0; display: grid; justify-items: center; line-height: 0.95; font-family: var(--font-baloo), sans-serif; font-weight: 800; transform: rotate(-2deg); isolation: isolate; }
+.magic-title-main, .magic-title-sub { position: relative; display: block; white-space: nowrap; }
+.magic-title-main {
+  font-size: clamp(1.9rem, 10.6cqw, 3rem);
+  color: transparent;
+  background: linear-gradient(100deg, #fff 0%, #fff 38%, #ffe27a 50%, #fff 62%, #fff 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  animation: magic-shimmer 4.5s ease-in-out infinite;
+}
+.magic-title-sub {
+  margin-top: -0.6cqw;
+  font-size: clamp(1.3rem, 7.2cqw, 2.1rem);
+  color: #ffd84a;
+  letter-spacing: 0.02em;
+}
+/* The outline is a copy of the word drawn behind it. */
+.magic-title-main::before, .magic-title-sub::before {
+  content: attr(data-text); position: absolute; inset: 0; z-index: -1;
+  color: #5a22d6; -webkit-text-stroke: 0.19em #5a22d6;
+  text-shadow: 0 0.1em 0 #2f0f8f, 0 0.2em 0.35em rgba(40, 10, 110, 0.45);
+  -webkit-background-clip: border-box; background-clip: border-box; background: none;
+}
+.magic-title-sub.is-long { font-size: clamp(1.05rem, 5.7cqw, 1.7rem); letter-spacing: 0; }
+.magic-title-sub::before { color: #2b0f7c; -webkit-text-stroke-color: #2b0f7c; text-shadow: 0 0.1em 0 #1a0752, 0 0.2em 0.35em rgba(40, 10, 110, 0.45); }
+/* Night: gold lettering on the dark sky, as on her website. */
+.magic-stage.is-night .magic-title-main { background-image: linear-gradient(100deg, #ffe08a 0%, #ffcf45 36%, #fff8d8 50%, #ffcf45 64%, #f0a51c 100%); }
+.magic-stage.is-night .magic-title-main::before { color: #1b0744; -webkit-text-stroke-color: #1b0744; text-shadow: 0 0.1em 0 #0c0222, 0 0 0.55em rgba(246, 9, 147, 0.85); }
+.magic-stage.is-night .magic-title-sub { color: #fbe6ff; }
+.magic-stage.is-night .magic-title-sub::before { color: #1b0744; -webkit-text-stroke-color: #1b0744; text-shadow: 0 0.1em 0 #0c0222, 0 0 0.5em rgba(186, 122, 218, 0.8); }
+.magic-stage.is-night .magic-kicker { background: rgba(22, 8, 52, 0.78); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.35); }
+
+/* Ms. Feather Pop, her glow, the ring of stars around her, her shadow. */
+.magic-aura {
+  left: 50%; top: calc(var(--feet) - 21%); width: 66%; aspect-ratio: 1 / 1; z-index: 5; pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 228, 130, 0.6) 26%, rgba(255, 130, 210, 0.28) 50%, transparent 68%);
+  animation: magic-breathe 3.8s ease-in-out infinite;
+}
+.magic-stage.is-night .magic-aura { background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(214, 150, 255, 0.55) 28%, rgba(120, 90, 255, 0.28) 52%, transparent 70%); }
+.magic-orbit { left: 50%; top: calc(var(--feet) - 21%); width: 62%; aspect-ratio: 1 / 1; z-index: 6; pointer-events: none; margin: -31% 0 0 -31%; animation: magic-spin 16s linear infinite; }
+.magic-orbit i {
+  position: absolute; left: 50%; top: 50%; width: 4.2cqw; height: 4.2cqw; margin: -2.1cqw;
+  background: #fff7c2;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: magic-twinkle 2.2s ease-in-out infinite;
+}
+.magic-orbit i:nth-child(1) { transform: rotate(0deg) translateY(calc(-1 * var(--orbit))); }
+.magic-orbit i:nth-child(2) { transform: rotate(72deg) translateY(calc(-1 * var(--orbit))); animation-delay: 0.4s; background: #ffb3ec; }
+.magic-orbit i:nth-child(3) { transform: rotate(144deg) translateY(calc(-1 * var(--orbit))); animation-delay: 0.9s; }
+.magic-orbit i:nth-child(4) { transform: rotate(216deg) translateY(calc(-1 * var(--orbit))); animation-delay: 1.3s; background: #a9ecff; }
+.magic-orbit i:nth-child(5) { transform: rotate(288deg) translateY(calc(-1 * var(--orbit))); animation-delay: 1.7s; }
+.magic-shadow {
+  left: 50%; top: var(--feet); width: 30%; height: 4.5%; z-index: 6; pointer-events: none;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(40, 10, 100, 0.38) 0%, transparent 70%);
+  animation: magic-shadow 3.2s ease-in-out infinite;
+}
+.magic-hero {
+  left: 50%; top: var(--feet); z-index: 7; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translate(-50%, -93%);
+  animation: magic-float 3.2s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.magic-hero.is-cheering { animation: magic-hop 0.6s ease-in-out 3; }
+.magic-hero-art { display: block; transform-origin: 50% 100%; }
+.magic-hero:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 1rem; }
+
+/* Banner (sign-in / sign-up on phones): a wide, short strip. The scene is
+   cropped to its lower half, she stands to the right and the words sit beside
+   her. From 900px up it is the normal square stage next to the form. */
+@media (max-width: 899px) {
+  .magic-stage.is-banner {
+    --feet: 67%; --fall: 60cqw; --orbit: 16.5cqw; --scallop: 24%;
+    aspect-ratio: 2 / 1;
+    background-position: center 78%;
+  }
+  .magic-stage.is-banner.is-night { --feet: 74%; }
+  .magic-stage.is-banner .magic-title-wrap { left: 5%; right: 44%; top: 15%; justify-items: start; }
+  .magic-stage.is-banner .magic-title { justify-items: start; text-align: left; transform: rotate(-3deg); }
+  .magic-stage.is-banner .magic-title-main { font-size: clamp(1.25rem, 7.4cqw, 2.1rem); }
+  .magic-stage.is-banner .magic-title-sub { font-size: clamp(1.05rem, 6.2cqw, 1.8rem); margin-top: 0.4cqw; }
+  .magic-stage.is-banner .magic-hero,
+  .magic-stage.is-banner .magic-shadow,
+  .magic-stage.is-banner .magic-aura,
+  .magic-stage.is-banner .magic-orbit { left: 74%; }
+  .magic-stage.is-banner .magic-hero-art { transform: scale(0.74); }
+  .magic-stage.is-banner .magic-aura { width: 38%; top: calc(var(--feet) - 30%); }
+  .magic-stage.is-banner .magic-orbit { width: 33%; margin: -16.5% 0 0 -16.5%; top: calc(var(--feet) - 30%); }
+  .magic-stage.is-banner .magic-shadow { width: 20%; height: 7%; }
+  .magic-stage.is-banner .magic-rays { right: -20%; top: -70%; width: 60%; }
+  .magic-stage.is-banner .magic-moon { left: 78.6%; top: 4%; }
+}
+
+/* Stars that burst from a tap. */
+.magic-taps { inset: 0; z-index: 8; pointer-events: none; }
+.magic-tap {
+  position: absolute; width: 16px; height: 16px; margin: -8px;
+  background: hsl(var(--hue, 50) 100% 78%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: magic-tap 0.7s ease-out forwards;
+}
+
+@keyframes magic-spin { to { transform: rotate(360deg); } }
+@keyframes magic-breathe { 0%, 100% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.94); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+@keyframes magic-twinkle { 0%, 100% { opacity: 0.15; scale: 0.45; } 50% { opacity: 1; scale: 1; } }
+@keyframes magic-fall {
+  0%   { opacity: 0; transform: translate(0, -14cqw) rotate(-24deg); }
+  8%   { opacity: 0.95; }
+  50%  { transform: translate(var(--sway, 24px), calc(var(--fall) / 2)) rotate(18deg); }
+  90%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(0, var(--fall)) rotate(-16deg); }
+}
+@keyframes magic-shimmer { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@keyframes magic-shoot {
+  0%, 82% { opacity: 0; transform: rotate(24deg) translateX(0); }
+  84%     { opacity: 1; }
+  100%    { opacity: 0; transform: rotate(24deg) translateX(46cqw); }
+}
+@keyframes magic-float { 0%, 100% { transform: translate(-50%, -93%); } 50% { transform: translate(-50%, -97%); } }
+@keyframes magic-hop { 0%, 100% { transform: translate(-50%, -93%) scale(1); } 45% { transform: translate(-50%, -106%) scale(1.06); } }
+@keyframes magic-shadow { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 50% { transform: translate(-50%, -50%) scale(0.82); opacity: 0.7; } }
+@keyframes magic-tap {
+  0%   { opacity: 1; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.15) rotate(140deg); }
+}
+
+/* ---------- The dark landing page (her website's colours) ---------- */
+/* Black and deep purple with hot-pink and indigo glows; gold for what matters.
+   Only Home and the sign-in pages: they mark themselves (.home-night /
+   .auth-night) and the page background is swapped with :has(). Everything
+   dark is behind that same test, so a browser without :has() simply keeps the
+   light page with readable cards. */
+html:has(.home-night), html:has(.auth-night) { background: #07020f; }
+body:has(.home-night), body:has(.auth-night) {
+  background:
+    radial-gradient(95vmax 60vmax at 0% 0%, rgba(246, 9, 147, 0.30), transparent 60%),
+    radial-gradient(85vmax 62vmax at 100% 32%, rgba(53, 9, 166, 0.62), transparent 62%),
+    radial-gradient(75vmax 50vmax at 40% 112%, rgba(205, 4, 209, 0.26), transparent 60%),
+    linear-gradient(180deg, #0a0318 0%, #130530 55%, #07020f 100%);
+  background-attachment: fixed;
+}
+/* Header on the dark Home. */
+body:has(.home-night) .brandbar { background: rgba(14, 5, 34, 0.78); border-bottom-color: rgba(255, 255, 255, 0.1); }
+body:has(.home-night) .brand-mark strong { color: #fff; }
+body:has(.home-night) .brand-mark small { color: #e3c8ff; }
+/* Cards and links on the dark Home. */
+body:has(.home-night) .xp-bar {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(186, 122, 218, 0.14));
+  border-color: rgba(255, 207, 69, 0.75);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+body:has(.home-night) .xp-head strong { color: #fff; }
+body:has(.home-night) .xp-title { color: #ff8ad6; }
+body:has(.home-night) .xp-count { color: #dccbff; }
+body:has(.home-night) .xp-track { background: rgba(255, 255, 255, 0.16); }
+body:has(.home-night) .xp-fill { background: linear-gradient(90deg, #ffcf45, #ff5fb8, #b07bff); }
+body:has(.home-night) .home-secondary-link:not(.is-trophy):not(.is-gold) {
+  background: rgba(255, 255, 255, 0.09); color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28), 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+body:has(.home-night) .home-manage-sub .btn { background: rgba(255, 255, 255, 0.09); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+body:has(.home-night) .home-play-wrap .play-button { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.22), 0 0 0 12px rgba(255, 207, 69, 0.4), 0 0 60px rgba(246, 9, 147, 0.55), 0 24px 50px rgba(0, 0, 0, 0.5); }
+/* Sign-in / sign-up on the dark backdrop. */
+body:has(.auth-night) .auth-art-tagline { color: #ead9ff; }
+
+/* Play rises out of the stage's clouds, with a few twinkles around it. */
+.home-play-wrap { position: relative; z-index: 2; display: grid; place-items: center; margin-top: -3.3rem; }
+.home-play-spark {
+  position: absolute; width: 18px; height: 18px; pointer-events: none;
+  background: #fff3a8;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: magic-twinkle 2.6s ease-in-out infinite;
+}
+.home-play-spark-1 { left: -2.4rem; top: 18%; }
+.home-play-spark-2 { right: -2.6rem; top: 34%; width: 14px; height: 14px; animation-delay: 0.7s; background: #ffc4ef; }
+.home-play-spark-3 { left: -1.2rem; bottom: 6%; width: 12px; height: 12px; animation-delay: 1.3s; background: #c9f1ff; }
+.home-play-spark-4 { right: -1.3rem; bottom: 16%; animation-delay: 1.9s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-stage *, .magic-stage *::before, .home-play-spark { animation: none !important; }
+  .magic-feather { display: none; }
+  .magic-twinkle, .magic-orbit i, .home-play-spark { opacity: 0.9; }
 }
 
 /* ---------- Daily reminder ---------- */

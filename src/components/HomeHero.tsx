@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Play, Sparkles } from "lucide-react";
 import { useActiveChild } from "@/lib/use-active-child";
-import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
+import { MagicStage } from "@/components/home/MagicStage";
+import type { HomeScene } from "@/lib/home-sky";
 import { DailyGiftCard } from "@/components/DailyGiftCard";
 import { ReminderPrompt } from "@/components/reminders/ReminderPrompt";
 import { LeaderboardWinCard } from "@/components/leaderboard/LeaderboardWinCard";
@@ -21,14 +22,7 @@ import {
   unlockVoiceClips,
 } from "@/lib/audio";
 
-function greetingForTime(): { greeting: string; pose: "wave" | "cheer" | "idle" } {
-  const h = new Date().getHours();
-  if (h < 12) return { greeting: "Good morning", pose: "wave" };
-  if (h < 17) return { greeting: "Hey there", pose: "cheer" };
-  return { greeting: "Good evening", pose: "idle" };
-}
-
-export function HomeHero() {
+export function HomeHero({ scene }: { scene: HomeScene }) {
   const router = useRouter();
   const { active } = useActiveChild();
   const { membership } = useMembership();
@@ -37,7 +31,6 @@ export function HomeHero() {
   const hasSubscription =
     Boolean(membership.stripeCustomerId) &&
     ["active", "trialing", "past_due"].includes(membership.status);
-  const [greet] = useState<{ greeting: string; pose: "wave" | "cheer" | "idle" }>(() => greetingForTime());
 
   function handlePlay() {
     pop();
@@ -75,22 +68,41 @@ export function HomeHero() {
   }, []);
 
   return (
-    <section className="hero-home">
-      <div className="hero-home-top">
-        <span className="kicker">
-          <Sparkles aria-hidden className="h-4 w-4" />
-          {greet.greeting}
-          {active ? `, ${active.nickname}` : ""}
-        </span>
-        <h1 className="h-display hero-title mt-2">
-          <span className="h-gradient">Ms. Feather Pop</span>
-          <br />
-          <span className="h-stroke">Adventures</span>
-        </h1>
+    <section className="hero-home hero-home-magic">
+      <MagicStage
+        sky={scene.sky}
+        pose={scene.pose}
+        title="Ms. Feather Pop"
+        subtitle="Where the Magic Begins"
+        kicker={
+          <>
+            <Sparkles aria-hidden className="h-4 w-4" />
+            {scene.greeting}
+            {active ? `, ${active.nickname}` : ""}
+          </>
+        }
+      />
 
-        <div className="hero-home-mascot">
-          <MsFeatherPopAvatar pose={greet.pose} size={120} />
-        </div>
+      {/* Play comes straight after the stage, rising out of its clouds, so it
+          is on screen without scrolling even on a small phone. */}
+      <div className="home-play-wrap">
+        <i className="home-play-spark home-play-spark-1" aria-hidden />
+        <i className="home-play-spark home-play-spark-2" aria-hidden />
+        <i className="home-play-spark home-play-spark-3" aria-hidden />
+        <i className="home-play-spark home-play-spark-4" aria-hidden />
+        <button
+          type="button"
+          onClick={handlePlay}
+          className="play-button"
+          aria-label="Play"
+        >
+          <span className="play-button-ring" aria-hidden />
+          <span className="play-button-ring play-button-ring-2" aria-hidden />
+          <span className="play-button-icon">
+            <Play aria-hidden className="h-12 w-12 fill-current" />
+          </span>
+          <span className="play-button-text">PLAY</span>
+        </button>
       </div>
 
       <ExplorerLevelBar />
@@ -100,20 +112,6 @@ export function HomeHero() {
       <DailyGiftCard />
 
       <ReminderPrompt />
-
-      <button
-        type="button"
-        onClick={handlePlay}
-        className="play-button"
-        aria-label="Play"
-      >
-        <span className="play-button-ring" aria-hidden />
-        <span className="play-button-ring play-button-ring-2" aria-hidden />
-        <span className="play-button-icon">
-          <Play aria-hidden className="h-12 w-12 fill-current" />
-        </span>
-        <span className="play-button-text">PLAY</span>
-      </button>
 
       <div className="home-secondary-links">
         <Link href="/leaderboard" className="home-secondary-link is-trophy">
