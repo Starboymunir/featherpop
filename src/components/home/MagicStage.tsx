@@ -11,7 +11,8 @@
 // ask for reduced motion. Positions are fixed lists, not random, so the
 // server and the browser draw the same thing.
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { preload } from "react-dom";
 import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
 import type { FeatherPopPose } from "@/components/MsFeatherPopAvatar";
 import { childGiggle, ding } from "@/lib/audio";
@@ -53,9 +54,21 @@ export function MagicStage({
   /** On phones: a wide, short strip with the words beside her instead of above. */
   banner?: boolean;
 }) {
+  // The scene is a CSS background, which browsers find late. Ask for it up
+  // front so it arrives together with her.
+  preload(`/media/home/stage-${sky}.webp`, { as: "image", fetchPriority: "high" });
+
   const tapsRef = useRef<HTMLDivElement>(null);
   const chimeRef = useRef(0);
   const [cheering, setCheering] = useState(false);
+
+  // Fetch her cheer ahead of time, so tapping her answers at once.
+  useEffect(() => {
+    for (const file of ["still", "sprite"]) {
+      const img = new window.Image();
+      img.src = `/media/avatars/feather-pop-cheer.${file}.webp`;
+    }
+  }, []);
 
   // A burst of little stars where the sky was tapped. Plain DOM nodes that
   // remove themselves — no re-render for something this short-lived.
@@ -171,7 +184,7 @@ export function MagicStage({
         aria-label="Say hi to Ms. Feather Pop"
       >
         <span className="magic-hero-art">
-          <MsFeatherPopAvatar pose={cheering ? "cheer" : pose} size={164} />
+          <MsFeatherPopAvatar pose={cheering ? "cheer" : pose} size={164} eager />
         </span>
       </button>
 

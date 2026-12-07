@@ -1,141 +1,100 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * Render priority (auto-fallback chain):
- *   1. /public/<baseSrc>.sprite.png — transparent CSS sprite sheet (preferred)
- *   2. /public/<baseSrc>.mp4        — looped video
- *   3. /public/<baseSrc>.webm
- *   4. /public/<baseSrc>.gif        — animated GIF
- *   5. /public/<baseSrc>.png        — static image
- *   6. <fallback> children          — inline SVG or anything else
+ * A character picture that is on screen from the very first paint.
  *
- * Sprite sheets are preferred because source videos came with a baked teal
- * background and this ffmpeg build can't alpha-encode WebM. The sprite path
- * runs AI background removal per frame and stitches into a transparent PNG
- * that CSS animates via `steps()`.
+ * `still` is a small image (for an animated character: the first frame of its
+ * animation). It is part of the page's HTML, so the real character shows as
+ * soon as the page does — there is no placeholder drawing and no empty box.
  *
- * SPRITE_FRAMES + SPRITE_FRAME_SIZE must match scripts/video-to-sprite.mjs.
+ * If `sprite` (the animated sheet) is given, it is fetched in the background
+ * and takes over once it has fully loaded. Nobody sees the hand-over: the
+ * still IS the sheet's first frame, and it stays underneath for the length of
+ * that frame.
+ *
+ * Sheets are 12 square frames side by side (scripts/video-to-sprite.mjs).
  */
 const SPRITE_FRAMES = 12;
-const SPRITE_FRAME_SIZE = 360;
 const SPRITE_DURATION_S = 1.4;
 
 export function AnimatedAvatar({
-  baseSrc,
+  still,
+  sprite,
   width,
   height,
   alt,
   className,
   style,
-  fallback,
+  eager = false,
 }: {
-  baseSrc: string;
+  still: string;
+  sprite?: string;
   width: number;
   height: number;
   alt: string;
   className?: string;
   style?: React.CSSProperties;
-  fallback?: React.ReactNode;
+  /** Fetch the still ahead of other images (for the first thing on a page). */
+  eager?: boolean;
 }) {
-  const [kind, setKind] = useState<
-    "probing" | "sprite" | "mp4" | "webm" | "gif" | "png" | "missing"
-  >("probing");
-  const videoRef = useRef<HTMLVideoElement>(null);
+  // The sheet that has finished loading. Kept as its URL, so a change of pose
+  // shows the new pose's still until that pose's own sheet is ready.
+  const [ready, setReady] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!sprite) return;
     let cancelled = false;
-    (async () => {
-      const order: Array<["sprite" | "mp4" | "webm" | "gif" | "png", string]> = [
-        ["sprite", `${baseSrc}.sprite.png`],
-        ["mp4", `${baseSrc}.mp4`],
-        ["webm", `${baseSrc}.webm`],
-        ["gif", `${baseSrc}.gif`],
-        ["png", `${baseSrc}.png`],
-      ];
-      for (const [type, url] of order) {
-        try {
-          const r = await fetch(url, { method: "HEAD" });
-          if (r.ok) {
-            if (!cancelled) setKind(type);
-            return;
-          }
-        } catch {
-          /* try next */
-        }
-      }
-      if (!cancelled) setKind("missing");
-    })();
+    const img = new window.Image();
+    const done = () => {
+      if (!cancelled) setReady(sprite);
+    };
+    img.src = sprite;
+    // decode() resolves once the picture can be drawn without a hitch.
+    if (typeof img.decode === "function") {
+      img.decode().then(done, () => {
+        if (img.complete && img.naturalWidth > 0) done();
+      });
+    } else {
+      img.onload = done;
+    }
     return () => {
       cancelled = true;
     };
-  }, [baseSrc]);
+  }, [sprite]);
 
-  // Kick video on mount
-  useEffect(() => {
-    if ((kind === "mp4" || kind === "webm") && videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
-  }, [kind]);
+  const animated = Boolean(sprite) && ready === sprite;
 
-  // Render the fallback (inline SVG mascot) during probing AND when nothing
-  // else is found, so the user never sees a blank rectangle.
-  if (kind === "probing" || kind === "missing") return <>{fallback}</>;
-
-  if (kind === "sprite") {
-    // CSS animation plays through the strip frame-by-frame
-    return (
-      <div
-        className={`sprite-anim ${className ?? ""}`}
-        role="img"
-        aria-label={alt}
-        style={{
-          width,
-          height,
-          backgroundImage: `url(${baseSrc}.sprite.png)`,
-          backgroundRepeat: "no-repeat",
-          backgroundSize: `${SPRITE_FRAMES * 100}% 100%`,
-          animation: `sprite-play-${SPRITE_FRAMES} ${SPRITE_DURATION_S}s steps(${SPRITE_FRAMES}, jump-none) infinite`,
-          // hint to the browser for crisp pixel-snapping
-          imageRendering: "auto",
-          ...style,
-        }}
-      />
-    );
-  }
-
-  if (kind === "mp4" || kind === "webm") {
-    return (
-      <video
-        ref={videoRef}
-        src={`${baseSrc}.${kind}`}
+  return (
+    <span
+      className={`avatar-frame ${animated ? "is-animated" : ""} ${className ?? ""}`}
+      role="img"
+      aria-label={alt}
+      style={{ width, height, ...style }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="avatar-still"
+        src={still}
+        alt=""
         width={width}
         height={height}
-        autoPlay
-        loop
-        muted
-        playsInline
-        poster={`${baseSrc}.png`}
-        aria-label={alt}
-        className={className}
-        style={{ objectFit: "contain", ...style }}
+        decoding="sync"
+        fetchPriority={eager ? "high" : "auto"}
+        draggable={false}
       />
-    );
-  }
-
-  const src = `${baseSrc}.${kind}`;
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      unoptimized
-      priority
-      className={className}
-      style={{ objectFit: "contain", ...style }}
-    />
+      {animated ? (
+        <span
+          className="sprite-anim"
+          aria-hidden
+          style={{
+            backgroundImage: `url(${sprite})`,
+            backgroundSize: `${SPRITE_FRAMES * 100}% 100%`,
+            animation: `sprite-play-${SPRITE_FRAMES} ${SPRITE_DURATION_S}s steps(${SPRITE_FRAMES}, jump-none) infinite`,
+          }}
+        />
+      ) : null}
+    </span>
   );
 }

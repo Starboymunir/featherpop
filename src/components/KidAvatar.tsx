@@ -17,9 +17,7 @@ const LABEL: Record<KidKind, string> = {
 export const ALL_KIDS: KidKind[] = ["ari", "bee", "kai", "lila", "mo", "zara"];
 
 /**
- * Kid avatar. Renders first asset that exists at:
- *   /media/avatars/kid-<kind>-<pose>.mp4   ← animated video
- *   /media/avatars/kid-<kind>-<pose>.png   ← static (current)
+ * Kid avatar: the picture at /media/avatars/kid-<kind>-<pose>.png.
  * Rides on top of the CSS keyframe animations (bob / cheer / jump / wave).
  */
 export function KidAvatar({
@@ -41,7 +39,7 @@ export function KidAvatar({
       style={{ width: w, height: h, animationDelay: `${delay}ms` }}
     >
       <AnimatedAvatar
-        baseSrc={`/media/avatars/kid-${kid}-${pose}`}
+        still={`/media/avatars/kid-${kid}-${pose}.png`}
         width={w}
         height={h}
         alt={`${LABEL[kid]} kid avatar`}

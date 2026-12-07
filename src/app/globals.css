@@ -91,7 +91,6 @@ body {
 .app-shell .sort-stage::before,
 .app-shell .parkhunt::before,
 .app-shell .forest-overlay,
-.app-shell .fp-avatar,
 .app-shell .fp-avatar-wrap,
 .app-shell .fp-avatar-wrap *,
 .app-shell .sprite-anim,
@@ -751,13 +750,6 @@ a { color: inherit; }
   height: auto;
   filter: drop-shadow(0 12px 20px rgba(106, 45, 255, 0.35));
   transition: transform 220ms ease;
-}
-.mascot-figure img {
-  width: 100%;
-  height: auto;
-  border-radius: 24px;
-  background: white;
-  padding: 4px;
 }
 .mascot-bubble {
   position: relative;
@@ -2003,6 +1995,16 @@ a { color: inherit; }
   display: block;
   background-repeat: no-repeat;
 }
+/* AnimatedAvatar: the still picture is there from the first paint; the
+   animated sheet is laid over it once loaded. The still stays underneath for
+   the length of the sheet's first frame (they are the same picture), then
+   steps aside — so there is never a gap or a flash. */
+.avatar-frame { position: relative; display: block; flex: none; }
+.avatar-frame > .avatar-still,
+.avatar-frame > .sprite-anim { position: absolute; inset: 0; width: 100%; height: 100%; }
+.avatar-frame > .avatar-still { object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.avatar-frame.is-animated > .avatar-still { animation: avatar-still-out 0s linear 0.09s forwards; }
+@keyframes avatar-still-out { to { visibility: hidden; } }
 /* Percent-based sprite scroll. Because background-position percentages are
    relative to (container_width − image_width), and our background-size is
    1200% (image 12× container width), 100% bg-position-x right-aligns the
@@ -2012,51 +2014,6 @@ a { color: inherit; }
 @keyframes sprite-play-12 {
   from { background-position: 0% 0%; }
   to   { background-position: 100% 0%; }
-}
-
-.fp-avatar { display: block; }
-.fp-avatar .fp-wing-left {
-  transform-origin: 60px 165px;
-  animation: fp-wing-flap 2.4s ease-in-out infinite;
-}
-.fp-avatar .fp-wing-right {
-  transform-origin: 160px 165px;
-  animation: fp-wing-flap 2.4s ease-in-out infinite reverse;
-}
-@keyframes fp-wing-flap {
-  0%, 100% { transform: rotate(-3deg); }
-  50%      { transform: rotate(6deg); }
-}
-.fp-avatar.fp-pose-cheer .fp-wing-left,
-.fp-avatar.fp-pose-wow   .fp-wing-left { animation-duration: 0.7s; }
-.fp-avatar.fp-pose-cheer .fp-wing-right,
-.fp-avatar.fp-pose-wow   .fp-wing-right { animation-duration: 0.7s; }
-
-.fp-avatar .fp-wave-hand {
-  transform-origin: 142px 195px;
-  animation: fp-wave 1.4s ease-in-out infinite;
-}
-@keyframes fp-wave {
-  0%, 100% { transform: rotate(-10deg); }
-  50%      { transform: rotate(15deg); }
-}
-
-.fp-avatar .fp-floater {
-  transform-origin: 195px 50px;
-  animation: fp-float 3.2s ease-in-out infinite;
-}
-@keyframes fp-float {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50%      { transform: translateY(-8px) rotate(8deg); }
-}
-
-.fp-avatar .fp-spark {
-  transform-origin: 30px 53px;
-  animation: fp-spark-spin 1.8s ease-in-out infinite;
-}
-@keyframes fp-spark-spin {
-  0%, 100% { transform: rotate(0) scale(1); opacity: 1; }
-  50%      { transform: rotate(180deg) scale(1.3); opacity: 0.6; }
 }
 
 /* Bigger stage version (hero, intro) */
@@ -11021,6 +10978,94 @@ a.progress-badge-v2 {
   font-style: normal; font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #ff2d8e; color: white;
 }
 
+/* ---------- Feather Run (3D runner prototype at /run) ---------- */
+/* Full screen, over the header and the bottom menu. */
+.run-screen {
+  position: fixed; inset: 0; z-index: 90; overflow: hidden;
+  background: #12052b; color: #fff;
+  font-family: var(--font-baloo), var(--font-fredoka), sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+.app-shell .run-screen, .app-shell .run-screen * { max-width: none; }
+.run-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.run-hud { position: absolute; inset: 0 0 auto 0; padding: calc(0.6rem + env(safe-area-inset-top, 0px)) 0.7rem 0; display: grid; gap: 0.45rem; pointer-events: none; }
+.run-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.run-hearts { display: inline-flex; gap: 0.15rem; padding: 0.3rem 0.5rem; border-radius: 999px; background: rgba(14, 5, 34, 0.55); }
+.run-hearts svg { color: rgba(255, 255, 255, 0.35); }
+.run-hearts svg.is-full { color: #ff4f9a; fill: #ff4f9a; filter: drop-shadow(0 0 6px rgba(255, 79, 154, 0.7)); }
+.run-score { display: inline-flex; gap: 0.35rem; }
+.run-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.28rem 0.7rem; border-radius: 999px; font-weight: 800; font-size: 1rem; color: #2a1500; background: linear-gradient(135deg, #ffe58a, #ffc23e); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+.run-chip.is-distance { color: #fff; background: rgba(14, 5, 34, 0.6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.25); font-variant-numeric: tabular-nums; }
+.run-pause { pointer-events: auto; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: #fff; background: rgba(14, 5, 34, 0.6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.25); }
+.run-word { justify-self: center; display: inline-flex; gap: 0.25rem; padding: 0.3rem 0.5rem; border-radius: 0.9rem; background: rgba(14, 5, 34, 0.5); }
+.run-letter { display: grid; place-items: center; width: 1.9rem; height: 2.1rem; border-radius: 0.5rem; font-weight: 800; font-size: 1.15rem; color: rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22); }
+.run-letter.is-got { color: #fff; background: linear-gradient(135deg, #ff5fc0, #8a3ffc); box-shadow: 0 0 14px rgba(255, 95, 192, 0.8); animation: run-pop 0.35s ease-out; }
+.run-fly { justify-self: center; width: min(70%, 16rem); height: 0.55rem; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.run-fly span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #69d2ff, #fff); }
+
+.run-hint { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); display: grid; justify-items: center; gap: 0.1rem; padding: 0.6rem 1.2rem 0.75rem; border-radius: 1.3rem; font-weight: 800; font-size: 1.2rem; white-space: nowrap; background: rgba(14, 5, 34, 0.72); box-shadow: 0 0 0 2px rgba(255, 207, 69, 0.8), 0 10px 30px rgba(0, 0, 0, 0.4); pointer-events: none; animation: run-bob 0.7s ease-in-out infinite; }
+.run-hint-arrow { font-size: 2.6rem; line-height: 1; color: #ffcf45; }
+.run-toast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 800; font-size: 1.05rem; white-space: nowrap; color: #2a1500; background: linear-gradient(135deg, #fff3b0, #ffc23e); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); pointer-events: none; animation: run-toast 2.2s ease-out forwards; }
+.run-debug { position: absolute; left: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); padding: 0.2rem 0.5rem; border-radius: 0.5rem; font: 600 0.7rem/1.3 ui-monospace, monospace; background: rgba(0, 0, 0, 0.6); pointer-events: none; }
+
+/* Start, pause and end cards. */
+.run-card {
+  position: absolute; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: min(calc(100% - 1.6rem), 23rem); display: grid; justify-items: center; gap: 0.55rem;
+  padding: 1.1rem 1.1rem 1rem; border-radius: 1.6rem; text-align: center;
+  background: rgba(14, 5, 34, 0.82); box-shadow: 0 0 0 2px rgba(255, 207, 69, 0.75), 0 20px 50px rgba(0, 0, 0, 0.5);
+  animation: run-card 0.35s ease-out both;
+}
+.run-card.is-plain { box-shadow: none; background: rgba(14, 5, 34, 0.6); font-weight: 700; bottom: 45%; }
+.run-card h1 { margin: 0; font-size: 2.4rem; line-height: 1; font-weight: 800; background: linear-gradient(100deg, #ffe08a, #ffcf45 45%, #fff8d8 55%, #f0a51c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35)); }
+.run-kicker { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ff8ad6; }
+.run-tag { margin: 0; font-family: var(--font-fredoka), sans-serif; font-size: 0.95rem; line-height: 1.35; color: #ead9ff; }
+.run-how { list-style: none; margin: 0.1rem 0; padding: 0; display: grid; gap: 0.15rem; font-family: var(--font-fredoka), sans-serif; font-size: 0.92rem; color: #fff; text-align: left; }
+.run-how b { display: inline-grid; place-items: center; width: 1.7rem; margin-right: 0.35rem; font-size: 1.15rem; color: #ffcf45; }
+.run-stats { list-style: none; margin: 0.2rem 0; padding: 0; display: grid; gap: 0.3rem; font-family: var(--font-fredoka), sans-serif; font-size: 1rem; }
+.run-stats li { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem; }
+.run-stats b { color: #ffcf45; }
+.run-stats small { flex-basis: 100%; color: #dccbff; font-size: 0.8rem; }
+.run-btn { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.2rem; padding: 0 1.2rem; border-radius: 999px; font-weight: 800; font-size: 1.2rem; text-decoration: none; }
+.run-btn.is-go { color: #2a1500; background: linear-gradient(135deg, #ffe58a, #ffc23e 55%, #ff9a3a); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2), 0 0 30px rgba(246, 9, 147, 0.5), 0 10px 22px rgba(0, 0, 0, 0.4); }
+.run-btn.is-ghost { min-height: 2.7rem; font-size: 1rem; color: #fff; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3); }
+.run-link { pointer-events: auto; font-family: var(--font-fredoka), sans-serif; font-size: 0.9rem; color: #dccbff; text-decoration: underline; padding: 0.3rem 0.6rem; }
+
+@keyframes run-pop { 0% { transform: scale(0.5); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes run-bob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+@keyframes run-toast { 0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9); } 12%, 80% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(1); } }
+@keyframes run-card { from { opacity: 0; transform: translateX(-50%) translateY(16px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+/* ---------- Feather Run: the idea page (/run/pitch) ---------- */
+.pitch-page { display: grid; gap: 1.6rem; padding-bottom: 3rem; color: #fff; font-family: var(--font-fredoka), sans-serif; }
+.pitch-page h1, .pitch-page h2, .pitch-page h3 { font-family: var(--font-baloo), sans-serif; margin: 0; }
+.pitch-hero { display: grid; justify-items: center; gap: 0.5rem; text-align: center; padding-top: 0.5rem; }
+.pitch-kicker { font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: #ff8ad6; }
+.pitch-hero h1 { font-size: clamp(2.6rem, 13vw, 4.2rem); line-height: 1; font-weight: 800; background: linear-gradient(100deg, #ffe08a, #ffcf45 45%, #fff8d8 55%, #f0a51c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.4)); }
+.pitch-hero h1 small { display: block; font-size: 0.85rem; letter-spacing: 0.08em; color: #dccbff; -webkit-text-fill-color: #dccbff; font-family: var(--font-fredoka), sans-serif; font-weight: 500; margin-top: 0.3rem; }
+.pitch-lede { max-width: 34rem; margin: 0; font-size: 1.08rem; line-height: 1.5; color: #f1e6ff; }
+.pitch-cta { display: grid; justify-items: center; gap: 0.5rem; width: min(100%, 20rem); margin-top: 0.4rem; }
+.pitch-cta small { color: #c9b6f2; line-height: 1.4; }
+.pitch-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.pitch-shots img { width: 100%; height: auto; border-radius: 1rem; box-shadow: 0 0 0 2px rgba(255, 207, 69, 0.55), 0 14px 30px rgba(0, 0, 0, 0.5); }
+.pitch-section { display: grid; gap: 0.75rem; }
+.pitch-section h2 { font-size: 1.5rem; color: #ffcf45; }
+.pitch-section p { margin: 0; line-height: 1.55; color: #f1e6ff; max-width: 40rem; }
+.pitch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+.pitch-card { display: grid; gap: 0.25rem; align-content: start; padding: 0.85rem 0.9rem; border-radius: 1.1rem; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); }
+.pitch-card b { font-family: var(--font-baloo), sans-serif; font-size: 1.05rem; color: #fff; }
+.pitch-card span { font-size: 0.9rem; line-height: 1.4; color: #e3d4ff; }
+.pitch-card i { font-style: normal; font-size: 1.7rem; line-height: 1; color: #ffcf45; }
+.pitch-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; counter-reset: pitch; }
+.pitch-list li { counter-increment: pitch; display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0.6rem; align-items: start; padding: 0.7rem 0.85rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.07); line-height: 1.45; color: #f1e6ff; }
+.pitch-list li::before { content: counter(pitch); display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; font-family: var(--font-baloo), sans-serif; font-weight: 800; color: #2a1500; background: linear-gradient(135deg, #ffe58a, #ffc23e); }
+.pitch-list b { color: #fff; }
+.pitch-swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pitch-swatches span { display: grid; align-content: end; width: 4.6rem; height: 4.6rem; padding: 0.3rem 0.4rem; border-radius: 0.9rem; font-size: 0.68rem; font-weight: 700; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.25); }
+.pitch-note { padding: 0.75rem 0.9rem; border-radius: 1rem; background: rgba(255, 207, 69, 0.12); box-shadow: inset 0 0 0 1.5px rgba(255, 207, 69, 0.5); color: #fff3cf; line-height: 1.45; }
+
 /* ---------- Home: the magic stage ---------- */
 /* Ms. Feather Pop on her stage in the sky (MagicStage.tsx). The box is always
    square, so everything inside is placed in % of it and sized in cqw. */
@@ -11238,8 +11283,8 @@ a.progress-badge-v2 {
    .auth-night) and the page background is swapped with :has(). Everything
    dark is behind that same test, so a browser without :has() simply keeps the
    light page with readable cards. */
-html:has(.home-night), html:has(.auth-night) { background: #07020f; }
-body:has(.home-night), body:has(.auth-night) {
+html:has(.home-night), html:has(.auth-night), html:has(.pitch-page) { background: #07020f; }
+body:has(.home-night), body:has(.auth-night), body:has(.pitch-page) {
   background:
     radial-gradient(95vmax 60vmax at 0% 0%, rgba(246, 9, 147, 0.30), transparent 60%),
     radial-gradient(85vmax 62vmax at 100% 32%, rgba(53, 9, 166, 0.62), transparent 62%),
@@ -11248,9 +11293,9 @@ body:has(.home-night), body:has(.auth-night) {
   background-attachment: fixed;
 }
 /* Header on the dark Home. */
-body:has(.home-night) .brandbar { background: rgba(14, 5, 34, 0.78); border-bottom-color: rgba(255, 255, 255, 0.1); }
-body:has(.home-night) .brand-mark strong { color: #fff; }
-body:has(.home-night) .brand-mark small { color: #e3c8ff; }
+body:has(.home-night) .brandbar, body:has(.pitch-page) .brandbar { background: rgba(14, 5, 34, 0.78); border-bottom-color: rgba(255, 255, 255, 0.1); }
+body:has(.home-night) .brand-mark strong, body:has(.pitch-page) .brand-mark strong { color: #fff; }
+body:has(.home-night) .brand-mark small, body:has(.pitch-page) .brand-mark small { color: #e3c8ff; }
 /* Cards and links on the dark Home. */
 body:has(.home-night) .xp-bar {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(186, 122, 218, 0.14));
