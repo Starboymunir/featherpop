@@ -1,8 +1,9 @@
-// Audio engine for Ms. Feather Pop. Everything is synthesised on the fly with
-// WebAudio so we never need to ship binary audio files. Provides:
+// Audio engine for Ms. Feather Pop. The sound effects are synthesised on the
+// fly with WebAudio; the voice lines and the soundtrack are recordings played
+// through the same WebAudio context. Provides:
 //   - speak() with mouth-sync callback (drives the cartoon mascot's mouth)
 //   - ding/buzz/fanfare/cheer kid-style SFX
-//   - startMusic()/stopMusic() looping arcade tune for in-game ambiance
+//   - startMusic()/stopMusic() the soundtrack
 //   - tick() countdown blip
 //   - childCheer() pseudo-vocal "yay!" using FM-style chirps
 
@@ -519,11 +520,12 @@ export function birdWhoosh() {
  * No per-element gesture, no replay weirdness, and zero unlock noise.
  */
 
-// Cache: src → AudioBuffer (decoded once, replayed forever).
-const voiceBufferCache = new Map<string, AudioBuffer>();
+// Cache: src → AudioBuffer (decoded once, replayed forever). Holds the voice
+// clips and the soundtrack.
+const clipCache = new Map<string, AudioBuffer>();
 // Cache: src → an in-flight fetch+decode promise so concurrent callers
 // don't double-fetch the same clip.
-const voiceLoading = new Map<string, Promise<AudioBuffer>>();
+const clipLoading = new Map<string, Promise<AudioBuffer>>();
 
 // Track the single currently-playing voice clip so a new one can cut
 // the previous off (no two voice lines on top of each other).
@@ -547,31 +549,44 @@ function stopActiveVoice(): void {
   activeVoiceGain = null;
 }
 
-async function loadVoiceBuffer(src: string): Promise<AudioBuffer> {
-  const cached = voiceBufferCache.get(src);
+/**
+ * Something to decode a file with. The live context once sound has started;
+ * before that (no tap yet, so no live context) a silent stand-in, because
+ * decoding needs no tap and the result plays in any context.
+ */
+function decoder(): BaseAudioContext | null {
+  if (audioCtx) return audioCtx;
+  type WindowWithWebkit = typeof window & { webkitOfflineAudioContext?: typeof OfflineAudioContext };
+  const Offline = window.OfflineAudioContext ?? (window as WindowWithWebkit).webkitOfflineAudioContext;
+  return Offline ? new Offline(2, 1, 48000) : getCtx();
+}
+
+async function loadClip(src: string): Promise<AudioBuffer> {
+  const cached = clipCache.get(src);
   if (cached) return cached;
-  const inflight = voiceLoading.get(src);
+  const inflight = clipLoading.get(src);
   if (inflight) return inflight;
 
-  const ctx = getCtx();
-  if (!ctx) throw new Error("AudioContext unavailable");
+  if (!isSoundEnabled()) throw new Error("Sound is off");
 
   const p = (async () => {
     const res = await fetch(src);
     if (!res.ok) throw new Error(`fetch ${src} → ${res.status}`);
     const ab = await res.arrayBuffer();
+    const ctx = decoder();
+    if (!ctx) throw new Error("AudioContext unavailable");
     // decodeAudioData has both Promise + callback signatures; the
     // Promise form is supported on every browser we target.
     const buf = await ctx.decodeAudioData(ab);
-    voiceBufferCache.set(src, buf);
+    clipCache.set(src, buf);
     return buf;
   })();
 
-  voiceLoading.set(src, p);
+  clipLoading.set(src, p);
   try {
     return await p;
   } finally {
-    voiceLoading.delete(src);
+    clipLoading.delete(src);
   }
 }
 
@@ -587,9 +602,9 @@ async function loadVoiceBuffer(src: string): Promise<AudioBuffer> {
 export function unlockVoiceClips(): void {
   if (typeof window === "undefined") return;
   for (const src of ALL_VOICE_CLIPS) {
-    if (!voiceBufferCache.has(src) && !voiceLoading.has(src)) {
+    if (!clipCache.has(src) && !clipLoading.has(src)) {
       // Fire-and-forget; failures are surfaced by playClip later.
-      void loadVoiceBuffer(src).catch(() => {});
+      void loadClip(src).catch(() => {});
     }
   }
 }
@@ -614,7 +629,7 @@ function playClip(src: string, fallback: () => void): void {
   // isn't layered on top.
   stopActiveVoice();
 
-  const buf = voiceBufferCache.get(src);
+  const buf = clipCache.get(src);
 
   const start = (b: AudioBuffer) => {
     const c = getCtx();
@@ -665,11 +680,11 @@ function playClip(src: string, fallback: () => void): void {
   // First-time call for this clip — fetch + decode, then play. The
   // celebration timing usually gives us a 200–700ms head start before
   // the voice line is needed, which is plenty for a 70–150KB MP3.
-  void loadVoiceBuffer(src)
+  void loadClip(src)
     .then(start)
     .catch((err) => {
       if (typeof console !== "undefined") {
-        console.warn(`[audio] loadVoiceBuffer(${src}) failed:`, err?.message ?? err);
+        console.warn(`[audio] loadClip(${src}) failed:`, err?.message ?? err);
       }
       fallback();
     });
@@ -769,100 +784,131 @@ export function wordReveal() {
   tone(3960, 220, "sine", 0.1, 0.55);
 }
 
-/* -------------------- Background arcade music -------------------- */
-// A simple, cheerful 8-step arpeggio over a I-V-vi-IV in C major.
-// We schedule one bar at a time and re-schedule with setInterval to loop.
+/* -------------------- Background music -------------------- */
+// The soundtrack is "The Wind Whistle": a piece of a little over two minutes
+// that comes round again without a seam. It is a recording (the score and the
+// instruments that make it are in scripts/soundtrack), played through the same
+// audio context as everything else, so the tap that unlocks sound unlocks it
+// too and the sound switch covers it.
 
-type MusicHandle = {
-  stop: () => void;
-};
+const MUSIC_SRC = "/audio/music/wind-whistle.mp3";
+/** The file starts a moment before the piece does; what repeats is the piece itself. */
+const MUSIC_LOOP_FROM = 0.5;
+const MUSIC_LOOP_SECONDS = 130;
+/** One bar. After a stop, the music picks up at the next bar instead of from the top. */
+const MUSIC_BAR_SECONDS = 2.5;
+/** How loud the music is. It sits under the sound effects and the voice lines. */
+const MUSIC_LEVEL = 0.36;
 
-let musicHandle: MusicHandle | null = null;
+/** True from startMusic() until stopMusic(), including while the file is still loading. */
+let musicWanted = false;
+let musicPlaying: {
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  startedAt: number;
+  from: number;
+  /** Set while it is fading out after stopMusic(); the clip is let go when this fires. */
+  ending: number | null;
+} | null = null;
+/** How far into the piece the music had got when it last stopped, in seconds. */
+let musicResumeAt = 0;
+/** How long a stop takes to fade out. Asked for again inside this time, the music simply carries on. */
+const MUSIC_FADE_OUT = 0.3;
+/**
+ * The slower fade used when the page changes. It gives the next page time to
+ * load and ask for the music, which then runs on without a break (Home's PLAY
+ * into Feather Match, say). If the next page has no music, it just fades away.
+ */
+const MUSIC_PAGE_FADE = 2;
 
-const SCALE_C_MAJOR = [261.63, 329.63, 392.0, 523.25]; // C E G C'
-
-function scheduleBar(ctx: AudioContext, startAt: number, bar: number) {
-  // Chord roots cycling I-V-vi-IV
-  const roots = [261.63, 392.0, 440.0, 349.23];
-  const root = roots[bar % roots.length];
-  const stepMs = 180;
-  const masterGain = ctx.createGain();
-  masterGain.gain.value = 0.08;
-  masterGain.connect(ctx.destination);
-
-  // Bass pulse on beats 1 & 3
-  for (let beat = 0; beat < 2; beat++) {
-    const t = startAt + (beat * 4 * stepMs) / 1000;
-    const bass = ctx.createOscillator();
-    const bg = ctx.createGain();
-    bass.type = "triangle";
-    bass.frequency.value = root / 2;
-    bg.gain.setValueAtTime(0.0001, t);
-    bg.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
-    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-    bass.connect(bg).connect(masterGain);
-    bass.start(t);
-    bass.stop(t + 0.4);
-  }
-
-  // 8-step arpeggio over the bar
-  for (let step = 0; step < 8; step++) {
-    const t = startAt + (step * stepMs) / 1000;
-    const noteIdx = [0, 1, 2, 3, 2, 1, 2, 3][step];
-    const ratio = SCALE_C_MAJOR[noteIdx] / SCALE_C_MAJOR[0];
-    const freq = root * ratio;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    osc.connect(g).connect(masterGain);
-    osc.start(t);
-    osc.stop(t + 0.2);
-  }
+/**
+ * Fetch and decode the soundtrack ahead of time, so it is ready the moment a
+ * game starts (decoding two minutes of music takes a few seconds on a phone).
+ * Needs no tap. Home calls this once it has settled.
+ */
+export function warmMusic() {
+  if (typeof window === "undefined") return;
+  if (!isSoundEnabled() || !isMusicEnabled()) return;
+  // Not for someone who has asked their browser to save data.
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return;
+  void loadClip(MUSIC_SRC).catch(() => {});
 }
 
 export function startMusic() {
   if (typeof window === "undefined") return;
   if (!isSoundEnabled() || !isMusicEnabled()) return;
-  if (musicHandle) return;
-  const ctx = getCtx();
-  if (!ctx) return;
+  if (musicWanted) return;
+  if (!getCtx()) return;
+  musicWanted = true;
 
-  let bar = 0;
-  const barLengthSec = (8 * 180) / 1000; // 1.44s per bar
-  let nextStart = ctx.currentTime + 0.05;
-
-  // Pre-schedule a couple of bars
-  scheduleBar(ctx, nextStart, bar++);
-  scheduleBar(ctx, nextStart + barLengthSec, bar++);
-  nextStart += barLengthSec * 2;
-
-  const interval = window.setInterval(() => {
-    const ctxNow = getCtx();
-    if (!ctxNow) {
-      stopMusic();
-      return;
+  // Stopped a moment ago and still fading (one page stopped it, the next one
+  // wants it): bring it back up, so the music runs on across the two pages.
+  const fading = musicPlaying;
+  if (fading) {
+    if (fading.ending !== null) {
+      window.clearTimeout(fading.ending);
+      fading.ending = null;
+      const now = fading.source.context.currentTime;
+      fading.gain.gain.cancelScheduledValues(now);
+      fading.gain.gain.setValueAtTime(fading.gain.gain.value, now);
+      fading.gain.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 0.2);
     }
-    if (nextStart < ctxNow.currentTime + 0.5) {
-      nextStart = ctxNow.currentTime + 0.1;
-    }
-    scheduleBar(ctxNow, nextStart, bar++);
-    nextStart += barLengthSec;
-  }, Math.floor(barLengthSec * 1000));
+    return;
+  }
 
-  musicHandle = {
-    stop: () => window.clearInterval(interval),
-  };
+  void loadClip(MUSIC_SRC)
+    .then((buffer) => {
+      // It may have been switched off again while the file was loading.
+      if (!musicWanted || musicPlaying) return;
+      const ctx = getCtx();
+      if (!ctx) {
+        musicWanted = false;
+        return;
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = MUSIC_LOOP_FROM;
+      source.loopEnd = MUSIC_LOOP_FROM + MUSIC_LOOP_SECONDS;
+      // Ease in rather than start at full level.
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 0.9);
+      source.connect(gain).connect(ctx.destination);
+      source.start(now, MUSIC_LOOP_FROM + musicResumeAt);
+      musicPlaying = { source, gain, startedAt: now, from: musicResumeAt, ending: null };
+    })
+    .catch(() => {
+      // The file could not be fetched or decoded: the games play without music.
+      musicWanted = false;
+    });
 }
 
-export function stopMusic() {
-  if (musicHandle) {
-    musicHandle.stop();
-    musicHandle = null;
-  }
+export function stopMusic(fadeSeconds: number = MUSIC_FADE_OUT) {
+  musicWanted = false;
+  const playing = musicPlaying;
+  if (!playing || playing.ending !== null) return;
+  const { source, gain } = playing;
+  const ctx = source.context;
+  const now = ctx.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(0, now + fadeSeconds - 0.05);
+  playing.ending = window.setTimeout(() => {
+    if (musicPlaying === playing) musicPlaying = null;
+    // Pick up at the next bar next time, instead of from the top.
+    const reached = playing.from + Math.max(0, ctx.currentTime - playing.startedAt);
+    musicResumeAt = (Math.ceil(reached / MUSIC_BAR_SECONDS) * MUSIC_BAR_SECONDS) % MUSIC_LOOP_SECONDS;
+    try {
+      source.stop();
+    } catch {
+      /* already stopped */
+    }
+    source.disconnect();
+    gain.disconnect();
+  }, fadeSeconds * 1000);
 }
 
 /**
@@ -872,7 +918,7 @@ export function stopMusic() {
  * letting them carry over into the next page.
  */
 export function stopAllAudio() {
-  stopMusic();
+  stopMusic(MUSIC_PAGE_FADE);
   stopVoice();
   stopSpeaking();
 }

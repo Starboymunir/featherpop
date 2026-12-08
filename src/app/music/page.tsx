@@ -57,8 +57,9 @@ export default function MusicPage() {
           <span className="h-gradient">Ms. Feather Pop&apos;s Tunes</span>
         </h1>
         <p>
-          A cheerful arcade-style melody plays while you tap below. Listen as
-          long as you like — only the first song each day earns the bonus.
+          Tap below to hear &ldquo;The Wind Whistle&rdquo;, the tune from Ms.
+          Feather Pop&apos;s games. Listen as long as you like — only the first
+          song each day earns the bonus.
         </p>
 
         <div className="music-stage">

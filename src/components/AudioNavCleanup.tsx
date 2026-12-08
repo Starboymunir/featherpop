@@ -8,7 +8,9 @@
 // is still playing on /progress."
 //
 // Mounted exactly once from the root layout so every route change
-// runs through it.
+// runs through it. It sits BEFORE the page in the layout: effects run in
+// that order, so the old page's sound is stopped first and whatever the
+// new page starts as it mounts (its music, a voice line) is left alone.
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";

@@ -85,10 +85,12 @@ export default async function RootLayout({
             <NavGuardProvider>
               <TopLoadingBar />
               <div className="app-shell">
+                {/* Before the page, so on a change of page the old page's sound
+                    is stopped first and the new page's own sound survives. */}
+                <AudioNavCleanup />
                 <BrandBar />
                 {children}
                 <BottomNav />
-                <AudioNavCleanup />
                 <PushKeeper />
               </div>
             </NavGuardProvider>
