@@ -26,7 +26,7 @@ export interface PileLevelConfig {
   layers: number; // depth of the pile
   open: number; // how many threes are "in flight" in the guaranteed solution (1 easy … 3 tight)
   mystery: boolean; // covered feathers stay face-down until they are uncovered
-  hard: boolean; // every 5th level: bigger pile, tighter, double reward
+  hard: boolean; // every 5th level: bigger pile, tighter, pays extra
   /** Share of games a simple "sensible child" player should win (see estimateWinRate). */
   target: [number, number];
 }
@@ -57,11 +57,8 @@ export function pileLevelConfig(level: number): PileLevelConfig {
   };
 }
 
-/** Feathers earned for the FIRST clear of a level. */
-export function pileReward(level: number): number {
-  const base = Math.min(5, 1 + Math.floor((Math.max(1, level) - 1) / 5));
-  return level % 5 === 0 ? base * 2 : base;
-}
+// What a level pays is set with the other games' rewards, in lib/feather-rewards.
+export { pileReward, PILE_REPLAY_REWARD } from "@/lib/feather-rewards";
 
 /** 3 stars = no helpers used; each Undo or Shuffle costs a star (never below 1). */
 export function pileStars(helpersUsed: number): 1 | 2 | 3 {

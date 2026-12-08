@@ -22,6 +22,7 @@ import {
   pileHint,
   pileLevelConfig,
   pileReward,
+  PILE_REPLAY_REWARD,
   pileStars,
   pileStep,
   startPile,
@@ -333,7 +334,7 @@ export function FeatherPileGame() {
     const helpers = PILE_UNDOS - won.undoLeft + (PILE_SHUFFLES - won.shuffleLeft);
     const earned = pileStars(helpers);
     const firstClear = won.level >= unlocked;
-    setResult({ level: won.level, stars: earned, awarded: firstClear ? pileReward(won.level) : 0, firstClear });
+    setResult({ level: won.level, stars: earned, awarded: firstClear ? pileReward(won.level) : PILE_REPLAY_REWARD, firstClear });
     setLocal((l) => ({
       unlocked: Math.max(l.unlocked, won.level + 1),
       stars: mergeStars(l.stars, "0".repeat(won.level - 1) + String(earned)),

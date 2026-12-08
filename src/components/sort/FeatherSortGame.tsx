@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATHER_MATCH_REWARD } from "@/lib/feather-rewards";
 import { FpIcon, type FpIconName } from "@/components/FpIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -91,10 +92,10 @@ interface SortLevel {
 // scrolling — difficulty comes purely from denser feathers + less time. Each
 // level pays more feathers so the reward is clear before you pick.
 const SORT_LEVELS: SortLevel[] = [
-  { id: 1, label: "Easy",   icon: "sprout", nests: 3, perColor: 2, seconds: 30, reward: 1 },
-  { id: 2, label: "Medium", icon: "star",   nests: 3, perColor: 3, seconds: 26, reward: 2 },
-  { id: 3, label: "Hard",   icon: "fire",   nests: 3, perColor: 4, seconds: 22, reward: 3 },
-  { id: 4, label: "Expert", icon: "crown",  nests: 3, perColor: 6, seconds: 15, reward: 5 },
+  { id: 1, label: "Easy",   icon: "sprout", nests: 3, perColor: 2, seconds: 30, reward: FEATHER_MATCH_REWARD.easy },
+  { id: 2, label: "Medium", icon: "star",   nests: 3, perColor: 3, seconds: 26, reward: FEATHER_MATCH_REWARD.medium },
+  { id: 3, label: "Hard",   icon: "fire",   nests: 3, perColor: 4, seconds: 22, reward: FEATHER_MATCH_REWARD.hard },
+  { id: 4, label: "Expert", icon: "crown",  nests: 3, perColor: 6, seconds: 15, reward: FEATHER_MATCH_REWARD.expert },
 ];
 function levelConfig(level: number): SortLevel {
   return SORT_LEVELS[Math.max(0, Math.min(SORT_LEVELS.length - 1, level - 1))];

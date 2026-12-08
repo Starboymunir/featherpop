@@ -23,7 +23,7 @@ import {
   letterPopTotal,
 } from "@/lib/child-profile";
 import { Mission, getMission } from "@/lib/missions";
-import { pileReward } from "@/lib/feather-pile";
+import { pileReward, PILE_REPLAY_REWARD, MAX_GAME_AWARD } from "@/lib/feather-rewards";
 import { getActiveChildId } from "@/lib/active-child-server";
 import { isOwnerUser } from "@/lib/owner";
 import { explorerLevel } from "@/lib/explorer-level";
@@ -151,7 +151,8 @@ export async function awardFeatherPopAction(
 
   const next: ChildProgress = {
     ...prev,
-    featherPop: prev.featherPop + Math.floor(amount),
+    // A game result is never more than a handful of feathers (see lib/feather-rewards).
+    featherPop: prev.featherPop + Math.min(MAX_GAME_AWARD, Math.floor(amount)),
     lastPlayedAt: Date.now(),
   };
   await writeMap({ ...map, [childId]: next });
@@ -1069,7 +1070,7 @@ export async function completePileLevelAction(
   const unlocked = Math.max(1, prev.pileLevel ?? 1);
   if (level > unlocked) return null;
   const firstClear = level === unlocked;
-  const awarded = firstClear ? pileReward(level) : 0;
+  const awarded = firstClear ? pileReward(level) : PILE_REPLAY_REWARD;
 
   const earned = Math.max(1, Math.min(3, Math.floor(stars) || 1));
   const digits = (prev.pileStars ?? "").padEnd(level, "0").split("");

@@ -19,10 +19,8 @@ function NavPending() {
 type LinkDef = {
   href: string;
   label: string;
-  // When true, the label renders as a small 'Play' kicker on top of the
-  // game name (per client: kids don't realize the nav items are games).
-  prefix?: "Play";
   icon: FpIconName;
+  /** The big round button in the middle. */
   featured?: boolean;
 };
 
@@ -31,25 +29,22 @@ type LinkDef = {
 // is the always-on shortcut to the things the child reaches between sessions.
 const links: LinkDef[] = [
   { href: "/", label: "Home", icon: "castle" },
-  { href: "/sort", label: "Feather Match", icon: "nest", prefix: "Play" },
-  { href: "/play", label: "Letter Pop", icon: "letter", prefix: "Play", featured: true },
+  { href: "/sort", label: "Feather Match", icon: "nest" },
+  { href: "/play", label: "Letter Pop", icon: "letter", featured: true },
   { href: "/progress", label: "My Progress", icon: "progress" },
   { href: "/rewards", label: "Prizes", icon: "gift" },
 ];
 
-// The Leaderboard rides on top of the bar as a small tab, so the five slots
-// keep their places and sizes (a sixth slot squeezed every label and pushed
-// the big Letter Pop button off-centre). It shows on the browsing pages only,
-// never over a game, where it could sit on top of the controls.
-const TAB_PAGES = ["/progress", "/rewards", "/feathers", "/wallet", "/leaderboard"];
-
+/**
+ * The bar along the bottom of the screen. Five pictures; only the one you are
+ * on shows its name, plus the big Letter Pop button in the middle, which
+ * always does. (The Leaderboard is a button on Home and in the account menu.)
+ */
 export function BottomNav() {
   const pathname = usePathname();
   if (pathname?.startsWith("/sign-in") || pathname?.startsWith("/sign-up")) {
     return null;
   }
-  // (Not on Home: the lobby has the Leaderboard as one of its side buttons.)
-  const showTab = TAB_PAGES.some((p) => pathname?.startsWith(p));
   return (
     <nav className={pathname === "/" ? "bottom-nav is-lobby" : "bottom-nav"} aria-label="Game navigation">
       {links.map((link) => {
@@ -64,32 +59,19 @@ export function BottomNav() {
             className={`${isActive ? "is-active" : ""} ${
               link.featured ? "is-featured" : ""
             }`}
+            aria-label={link.featured ? `Play ${link.label}` : link.label}
+            aria-current={isActive ? "page" : undefined}
           >
             <span className="bottom-nav-icon">
-              <FpIcon name={link.icon} size={link.featured ? 30 : 26} />
+              <FpIcon name={link.icon} size={link.featured ? 34 : 28} />
               <NavPending />
             </span>
-            <span className="bottom-nav-label">
-              {link.prefix ? (
-                <small className="bottom-nav-prefix">{link.prefix}</small>
-              ) : null}
+            <span className="bottom-nav-label" aria-hidden>
               <span className="bottom-nav-name">{link.label}</span>
             </span>
           </Link>
         );
       })}
-      {showTab ? (
-        <Link
-          href="/leaderboard"
-          className={`bottom-nav-tab ${pathname?.startsWith("/leaderboard") ? "is-active" : ""}`}
-        >
-          <span className="bottom-nav-icon">
-            <FpIcon name="trophy" size={20} />
-            <NavPending />
-          </span>
-          <span className="bottom-nav-name">Leaderboard</span>
-        </Link>
-      ) : null}
     </nav>
   );
 }

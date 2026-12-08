@@ -11,6 +11,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Home, Pause, Play, RotateCcw } from "lucide-react";
 import { FpIcon } from "@/components/FpIcon";
+import { awardFeatherPopAction } from "@/lib/child-progress-actions";
+import { runReward } from "@/lib/feather-rewards";
 import type { Hud, RunnerEngine } from "@/lib/runner/engine";
 import type { Move, RunnerEvent, RunnerState } from "@/lib/runner/sim";
 import {
@@ -62,7 +64,7 @@ export function RunnerGame() {
   const [screen, setScreen] = useState<Screen>("loading");
   const [hud, setHud] = useState<Hud | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  const [result, setResult] = useState<{ distance: number; feathers: number; words: string[]; best: number; isBest: boolean } | null>(null);
+  const [result, setResult] = useState<{ distance: number; caught: number; reward: number; words: string[]; best: number; isBest: boolean } | null>(null);
   const [debug, setDebug] = useState<string | null>(null);
   const lastFeatherSound = useRef(0);
 
@@ -77,7 +79,7 @@ export function RunnerGame() {
     } else if (e.type === "letter") pileLetter();
     else if (e.type === "word") {
       wordReveal();
-      setToast({ id: Date.now(), text: `You spelled ${e.word}! +10 feathers` });
+      setToast({ id: Date.now(), text: `You spelled ${e.word}!` });
     } else if (e.type === "wind") {
       birdWhoosh();
       eagleVoice();
@@ -92,7 +94,11 @@ export function RunnerGame() {
       const isBest = distance > before;
       if (isBest) remember(BEST_KEY, distance);
       remember(PLAYED_KEY, 1);
-      setResult({ distance, feathers: s.feathers, words: s.wordsDone.slice(), best: Math.max(before, distance), isBest });
+      // The feathers caught on the road turn into feathers to keep at the same
+      // rate every game pays (lib/feather-rewards), and go to the explorer.
+      const reward = runReward(s.feathers);
+      if (reward > 0) void awardFeatherPopAction(reward).catch(() => {});
+      setResult({ distance, caught: s.feathers, reward, words: s.wordsDone.slice(), best: Math.max(before, distance), isBest });
       setScreen("over");
     }
   }, []);
@@ -332,7 +338,8 @@ export function RunnerGame() {
           <ul className="run-stats">
             <li>
               <FpIcon name="feather" size={24} />
-              <b>{result.feathers}</b> feathers
+              <b>+{result.reward}</b> {result.reward === 1 ? "feather" : "feathers"}
+              <small>{result.caught} caught on the road</small>
             </li>
             <li>
               <FpIcon name="letter" size={24} />

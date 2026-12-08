@@ -1,5 +1,6 @@
 "use client";
 
+import { LETTER_POP_WORDS_PER_FEATHER } from "@/lib/feather-rewards";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,12 +56,12 @@ function comboMultiplier(combo: number): number {
   return Math.min(4, 1 + Math.floor(Math.max(0, combo - 1) / 2));
 }
 
-// Feathers are simple + understandable: every WORDS_PER_FEATHER words = 1
-// feather. Points (the score) are separate and drive the high score.
-const WORDS_PER_FEATHER = 5;
+// Feathers are simple + understandable: a feather for every word (the rate is
+// set with the other games' in lib/feather-rewards). Points (the score) are
+// separate and drive the high score.
+const WORDS_PER_FEATHER = LETTER_POP_WORDS_PER_FEATHER;
 // Session sub-goal: every NEST_SIZE words "fills a nest" — a quick celebration
-// beat (points + fanfare), NOT a feather bonus, so the feather rule stays "5
-// words = 1 feather".
+// beat (points + fanfare), NOT a feather bonus.
 const NEST_SIZE = 5;
 
 function areAdjacent(a: number, b: number) {
@@ -414,15 +415,12 @@ export function Wordshake({
       fanfare();
     }
 
-    // FEATHERS: every 5 words = 1 feather. Simple + explained on the intro.
+    // FEATHERS: a feather a word (WORDS_PER_FEATHER). Explained on the intro.
     const featherDelta =
       Math.floor(foundCountAfter / WORDS_PER_FEATHER) -
       Math.floor(found.length / WORDS_PER_FEATHER);
 
-    if (featherDelta > 0) {
-      setMood("wow");
-      setMascotMessage(`+1 feather! (${foundCountAfter} words) — +${pts} points`);
-    } else if (isLucky) {
+    if (isLucky) {
       setMood("wow");
       setMascotMessage(`LUCKY WORD! "${w}" — +${pts} points!`);
     } else if (isMagic) {
@@ -436,12 +434,12 @@ export function Wordshake({
       setMascotMessage(`Big word! "${w}" — +${pts} points!`);
     } else {
       setMood("cheer");
-      setMascotMessage(`"${w}" — +${pts} points!`);
+      setMascotMessage(featherDelta > 0 ? `"${w}" — +1 feather, +${pts} points!` : `"${w}" — +${pts} points!`);
     }
     setMascotNudge((n) => n + 1);
 
-    // EVERY accepted word advances the egg (recorded, batched); feathers only
-    // land on the 5-word milestone (featherDelta is 0 or 1). Points are the
+    // EVERY accepted word advances the egg (recorded, batched) and earns
+    // feathers at the shared rate (featherDelta is 0 or 1). Points are the
     // separate score number. Show the feather RIGHT NOW (optimistic).
     if (featherDelta > 0) {
       setSessionPop((n) => n + featherDelta);
@@ -622,7 +620,7 @@ export function Wordshake({
               <li>
                 <FpIcon name="feather" size={24} />
                 <span>
-                  Every <strong>5 words</strong> you spell earns{" "}
+                  Every <strong>word</strong> you spell earns{" "}
                   <strong>1 feather</strong>.
                 </span>
               </li>
@@ -931,7 +929,7 @@ export function Wordshake({
             Time! You scored <strong>{totalPoints}</strong> points and{" "}
             {sessionPop > 0
               ? `earned ${sessionPop} ${sessionPop === 1 ? "feather" : "feathers"} (${found.length} words).`
-              : `found ${found.length} ${found.length === 1 ? "word" : "words"} — 5 words = 1 feather!`}
+              : `found ${found.length} ${found.length === 1 ? "word" : "words"}. Every word is a feather!`}
             {best > 0 ? (
               <div className="mt-1 text-sm font-bold">
                 Best score: {best}
