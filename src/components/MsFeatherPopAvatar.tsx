@@ -21,9 +21,12 @@ export function MsFeatherPopAvatar({
   pose = "idle",
   size = 180,
   eager = false,
+  fill = false,
 }: {
   pose?: FeatherPopPose;
   size?: number;
+  /** Take the size of the box she is put in (set in CSS) instead of `size`. */
+  fill?: boolean;
   /** Fetch her picture ahead of other images (when she is the first thing on a page). */
   eager?: boolean;
 }) {
@@ -36,6 +39,7 @@ export function MsFeatherPopAvatar({
       height={size}
       alt="Ms. Feather Pop"
       className={`fp-avatar-wrap fp-pose-${pose}`}
+      style={fill ? { width: "100%", height: "100%" } : undefined}
       eager={eager}
     />
   );

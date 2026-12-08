@@ -11,7 +11,7 @@ export default async function SignInPage({
   // ?sky=day shows the daytime stage instead of the dark one.
   searchParams: Promise<{ sky?: string }>;
 }) {
-  const scene = await homeScene((await searchParams).sky);
+  const scene = homeScene((await searchParams).sky);
   return (
     <main className={`auth-page auth-split ${scene.sky === "night" ? "auth-night" : ""}`}>
       <aside className="auth-art">

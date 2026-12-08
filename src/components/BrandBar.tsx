@@ -3,14 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
 import { Camera, Feather, Gamepad2, Gift, Home, Wand2 } from "lucide-react";
-import { FpIcon } from "@/components/FpIcon";
+import { AccountMenu } from "@/components/AccountMenu";
 import { SoundToggle } from "@/components/SoundToggle";
 import { ActiveChildChip } from "@/components/ActiveChildChip";
 import { ChampionsBattleRing } from "@/components/ChampionsBattleWords";
 import { useMembership } from "@/lib/use-membership";
-import { PUSH_KEY } from "@/lib/push-client";
 
 const links = [
   { href: "/", label: "Home", icon: Home },
@@ -24,7 +22,9 @@ const links = [
 export function BrandBar() {
   const pathname = usePathname();
   const { isMember } = useMembership();
-  if (pathname?.startsWith("/sign-in") || pathname?.startsWith("/sign-up")) {
+  // No header on the sign-in pages, nor on Home: the lobby is a full screen
+  // with its own floating controls.
+  if (pathname === "/" || pathname?.startsWith("/sign-in") || pathname?.startsWith("/sign-up")) {
     return null;
   }
   return (
@@ -69,15 +69,7 @@ export function BrandBar() {
           <ChampionsBattleRing member={isMember} />
           <ActiveChildChip />
           <SoundToggle />
-          {/* Leaderboard also lives in the account menu, so it is one tap away on every page. */}
-          <UserButton>
-            <UserButton.MenuItems>
-              <UserButton.Link label="Leaderboard" labelIcon={<FpIcon name="trophy" size={16} />} href="/leaderboard" />
-              {PUSH_KEY ? (
-                <UserButton.Link label="Daily reminder" labelIcon={<FpIcon name="bell" size={16} />} href="/account" />
-              ) : null}
-            </UserButton.MenuItems>
-          </UserButton>
+          <AccountMenu />
         </div>
       </div>
     </header>

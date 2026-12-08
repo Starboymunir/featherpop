@@ -3219,136 +3219,10 @@ a { color: inherit; }
 }
 
 /* ---------- Daily Gift (home habit hook) ---------- */
-.daily-gift {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  width: min(24rem, 100%);
-  margin: 0.25rem auto 0.5rem;
-  padding: 0.85rem 1rem;
-  border-radius: 1.25rem;
-  text-align: left;
-  border: 2px solid var(--gold);
-  background: linear-gradient(135deg, #fff, #fff5d6);
-  box-shadow: 0 12px 26px rgba(240, 169, 0, 0.28);
-  cursor: pointer;
-  overflow: hidden;
-  animation: daily-gift-in 0.4s ease-out both;
-}
-.daily-gift.is-opening { pointer-events: none; opacity: 0.9; }
-.daily-gift.is-open { cursor: default; border-color: var(--gold); }
-.daily-gift-icon { font-size: 2rem; line-height: 1; flex: 0 0 auto; }
-.daily-gift-wobble { animation: daily-gift-wobble 1.4s ease-in-out infinite; }
-.daily-gift-body { display: grid; gap: 0.1rem; flex: 1 1 auto; min-width: 0; }
-.daily-gift-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-family: var(--font-baloo), sans-serif;
-  font-weight: 800;
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--magenta);
-  text-transform: uppercase;
-}
-.daily-gift-body strong { color: var(--ink); font-size: 0.95rem; }
-.daily-gift-reward {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-weight: 800;
-  color: #a86800;
-}
-.daily-gift-cta {
-  flex: 0 0 auto;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  font-family: var(--font-baloo), sans-serif;
-  font-weight: 800;
-  color: #fff;
-  background: linear-gradient(135deg, var(--gold), #ff9a3a);
-}
-.daily-gift-burst {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.daily-gift-burst span {
-  position: absolute;
-  top: 50%;
-  left: 22px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  transform: rotate(calc(var(--i) * 36deg)) translateY(-26px);
-  animation: daily-gift-spark 0.9s ease-out both;
-  animation-delay: calc(var(--i) * 0.02s);
-}
-@keyframes daily-gift-in {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes daily-gift-wobble {
-  0%, 100% { transform: rotate(-6deg) scale(1); }
-  50%      { transform: rotate(6deg) scale(1.08); }
-}
-@keyframes daily-gift-spark {
-  0%   { opacity: 1; transform: rotate(calc(var(--i) * 36deg)) translateY(0) scale(0.5); }
-  100% { opacity: 0; transform: rotate(calc(var(--i) * 36deg)) translateY(-40px) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .daily-gift-wobble, .daily-gift-burst span { animation: none !important; }
-}
+
 
 /* ---------- Explorer Level bar (home + progress) ---------- */
-.xp-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: min(24rem, 100%);
-  margin: 0.25rem auto 0.5rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: 1.1rem;
-  background: linear-gradient(135deg, #fff, #f2ecff);
-  border: 2px solid var(--purple);
-  box-shadow: 0 10px 24px rgba(106, 45, 255, 0.16);
-  text-decoration: none;
-  color: inherit;
-}
-.xp-badge {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 999px;
-  font-family: var(--font-baloo), sans-serif;
-  font-weight: 900;
-  font-size: 1.2rem;
-  color: #fff;
-  background: linear-gradient(135deg, var(--magenta), var(--purple));
-  box-shadow: 0 4px 12px rgba(106, 45, 255, 0.4);
-}
-.xp-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.2rem; }
-.xp-head { display: flex; align-items: baseline; gap: 0.5rem; }
-.xp-head strong { font-size: 0.95rem; color: var(--ink); }
-.xp-title { font-size: 0.72rem; font-weight: 700; color: var(--magenta); }
-.xp-track {
-  height: 0.55rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--purple) 14%, white);
-  overflow: hidden;
-}
-.xp-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--gold), var(--magenta));
-  transition: width 400ms ease;
-}
-.xp-count { font-size: 0.66rem; font-weight: 700; color: var(--ink-soft); }
+
 
 /* ---------- Level-up celebration ---------- */
 .levelup {
@@ -4845,75 +4719,7 @@ a { color: inherit; }
    parallax / cloud drift respects the preference elsewhere. */
 
 /* ---------- Home hero ---------- */
-.home-page { padding-top: 0; }
-.hero-home {
-  display: grid;
-  place-items: center;
-  gap: 0.8rem;
-  padding: 1rem 0.75rem 2rem;
-  min-height: auto;
-  text-align: center;
-}
-.hero-home-top {
-  display: grid;
-  place-items: center;
-  gap: 0.25rem;
-}
-.hero-home-top .kicker {
-  justify-self: center;
-  color: var(--ink-soft);
-}
-.hero-home-top h1 {
-  font-size: clamp(1.5rem, 5vw, 2.8rem);
-  line-height: 1.05;
-  margin: 0;
-}
-.hero-home-mascot {
-  margin-top: 0.25rem;
-  animation: mascot-bob 3.2s ease-in-out infinite;
-}
-.hero-home-action {
-  display: grid;
-  gap: 0.85rem;
-  align-items: center;
-}
-.home-secondary-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  gap: 0.5rem;
-  justify-content: center;
-}
-.hero-home-stations {
-  display: grid;
-  gap: 0.5rem;
-  text-align: center;
-  max-width: 46rem;
-  width: 100%;
-}
-.hero-home-stations-title {
-  color: var(--ink-soft);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-}
-.hero-home-station-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  justify-content: center;
-}
-.hero-home-station-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.4rem 0.7rem;
-  border-radius: 999px;
-  color: white;
-  font-weight: 800;
-  font-size: 0.75rem;
-  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.25);
-  text-transform: none;
-}
+
 
 /* ---------- Giant PLAY button ---------- */
 .play-button {
@@ -4979,7 +4785,8 @@ a { color: inherit; }
   50%      { transform: translateY(-6px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .play-button, .play-button-ring, .hero-home-mascot { animation: none !important; }
+  .play-button,
+.play-button-ring { animation: none !important; }
 }
 
 /* ---------- Letter Pop key-word highlights ---------- */
@@ -7884,49 +7691,6 @@ a.prize-card-spin-link .prize-card-cta {
   margin: 0;
 }
 
-/* Home secondary links (Progress / Membership) below PLAY button */
-.home-secondary-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 1.9rem;
-  position: relative;
-  z-index: 3;
-}
-.home-secondary-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 3rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 999px;
-  background: white;
-  color: var(--purple-deep);
-  font-family: var(--font-baloo), sans-serif;
-  font-weight: 800;
-  text-decoration: none;
-  box-shadow: 0 6px 14px rgba(106, 45, 255, 0.18);
-  transition: transform 200ms ease;
-}
-.home-secondary-link:hover { transform: translateY(-2px); }
-.home-secondary-link.is-trophy {
-  flex-basis: 100%;
-  justify-content: center;
-  max-width: 17rem;
-  margin-inline: auto;
-  font-size: 1.05rem;
-  color: white;
-  background: linear-gradient(135deg, #a76bff, #6a2dff);
-  box-shadow: 0 8px 20px rgba(106, 45, 255, 0.4);
-}
-.home-secondary-link.is-gold {
-  background: linear-gradient(135deg, var(--gold), #ff9a3a);
-  color: var(--ink);
-  box-shadow: 0 8px 20px rgba(255, 154, 58, 0.4);
-}
-
-
 
 /* ============================================================
    Park Hunt — real version (6 stations × 20 words = 120/day)
@@ -10775,11 +10539,7 @@ a.progress-badge-v2 {
   gap: 0.3rem;
   margin-bottom: 0.4rem;
 }
-.home-manage-sub {
-  display: flex;
-  justify-content: center;
-  margin-top: 0.75rem;
-}
+
 .admin-sub-card .admin-sub-panel {
   margin-top: 0.75rem;
   border-radius: 0.9rem;
@@ -11072,10 +10832,8 @@ a.progress-badge-v2 {
    outline readable on dark backgrounds, like the edge of a sticker. */
 .fp-icon { display: inline-block; flex: none; vertical-align: -0.22em; filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.85)); }
 
-/* ---------- Home: the magic stage ---------- */
-/* Ms. Feather Pop on her stage in the sky (MagicStage.tsx). The box is always
-   square, so everything inside is placed in % of it and sized in cqw. */
-.hero-home.hero-home-magic { padding-top: 0; gap: 0.7rem; grid-template-columns: minmax(0, 1fr); }
+/* ---------- The stage (sign-in and sign-up pages) ---------- */
+
 .app-shell .magic-stage { max-width: none; }
 .magic-stage {
   --feet: 71%;                 /* where the stage floor is, from the top */
@@ -11155,8 +10913,8 @@ a.progress-badge-v2 {
 
 /* Greeting + title. */
 .magic-title-wrap { left: 0; right: 0; top: 2.6%; z-index: 5; display: grid; justify-items: center; gap: 0.6cqw; pointer-events: none; }
-.magic-title-wrap .magic-kicker { font-size: 0.68rem; padding-block: 0.25rem; }
-.magic-kicker { background: rgba(255, 255, 255, 0.9); color: var(--ink-soft); box-shadow: 0 4px 14px rgba(60, 20, 120, 0.18); }
+
+
 .magic-title { margin: 0; display: grid; justify-items: center; line-height: 0.95; font-family: var(--font-baloo), sans-serif; font-weight: 800; transform: rotate(-2deg); isolation: isolate; }
 .magic-title-main, .magic-title-sub { position: relative; display: block; white-space: nowrap; }
 .magic-title-main {
@@ -11186,7 +10944,7 @@ a.progress-badge-v2 {
 .magic-stage.is-night .magic-title-main::before { color: #1b0744; -webkit-text-stroke-color: #1b0744; text-shadow: 0 0.1em 0 #0c0222, 0 0 0.55em rgba(246, 9, 147, 0.85); }
 .magic-stage.is-night .magic-title-sub { color: #fbe6ff; }
 .magic-stage.is-night .magic-title-sub::before { color: #1b0744; -webkit-text-stroke-color: #1b0744; text-shadow: 0 0.1em 0 #0c0222, 0 0 0.5em rgba(186, 122, 218, 0.8); }
-.magic-stage.is-night .magic-kicker { background: rgba(22, 8, 52, 0.78); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.35); }
+
 
 /* Ms. Feather Pop, her glow, the ring of stars around her, her shadow. */
 .magic-aura {
@@ -11283,6 +11041,212 @@ a.progress-badge-v2 {
   100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.15) rotate(140deg); }
 }
 
+/* ---------- Home: the lobby ---------- */
+/* One fixed screen, like a game lobby: the stage is the scene and the
+   controls float on it. Nothing scrolls. Everything is placed from the few
+   lengths set here, so a small phone and a tall one both fit. */
+html:has(.home-lobby), body:has(.home-lobby) { overflow: hidden; }
+.home-lobby {
+  --vh: 100vh;
+  --nav: calc(5.8rem + env(safe-area-inset-bottom, 0px));   /* what the bottom menu covers */
+  --top: calc(0.45rem + env(safe-area-inset-top, 0px));
+  --play-h: 4rem;
+  --floor: calc(var(--vh) - var(--nav) - var(--play-h) - 5.2rem);   /* where her feet are, from the top */
+  --floor-at: 0.75;                                                 /* the stage floor inside the picture */
+  --S: clamp(17rem, calc((var(--floor) - 4rem) / var(--floor-at)), 150vw);   /* the picture is a square this big */
+  --fall: calc(var(--vh) * 0.86);
+  position: fixed; inset: 0; z-index: 1; overflow: hidden; isolation: isolate;
+  color: #fff; font-family: var(--font-baloo), sans-serif;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+@supports (height: 100dvh) { .home-lobby { --vh: 100dvh; } }
+.home-lobby.is-day { --floor-at: 0.71; }
+.app-shell .lobby-art, .app-shell .lobby-hero, .app-shell .lobby-hero * { max-width: none; }
+.home-lobby > .magic-twinkles, .home-lobby > .magic-feathers, .home-lobby > .magic-taps, .home-lobby > .magic-shoot { position: absolute; }
+
+/* The scene: the stage picture, faded into the sky at its edges. */
+.lobby-art {
+  position: absolute; left: 50%; top: calc(var(--floor) - var(--floor-at) * var(--S));
+  width: var(--S); height: var(--S); transform: translateX(-50%);
+  background: url("/media/home/stage-night.webp") center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 87%, transparent 100%), linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 87%, transparent 100%), linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-composite: intersect;
+}
+.home-lobby.is-day .lobby-art { background-image: url("/media/home/stage-day.webp"); }
+.lobby-moon {
+  position: absolute; left: calc(50% + 0.286 * var(--S)); top: calc(var(--floor) - (var(--floor-at) - 0.35) * var(--S));
+  width: calc(0.58 * var(--S)); aspect-ratio: 1 / 1; transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.5) 0%, rgba(255, 190, 110, 0.2) 38%, transparent 66%);
+  animation: magic-breathe 4.5s ease-in-out infinite;
+}
+.lobby-rays {
+  position: absolute; right: -34%; top: -12%; width: 96%; aspect-ratio: 1 / 1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.3) 0 7deg, transparent 7deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 68%); mask: radial-gradient(circle, #000 0, transparent 68%);
+  animation: magic-spin 70s linear infinite;
+}
+.lobby-aura {
+  position: absolute; left: 50%; top: calc(var(--floor) - 0.2 * var(--S)); width: calc(0.62 * var(--S)); aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%); pointer-events: none; z-index: 2;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(214, 150, 255, 0.5) 28%, rgba(120, 90, 255, 0.25) 52%, transparent 70%);
+  animation: magic-breathe 3.8s ease-in-out infinite;
+}
+.home-lobby.is-day .lobby-aura { background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 228, 130, 0.6) 26%, rgba(255, 130, 210, 0.28) 50%, transparent 68%); }
+.lobby-shadow {
+  position: absolute; left: 50%; top: var(--floor); width: calc(0.3 * var(--S)); height: calc(0.045 * var(--S));
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse, rgba(20, 5, 60, 0.5) 0%, transparent 70%);
+  animation: magic-shadow 3.2s ease-in-out infinite;
+}
+.lobby-hero {
+  position: absolute; left: 50%; top: var(--floor); width: calc(0.4 * var(--S)); height: calc(0.4 * var(--S));
+  padding: 0; border: 0; background: none; cursor: pointer; z-index: 3;
+  transform: translate(-50%, -93%); animation: magic-float 3.2s ease-in-out infinite;
+}
+.lobby-hero.is-cheering { animation: magic-hop 0.6s ease-in-out 3; }
+.lobby-hero:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 1rem; }
+
+/* The controls: a centred column, so they stay together on a wide screen. */
+.lobby-frame { position: absolute; inset: 0; margin-inline: auto; width: min(100%, 31rem); z-index: 5; pointer-events: none; }
+.lobby-frame > * { pointer-events: auto; }
+
+/* Top: the explorer, their feathers, sound and account. No bar behind them. */
+.lobby-hud { position: absolute; top: var(--top); left: 0.55rem; right: 0.55rem; display: flex; align-items: center; gap: 0.4rem; }
+.lobby-hud-gap { flex: 1 1 auto; }
+.lobby-profile {
+  position: relative; flex: none; width: 3rem; height: 3rem; padding: 2.5px; border-radius: 0.95rem;
+  background: linear-gradient(135deg, #ffd76a, #ff8ad6); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4); text-decoration: none;
+}
+.lobby-profile img { display: block; width: 100%; height: 100%; border-radius: 0.8rem; object-fit: cover; object-position: top; background: #f1e6ff; }
+.lobby-profile span {
+  position: absolute; left: 50%; bottom: -0.55rem; transform: translateX(-50%); max-width: 4.4rem; padding: 0.02rem 0.42rem;
+  border-radius: 999px; background: #1b0744; color: #fff; font-size: 0.62rem; font-weight: 800; line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 0 0 1.5px #ffcf45;
+}
+.lobby-count {
+  display: inline-flex; align-items: center; gap: 0.2rem; height: 2.1rem; margin-left: 0.2rem; padding: 0 0.75rem 0 0.3rem;
+  border-radius: 999px; background: rgba(14, 5, 34, 0.74); color: #fff; font-size: 1rem; text-decoration: none;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 207, 69, 0.85), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.lobby-count b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.home-lobby .icon-btn {
+  display: grid; place-items: center; width: 2.35rem; height: 2.35rem; min-width: 0; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(14, 5, 34, 0.74); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.32), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* The level bar under them. */
+.lobby-level { position: absolute; top: calc(var(--top) + 3.9rem); left: 0.55rem; right: 0.55rem; display: flex; align-items: center; height: 1.5rem; color: #fff; text-decoration: none; }
+.lobby-level-badge { position: relative; flex: none; width: 2.3rem; height: 2.3rem; margin-right: -0.75rem; z-index: 1; }
+.lobby-level-badge b { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 0.16rem; font-size: 0.8rem; font-weight: 800; color: #2a0f6b; }
+.lobby-level-track { position: relative; flex: 1 1 auto; height: 1.35rem; border-radius: 999px; overflow: hidden; background: rgba(14, 5, 34, 0.74); box-shadow: inset 0 0 0 1.5px rgba(255, 207, 69, 0.85); }
+.lobby-level-track i { position: absolute; inset: 2.5px auto 2.5px 2.5px; border-radius: 999px; background: linear-gradient(90deg, #ffcf45, #ff5fb8, #b07bff); }
+.lobby-level-track span { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 0.7rem; font-size: 0.68rem; font-weight: 800; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+
+/* The title. The outline is a copy of the words drawn behind them. */
+.lobby-title { position: absolute; top: calc(var(--top) + 6.05rem); left: 0; right: 0; margin: 0; display: grid; justify-items: center; line-height: 0.95; font-weight: 800; transform: rotate(-2deg); isolation: isolate; pointer-events: none; }
+.lobby-title-main, .lobby-title-sub { position: relative; display: block; white-space: nowrap; }
+.lobby-title-main {
+  font-size: clamp(1.6rem, 9.4vw, 2.7rem); color: transparent;
+  background: linear-gradient(100deg, #ffe08a 0%, #ffcf45 36%, #fff8d8 50%, #ffcf45 64%, #f0a51c 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: magic-shimmer 4.5s ease-in-out infinite;
+}
+.lobby-title-sub { margin-top: 0.1rem; font-size: clamp(0.95rem, 5.1vw, 1.5rem); color: #fbe6ff; }
+.lobby-title-main::before, .lobby-title-sub::before {
+  content: attr(data-text); position: absolute; inset: 0; z-index: -1; color: #1b0744; -webkit-text-stroke: 0.19em #1b0744;
+  text-shadow: 0 0.1em 0 #0c0222, 0 0 0.55em rgba(246, 9, 147, 0.85); background: none; -webkit-background-clip: border-box; background-clip: border-box;
+}
+.lobby-title-sub::before { text-shadow: 0 0.1em 0 #0c0222, 0 0 0.5em rgba(186, 122, 218, 0.8); }
+.home-lobby.is-day .lobby-title-main { background-image: linear-gradient(100deg, #fff 0%, #fff 38%, #ffe27a 50%, #fff 62%, #fff 100%); }
+.home-lobby.is-day .lobby-title-main::before { color: #5a22d6; -webkit-text-stroke-color: #5a22d6; text-shadow: 0 0.1em 0 #2f0f8f, 0 0.2em 0.35em rgba(40, 10, 110, 0.45); }
+.home-lobby.is-day .lobby-title-sub { color: #ffd84a; }
+.home-lobby.is-day .lobby-title-sub::before { color: #2b0f7c; -webkit-text-stroke-color: #2b0f7c; text-shadow: 0 0.1em 0 #1a0752, 0 0.2em 0.35em rgba(40, 10, 110, 0.45); }
+
+/* The two sides: an icon on a small tile, with a label tucked under it. */
+.lobby-side { position: absolute; top: calc(var(--top) + 10.3rem); display: flex; flex-direction: column; gap: 0.34rem; width: 4.1rem; align-items: center; }
+.lobby-side.is-left { left: 0.3rem; }
+.lobby-side.is-right { right: 0.3rem; }
+.lobby-item { display: grid; justify-items: center; padding: 0; border: 0; background: none; color: #fff; font: inherit; text-decoration: none; cursor: pointer; transition: transform 120ms ease; }
+.lobby-item:active { transform: scale(0.93); }
+.lobby-item-icon {
+  position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0.32rem; border-radius: 1rem;
+  background: radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 62%), rgba(30, 12, 72, 0.76);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 207, 69, 0.8), 0 6px 14px rgba(0, 0, 0, 0.42);
+}
+.lobby-item-icon em {
+  position: absolute; top: -0.32rem; right: -0.32rem; display: grid; place-items: center; min-width: 1.15rem; height: 1.15rem; padding: 0 0.25rem;
+  border-radius: 999px; background: #ff2d6f; color: #fff; font-size: 0.68rem; font-weight: 800; font-style: normal; line-height: 1;
+  box-shadow: 0 0 0 2px #fff; animation: lobby-badge 1.2s ease-in-out infinite;
+}
+.lobby-item-label {
+  position: relative; z-index: 1; margin-top: -0.42rem; max-width: 4.1rem; padding: 0.02rem 0.42rem 0.06rem; border-radius: 999px;
+  background: #1b0744; box-shadow: 0 0 0 1.5px rgba(255, 207, 69, 0.85); font-size: 0.6rem; font-weight: 800; line-height: 1.45;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lobby-item.is-done .lobby-item-icon { filter: saturate(0.5) brightness(0.82); }
+
+/* The one big button. */
+.lobby-play {
+  position: absolute; left: 50%; bottom: calc(var(--nav) + 0.45rem); transform: translateX(-50%);
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: min(60%, 15rem); height: var(--play-h);
+  border: 0; border-radius: 1.25rem; cursor: pointer; color: #3a1a00;
+  font: 800 1.75rem/1 var(--font-baloo), sans-serif; letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #ffe98f 0%, #ffcf45 45%, #ff9d2e 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 0 0 3px #7a3d00, 0 7px 0 3px #a85a06, 0 0 34px rgba(246, 9, 147, 0.55), 0 16px 26px rgba(0, 0, 0, 0.45);
+  animation: lobby-play 1.8s ease-in-out infinite;
+}
+.lobby-play:active { animation: none; transform: translateX(-50%) translateY(5px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 0 0 3px #7a3d00, 0 2px 0 3px #a85a06, 0 0 24px rgba(246, 9, 147, 0.5); }
+
+/* Messages and pop-ups. */
+.lobby-toast {
+  position: absolute; left: 50%; bottom: calc(var(--nav) + var(--play-h) + 1.3rem); transform: translateX(-50%); max-width: 88%; padding: 0.4rem 0.95rem;
+  border-radius: 999px; background: rgba(14, 5, 34, 0.92); box-shadow: 0 0 0 1.5px rgba(255, 207, 69, 0.85), 0 8px 20px rgba(0, 0, 0, 0.4);
+  font: 600 0.85rem/1.3 var(--font-fredoka), sans-serif; text-align: center; pointer-events: none; z-index: 12; animation: run-toast 2.6s ease-out forwards;
+}
+.lobby-card {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 20; display: grid; justify-items: center; gap: 0.4rem;
+  width: min(84%, 19rem); padding: 1.1rem 1rem 1rem; border-radius: 1.5rem; text-align: center;
+  background: rgba(14, 5, 34, 0.95); box-shadow: 0 0 0 2px #ffcf45, 0 0 40px rgba(246, 9, 147, 0.5), 0 20px 50px rgba(0, 0, 0, 0.6);
+  animation: lobby-card 0.35s ease-out both;
+}
+.lobby-card strong { font-size: 1.3rem; color: #ffcf45; }
+.lobby-card span { display: inline-flex; align-items: center; gap: 0.3rem; font: 600 1rem var(--font-fredoka), sans-serif; }
+.lobby-card-btn { margin-top: 0.3rem; min-width: 8rem; height: 2.8rem; border: 0; border-radius: 999px; cursor: pointer; color: #3a1a00; font: 800 1.1rem var(--font-baloo), sans-serif; background: linear-gradient(180deg, #ffe98f, #ffc23e); }
+/* "You placed in last week's race": a pop-up over the whole lobby. */
+.lobby-win { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem 1rem calc(var(--nav) + 1rem); background: rgba(7, 2, 15, 0.62); }
+.lobby-win:empty { display: none; }
+.lobby-win .lb-win-card {
+  flex-direction: column; gap: 0.3rem; width: min(100%, 20rem); margin: 0; padding: 1.1rem 1rem 1rem; border: 0; border-radius: 1.5rem; text-align: center; color: #fff;
+  background: rgba(14, 5, 34, 0.96); box-shadow: 0 0 0 2px #ffcf45, 0 0 40px rgba(246, 9, 147, 0.5), 0 20px 50px rgba(0, 0, 0, 0.6);
+  animation: lobby-pop 0.35s ease-out both;
+}
+.lobby-win .lb-win-medal { font-size: 3.4rem; }
+.lobby-win .lb-win-card .h-display { display: block; color: #ffcf45; line-height: 1.15; }
+.lobby-win .lb-win-card p { margin: 0.3rem 0 0; color: #f1e6ff; }
+.lobby-win .lb-win-card .flex { justify-content: center; }
+
+@keyframes lobby-play { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.045); } }
+@keyframes lobby-badge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@keyframes lobby-card { from { opacity: 0; transform: translate(-50%, -44%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes lobby-pop { from { opacity: 0; transform: translateY(0.6rem) scale(0.92); } to { opacity: 1; transform: none; } }
+
+/* Wide screens: Home has no header, so the menu stays at the bottom here too. */
+@media (min-width: 900px) { .bottom-nav.is-lobby { display: flex; } }
+
+/* Short screens: fewer side buttons, then no title. */
+@media (max-height: 610px) {
+  .lobby-item.is-extra, .lobby-title-sub { display: none; }
+}
+@media (max-height: 540px) {
+  .lobby-title { display: none; }
+  .lobby-side { top: calc(var(--top) + 6.2rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-lobby *, .home-lobby *::before { animation: none !important; }
+  .home-lobby .magic-feather { display: none; }
+}
+
 /* ---------- The dark landing page (her website's colours) ---------- */
 /* Black and deep purple with hot-pink and indigo glows; gold for what matters.
    Only Home and the sign-in pages: they mark themselves (.home-night /
@@ -11302,90 +11266,22 @@ body:has(.home-night), body:has(.auth-night), body:has(.pitch-page) {
 body:has(.home-night) .brandbar, body:has(.pitch-page) .brandbar { background: rgba(14, 5, 34, 0.78); border-bottom-color: rgba(255, 255, 255, 0.1); }
 body:has(.home-night) .brand-mark strong, body:has(.pitch-page) .brand-mark strong { color: #fff; }
 body:has(.home-night) .brand-mark small, body:has(.pitch-page) .brand-mark small { color: #e3c8ff; }
-/* Cards and links on the dark Home. */
-body:has(.home-night) .xp-bar {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(186, 122, 218, 0.14));
-  border-color: rgba(255, 207, 69, 0.75);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-body:has(.home-night) .xp-head strong { color: #fff; }
-body:has(.home-night) .xp-title { color: #ff8ad6; }
-body:has(.home-night) .xp-count { color: #dccbff; }
-body:has(.home-night) .xp-track { background: rgba(255, 255, 255, 0.16); }
-body:has(.home-night) .xp-fill { background: linear-gradient(90deg, #ffcf45, #ff5fb8, #b07bff); }
-body:has(.home-night) .home-secondary-link:not(.is-trophy):not(.is-gold) {
-  background: rgba(255, 255, 255, 0.09); color: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28), 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-body:has(.home-night) .home-manage-sub .btn { background: rgba(255, 255, 255, 0.09); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
-body:has(.home-night) .home-play-wrap .play-button { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.22), 0 0 0 12px rgba(255, 207, 69, 0.4), 0 0 60px rgba(246, 9, 147, 0.55), 0 24px 50px rgba(0, 0, 0, 0.5); }
+
+
 /* Sign-in / sign-up on the dark backdrop. */
 body:has(.auth-night) .auth-art-tagline { color: #ead9ff; }
 
-/* Play rises out of the stage's clouds, with a few twinkles around it. */
-.home-play-wrap { position: relative; z-index: 2; display: grid; place-items: center; margin-top: -3.3rem; }
-.home-play-spark {
-  position: absolute; width: 18px; height: 18px; pointer-events: none;
-  background: #fff3a8;
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: magic-twinkle 2.6s ease-in-out infinite;
-}
-.home-play-spark-1 { left: -2.4rem; top: 18%; }
-.home-play-spark-2 { right: -2.6rem; top: 34%; width: 14px; height: 14px; animation-delay: 0.7s; background: #ffc4ef; }
-.home-play-spark-3 { left: -1.2rem; bottom: 6%; width: 12px; height: 12px; animation-delay: 1.3s; background: #c9f1ff; }
-.home-play-spark-4 { right: -1.3rem; bottom: 16%; animation-delay: 1.9s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .magic-stage *, .magic-stage *::before, .home-play-spark { animation: none !important; }
+  .magic-stage *,
+.magic-stage *::before { animation: none !important; }
   .magic-feather { display: none; }
-  .magic-twinkle, .magic-orbit i, .home-play-spark { opacity: 0.9; }
+  .magic-twinkle,
+.magic-orbit i { opacity: 0.9; }
 }
 
 /* ---------- Daily reminder ---------- */
-/* Home: slim offer that takes the Daily Gift's place once the gift is open. */
-.reminder-prompt {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: min(24rem, 100%);
-  margin: 0.25rem auto 0.5rem;
-  padding: 0.4rem 0.4rem 0.4rem 0.75rem;
-  border-radius: 1.1rem;
-  text-align: left;
-  border: 2px solid rgba(177, 59, 255, 0.28);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 18px rgba(90, 40, 160, 0.14);
-  animation: daily-gift-in 0.4s ease-out both;
-}
-.reminder-prompt.is-done { border-color: rgba(46, 160, 90, 0.4); padding-right: 0.8rem; }
-.reminder-prompt-icon { flex: 0 0 auto; font-size: 1.35rem; line-height: 1; }
-.reminder-prompt-text { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.2; }
-.reminder-prompt-text strong,
-.reminder-prompt-text small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.reminder-prompt-text strong { color: var(--ink); font-size: 0.86rem; }
-.reminder-prompt-text small { color: var(--ink-soft); font-size: 0.72rem; }
-.reminder-prompt-yes {
-  flex: 0 0 auto;
-  min-height: 2.2rem;
-  padding: 0 0.85rem;
-  border-radius: 999px;
-  font-family: var(--font-baloo), sans-serif;
-  font-weight: 800;
-  font-size: 0.85rem;
-  color: #fff;
-  background: linear-gradient(135deg, var(--magenta), #7a2cf0);
-}
-.reminder-prompt-yes:disabled { opacity: 0.6; }
-.reminder-prompt-no {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2.2rem;
-  border-radius: 999px;
-  color: var(--ink-soft);
-}
-.reminder-prompt-no:active { background: rgba(26, 15, 58, 0.08); }
+
 
 /* Account: the reminder settings card. */
 .reminder-card .kicker { display: inline-flex; align-items: center; gap: 0.35rem; }

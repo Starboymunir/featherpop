@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { HomeHero } from "@/components/HomeHero";
+import { HomeLobby } from "@/components/home/HomeLobby";
 import { resolveActiveChild } from "@/lib/active-child-server";
 import { isOwner } from "@/lib/owner";
 import { homeScene } from "@/lib/home-sky";
+import { currentWeekKey, daysLeftInWeek } from "@/lib/leaderboard";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +20,11 @@ export default async function HomePage({
   const { children, activeChildId } = await resolveActiveChild();
   if (children.length === 0) redirect("/welcome");
   if (!activeChildId) redirect("/account/profiles");
-  const scene = await homeScene((await searchParams).sky);
+  const scene = homeScene((await searchParams).sky);
 
   return (
-    <main className={`page home-page ${scene.sky === "night" ? "home-night" : ""}`}>
-      <HomeHero scene={scene} />
+    <main className={scene.sky === "night" ? "home-night" : undefined}>
+      <HomeLobby scene={scene} raceDaysLeft={daysLeftInWeek(currentWeekKey())} />
     </main>
   );
 }

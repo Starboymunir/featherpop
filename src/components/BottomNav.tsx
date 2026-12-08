@@ -48,9 +48,10 @@ export function BottomNav() {
   if (pathname?.startsWith("/sign-in") || pathname?.startsWith("/sign-up")) {
     return null;
   }
-  const showTab = pathname === "/" || TAB_PAGES.some((p) => pathname?.startsWith(p));
+  // (Not on Home: the lobby has the Leaderboard as one of its side buttons.)
+  const showTab = TAB_PAGES.some((p) => pathname?.startsWith(p));
   return (
-    <nav className="bottom-nav" aria-label="Game navigation">
+    <nav className={pathname === "/" ? "bottom-nav is-lobby" : "bottom-nav"} aria-label="Game navigation">
       {links.map((link) => {
         const isActive =
           link.href === "/"
