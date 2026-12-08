@@ -19,6 +19,8 @@ import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
 import { Medal } from "@/components/progress/Medal";
 import { EggWidget } from "@/components/eggs/EggWidget";
 import { getCard } from "@/lib/prize-library";
+import { CreatureIcon } from "@/components/eggs/CreatureIcon";
+import { FpIcon } from "@/components/FpIcon";
 
 type MedalTier = "explorer" | "reader" | "finder" | "champion" | "golden";
 
@@ -88,7 +90,7 @@ export function ProgressClient() {
       <EggWidget />
 
       <Link href="/collection-book" className="btn btn-gold btn-lg progress-view-creatures">
-        🦩 View Hatched Creatures
+        <FpIcon name="babyEagle" size="1.3em" /> View Hatched Creatures
         <ChevronRight aria-hidden className="h-5 w-5" />
       </Link>
 
@@ -116,13 +118,15 @@ export function ProgressClient() {
           <p className="progress-golden-msg-v2">
             {earnedThisMonth ? (
               <>
-                🎉 You earned the Golden Feather this month!{" "}
+                <FpIcon name="party" size="1.2em" /> You earned the Golden Feather this month!{" "}
                 <Link href="/print/golden-feather" className="progress-golden-link">
                   Print certificate →
                 </Link>
               </>
             ) : wordsToGo === 0 ? (
-              "🎉 You earned the Golden Feather!"
+              <>
+                <FpIcon name="party" size="1.2em" /> You earned the Golden Feather!
+              </>
             ) : (
               <>
                 <strong>{wordsToGo.toLocaleString()}</strong> words to the{" "}
@@ -291,7 +295,7 @@ function RecentActivity() {
         {hatched.map((h) => (
           <article key={`hatch-${h.hatchedAt}`} className="progress-recent-item">
             <span className="progress-recent-emoji" aria-hidden>
-              {hatchedEmojiFor(h.character)}
+              <CreatureIcon character={h.character} />
             </span>
             <div className="progress-recent-body">
               <strong>{prettyName(h.character)} hatched!</strong>
@@ -310,7 +314,7 @@ function RecentActivity() {
         {claims.map((c) => (
           <article key={`claim-${c.at}`} className="progress-recent-item">
             <span className="progress-recent-emoji" aria-hidden>
-              {claimEmojiFor(c)}
+              {claimIconFor(c)}
             </span>
             <div className="progress-recent-body">
               <strong>{claimTitleFor(c)}</strong>
@@ -329,20 +333,6 @@ function RecentActivity() {
   );
 }
 
-function hatchedEmojiFor(c: string): string {
-  const m: Record<string, string> = {
-    "baby-eagle": "🦅",
-    "baby-peacock": "🦚",
-    "baby-bunny": "🐰",
-    "baby-butterfly": "🦋",
-    "rainbow-peacock": "🌈",
-    "feather-dragon": "🐉",
-    "sparkle-unicorn": "🦄",
-    "golden-eagle": "👑",
-  };
-  return m[c] ?? "🥚";
-}
-
 function prettyName(c: string): string {
   return c.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
@@ -355,16 +345,16 @@ interface ClaimEntry {
   variantType?: string;
 }
 
-function claimEmojiFor(c: ClaimEntry): string {
+function claimIconFor(c: ClaimEntry): React.ReactNode {
   if (c.variantType === "card") {
+    // The character cards still carry their own picture-letter.
     const card = c.variantId ? getCard(c.variantId) : undefined;
-    return card?.emoji ?? "🃏";
+    return card?.emoji ?? <FpIcon name="mystery" size="1em" />;
   }
-  if (c.variantType === "coloring") return "🎨";
-  if (c.variantType === "puzzle") return "🧩";
-  if (c.id === "mystery") return "🎁";
-  if (c.id === "character") return "🃏";
-  return "🎁";
+  if (c.variantType === "coloring") return <FpIcon name="palette" size="1em" />;
+  if (c.variantType === "puzzle") return <FpIcon name="puzzle" size="1em" />;
+  if (c.id === "character") return <FpIcon name="mystery" size="1em" />;
+  return <FpIcon name="gift" size="1em" />;
 }
 
 function claimTitleFor(c: ClaimEntry): string {

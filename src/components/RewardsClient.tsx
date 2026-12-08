@@ -9,6 +9,7 @@ import { useActiveChild } from "@/lib/use-active-child";
 import { useMembership } from "@/lib/use-membership";
 import { claimRewardAction } from "@/lib/child-progress-actions";
 import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
+import { FpIcon, type FpIconName } from "@/components/FpIcon";
 import { RewardArt } from "@/components/rewards/RewardArt";
 import { EggWidget } from "@/components/eggs/EggWidget";
 import { MailingListForm } from "@/components/MailingListForm";
@@ -55,11 +56,11 @@ const REWARDS: ShopReward[] = [
   },
 ];
 
-const ULTIMATE_PRIZES = [
-  { emoji: "🏆", label: "Golden Feather Badge" },
-  { emoji: "🥚", label: "Golden Egg" },
-  { emoji: "🦅", label: "Eagle Coloring Pack" },
-  { emoji: "📜", label: "Achievement Certificate" },
+const ULTIMATE_PRIZES: { icon: FpIconName; label: string }[] = [
+  { icon: "trophy", label: "Golden Feather Badge" },
+  { icon: "egg", label: "Golden Egg" },
+  { icon: "babyEagle", label: "Eagle Coloring Pack" },
+  { icon: "scroll", label: "Achievement Certificate" },
 ];
 
 export function RewardsClient() {
@@ -118,7 +119,7 @@ export function RewardsClient() {
           </span>
           <div className="prizes-balance-v2">
             <span className="prizes-feather-emoji" aria-hidden>
-              🪶
+              <FpIcon name="feather" size="1em" />
             </span>
             <strong>{featherPop.toLocaleString()}</strong>
             <small>Feathers</small>
@@ -161,7 +162,7 @@ export function RewardsClient() {
       <section className="prizes-choose-v2">
         <h1>
           <span className="prizes-gift-emoji" aria-hidden>
-            🎁
+            <FpIcon name="gift" size="1em" />
           </span>
           Choose a Reward
         </h1>
@@ -175,7 +176,7 @@ export function RewardsClient() {
         <Link href="/spin" className="prize-card-v2 tier-pink is-available prize-card-spin-link">
           <span className="prize-card-shine" aria-hidden />
           <div className="prize-card-art-v2" aria-hidden>
-            <span style={{ fontSize: 64 }}>🎡</span>
+            <FpIcon name="wheel" size={88} />
           </div>
           <div className="prize-card-body">
             <h3>Spin Wheel</h3>
@@ -210,7 +211,7 @@ export function RewardsClient() {
                 <h3>{r.title}</h3>
                 <p className="prize-card-tagline">{r.tagline}</p>
                 <div className="prize-card-cost-v2">
-                  <span aria-hidden>🪶</span>
+                  <FpIcon name="feather" size="1.2em" />
                   <strong>{r.cost}</strong>
                   <small>Feathers</small>
                 </div>
@@ -264,7 +265,7 @@ export function RewardsClient() {
           {ULTIMATE_PRIZES.map((p) => (
             <div key={p.label} className="prizes-ultimate-tile">
               <span className="prizes-ultimate-tile-glyph" aria-hidden>
-                {p.emoji}
+                <FpIcon name={p.icon} size="1em" />
               </span>
               <span>{p.label}</span>
             </div>
@@ -286,10 +287,10 @@ export function RewardsClient() {
         </span>
         <h2 className="prizes-premium-title">The VIP Experience</h2>
         <ul className="prizes-premium-list">
-          <li><span aria-hidden>🎤</span> Meet &amp; greet Miss Feather Pop</li>
-          <li><span aria-hidden>📸</span> Photos with Miss Feather Pop</li>
-          <li><span aria-hidden>🎉</span> Live experiences</li>
-          <li><span aria-hidden>🎁</span> Real prizes</li>
+          <li><FpIcon name="mic" size="1.25em" /> Meet &amp; greet Miss Feather Pop</li>
+          <li><FpIcon name="camera" size="1.25em" /> Photos with Miss Feather Pop</li>
+          <li><FpIcon name="party" size="1.25em" /> Live experiences</li>
+          <li><FpIcon name="gift" size="1.25em" /> Real prizes</li>
         </ul>
         <p className="prizes-premium-tag">
           Not on sale yet — join the list and we&apos;ll email you the moment

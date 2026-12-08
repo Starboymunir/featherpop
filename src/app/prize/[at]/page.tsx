@@ -13,6 +13,7 @@ import { CharacterCard } from "@/components/prizes/CharacterCard";
 import { ColoringScene } from "@/components/prizes/ColoringScene";
 import { WordSearch } from "@/components/prizes/WordSearch";
 import { MysteryReveal } from "@/components/prizes/MysteryReveal";
+import { FpIcon } from "@/components/FpIcon";
 
 export const metadata = { title: "Your Prize!" };
 export const dynamic = "force-dynamic";
@@ -129,7 +130,7 @@ function PrizeBody({ claim }: { claim: ClaimEntry }) {
           <ColoringScene id={page.id} size={520} />
         </div>
         <p className="prize-printable-hint">
-          🔍 Look closely — there's a hidden feather to find!
+          <FpIcon name="hunt" size="1.25em" /> Look closely — there's a hidden feather to find!
         </p>
         <div className="prize-stage-actions">
           <a
@@ -182,20 +183,20 @@ function PrizeBody({ claim }: { claim: ClaimEntry }) {
 
 function MysteryRevealWrapper({ claim }: { claim: ClaimEntry }) {
   const p = claim.mysteryPayload!;
-  // Build the payload label + emoji from the resolved kind.
+  // Build the payload label + picture from the resolved kind.
   let label = "Mystery Reward";
-  let emoji = "🎁";
+  let icon: React.ReactNode = <FpIcon name="gift" size="1em" />;
   let sub: string | undefined;
   let inner: React.ReactNode = null;
   let printHref: string | null = null;
 
   if (p.kind === "feathers") {
     label = `+${p.bonusFeathers} Bonus Feathers`;
-    emoji = "🪶";
+    icon = <FpIcon name="feather" size="1em" />;
     sub = "Already added to your wallet!";
   } else if (p.kind === "spin") {
     label = "+1 Free Spin";
-    emoji = "🎡";
+    icon = <FpIcon name="wheel" size="1em" />;
     sub = "Use it on the Spin Wheel.";
     inner = (
       <Link href="/spin" className="btn btn-gold btn-lg btn-pulse">
@@ -205,12 +206,12 @@ function MysteryRevealWrapper({ claim }: { claim: ClaimEntry }) {
     );
   } else if (p.kind === "egg") {
     label = "Golden Egg";
-    emoji = "🥚";
+    icon = <FpIcon name="egg" size="1em" />;
     sub = "A rare drop — ready to hatch!";
   } else if (p.kind === "card") {
     const card = getCard(p.variantId);
     label = card ? card.name : "A new character";
-    emoji = card?.emoji ?? "🃏";
+    icon = card?.emoji ?? <FpIcon name="mystery" size="1em" />;
     sub = card ? `"${card.tagline}"` : undefined;
     inner = card ? (
       <div className="prize-card-stage-card">
@@ -220,7 +221,7 @@ function MysteryRevealWrapper({ claim }: { claim: ClaimEntry }) {
   } else if (p.kind === "coloring") {
     const page = getColoring(p.variantId);
     label = page ? page.title : "A coloring page";
-    emoji = "🎨";
+    icon = <FpIcon name="palette" size="1em" />;
     sub = page?.description;
     if (page) printHref = `/print/coloring/${page.id}`;
     inner = page ? (
@@ -231,7 +232,7 @@ function MysteryRevealWrapper({ claim }: { claim: ClaimEntry }) {
   } else if (p.kind === "puzzle") {
     const puzzle = getPuzzle(p.variantId);
     label = puzzle ? puzzle.title : "A puzzle";
-    emoji = "🧩";
+    icon = <FpIcon name="puzzle" size="1em" />;
     sub = puzzle?.description;
     if (puzzle) printHref = `/print/puzzle/${puzzle.id}`;
     inner = puzzle ? (
@@ -242,7 +243,7 @@ function MysteryRevealWrapper({ claim }: { claim: ClaimEntry }) {
   }
 
   return (
-    <MysteryReveal payload={{ label, emoji, sub }}>
+    <MysteryReveal payload={{ label, icon, sub }}>
       {inner}
       <div className="prize-stage-actions">
         {printHref && (

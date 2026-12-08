@@ -8,6 +8,19 @@ import { childCheer, fanfare, pop, wordReveal } from "@/lib/audio";
 import { useActiveChild } from "@/lib/use-active-child";
 import { WORDS_TO_HATCH } from "@/lib/child-profile";
 import { Confetti } from "@/components/Confetti";
+import { FpIcon, type FpIconName } from "@/components/FpIcon";
+
+/** The picture for each prize on the wheel. */
+const PRIZE_ICON: Record<string, FpIconName> = {
+  "feathers-5": "feather",
+  "feathers-10": "sparkle",
+  "feathers-20": "star",
+  "coloring-page": "palette",
+  puzzle: "puzzle",
+  "character-card": "letter",
+  mystery: "gift",
+};
+const prizeIcon = (id: string): FpIconName => PRIZE_ICON[id] ?? "gift";
 
 interface PrizeMeta {
   id: SpinPrize;
@@ -133,16 +146,9 @@ export function SpinWheelClient({ prizes }: { prizes: PrizeMeta[] }) {
                 <g
                   transform={`translate(${lx} ${ly}) rotate(${start + sliceAngle / 2})`}
                 >
-                  <text
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize="34"
-                    fontWeight={800}
-                    fill="#ffffff"
-                    style={{ filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.35))" }}
-                  >
-                    {p.emoji}
-                  </text>
+                  <g transform="translate(-19 -19)" style={{ filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.35))" }}>
+                    <FpIcon name={prizeIcon(p.id)} size={38} />
+                  </g>
                 </g>
               </g>
             );
@@ -203,7 +209,9 @@ export function SpinWheelClient({ prizes }: { prizes: PrizeMeta[] }) {
         <div className="spin-result" role="status">
           <p className="kicker">You won!</p>
           <h2 className="h-display text-3xl">
-            <span style={{ marginRight: "0.5rem" }}>{result.emoji}</span>
+            <span style={{ marginRight: "0.5rem" }}>
+              <FpIcon name={prizeIcon(result.id)} size="1em" />
+            </span>
             <span className="h-gradient">{result.label}</span>
           </h2>
           <p className="text-[var(--ink-soft)]">

@@ -35,7 +35,25 @@ export type FpIconName =
   | "lock"
   | "wing"
   | "heart"
-  | "fire";
+  | "fire"
+  | "sprout"
+  | "flower"
+  | "palette"
+  | "puzzle"
+  | "scroll"
+  | "mic"
+  | "camera"
+  | "play"
+  | "mystery"
+  // The creatures that hatch from eggs.
+  | "babyEagle"
+  | "babyPeacock"
+  | "babyBunny"
+  | "babyButterfly"
+  | "rainbowPeacock"
+  | "featherDragon"
+  | "sparkleUnicorn"
+  | "goldenEagle";
 
 const O = "#2a0f6b"; // outline
 const GOLD = "#ffc933";
@@ -48,7 +66,12 @@ const PURPLE_L = "#c9b1ff";
 const SKY = "#49b6ff";
 const SKY_L = "#c4ecff";
 const GREEN = "#3fd68f";
+const GREEN_L = "#b8f5d6";
+const GREEN_D = "#1f9e68";
 const BROWN = "#b06a30";
+const BROWN_L = "#e6b071";
+const BROWN_D = "#8a4a1c";
+const CREAM = "#fff7e6";
 const FONT = "var(--font-baloo), 'Arial Rounded MT Bold', Arial, sans-serif";
 
 /** Outlined shape. */
@@ -103,6 +126,99 @@ function Bell() {
 }
 
 const WHEEL_COLOURS = [PINK, GOLD, SKY, PURPLE, GREEN, GOLD_L];
+
+/** Two round eyes with a glint, the same on every creature. */
+function Eyes({ x1, x2, y, r = 2.2 }: { x1: number; x2: number; y: number; r?: number }) {
+  return (
+    <>
+      {[x1, x2].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r={r} fill={O} />
+          <circle cx={x + r * 0.32} cy={y - r * 0.34} r={r * 0.36} fill="#fff" />
+        </g>
+      ))}
+    </>
+  );
+}
+
+/** A round little eagle. The golden one has spread gold wings and a crown. */
+function Eaglet({ golden = false }: { golden?: boolean }) {
+  const body = golden ? GOLD : BROWN;
+  const belly = golden ? GOLD_L : BROWN_L;
+  const wing = golden ? GOLD_D : BROWN_D;
+  return (
+    <>
+      {golden ? (
+        <>
+          <path d="M14 26C8 24 3.500 19 2.500 12.500c3.500.5 6 2 8 4.500.500-3 2-5 4.500-6.500.5 5.500 1.500 10.500-1 15.500Z" fill={wing} {...line} />
+          <path d="M34 26c6-2 10.500-7 11.500-13.500-3.500.5-6 2-8 4.500-.5-3-2-5-4.500-6.500-.5 5.500-1.500 10.500 1 15.500Z" fill={wing} {...line} />
+        </>
+      ) : (
+        <>
+          <path d="M12.500 26.500c-5 2.500-7 7.500-6 13 4-.5 7-2.500 9-6Z" fill={wing} {...line} />
+          <path d="M35.500 26.500c5 2.500 7 7.500 6 13-4-.5-7-2.500-9-6Z" fill={wing} {...line} />
+        </>
+      )}
+      <ellipse cx="20" cy="43" rx="3.200" ry="1.900" fill={GOLD} {...thin} />
+      <ellipse cx="28" cy="43" rx="3.200" ry="1.900" fill={GOLD} {...thin} />
+      <ellipse cx="24" cy="32" rx="11.500" ry="10.500" fill={body} {...line} />
+      <ellipse cx="24" cy="35" rx="6.200" ry="5.600" fill={belly} />
+      <circle cx="24" cy="18.500" r="11" fill="#fff" {...line} />
+      {golden ? (
+        <path d="M16.500 9.500 15 2.500l4.800 3.300L24 1.500l4.200 4.300L33 2.500l-1.500 7Z" fill={GOLD} {...thin} />
+      ) : (
+        <path d="M21.500 8c.6-2.600 2.400-4 4.600-3.800-.6 1.400-.4 2.600.6 3.700" fill="#fff" {...thin} />
+      )}
+      <Eyes x1={19} x2={29} y={17.500} />
+      <path d="M20.600 21.200h6.800L24 26.800Z" fill={GOLD} {...thin} />
+      <circle cx="15.300" cy="21.500" r="1.900" fill={PINK_L} />
+      <circle cx="32.700" cy="21.500" r="1.900" fill={PINK_L} />
+    </>
+  );
+}
+
+const RAINBOW = [PINK, GOLD, GREEN, SKY, PURPLE];
+
+/** A little peacock in front of its fan: green with eye-spots, or rainbow bands. */
+function Peacock({ rainbow = false }: { rainbow?: boolean }) {
+  const spots = [-160, -125, -90, -55, -20].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return [24 + Math.cos(a) * 17.500, 29 + Math.sin(a) * 17.500] as const;
+  });
+  return (
+    <>
+      {rainbow ? (
+        <>
+          {RAINBOW.map((fill, i) => {
+            const r = 22 - i * 3.600;
+            return <path key={fill} d={`M${24 - r} 29a${r} ${r} 0 0 1 ${r * 2} 0Z`} fill={fill} stroke={O} strokeWidth={i === 0 ? 2.600 : 1.200} strokeLinejoin="round" />;
+          })}
+        </>
+      ) : (
+        <>
+          <path d="M2 29C2 15.500 11.800 5 24 5s22 10.500 22 24Z" fill={GREEN} {...line} />
+          {spots.map(([x, y]) => (
+            <g key={x}>
+              <path d={`M24 29L${x.toFixed(1)} ${y.toFixed(1)}`} fill="none" stroke={GREEN_D} strokeWidth={1.600} strokeLinecap="round" />
+              <circle cx={x} cy={y} r="3.400" fill={GOLD} stroke={O} strokeWidth={1.400} />
+              <circle cx={x} cy={y} r="1.500" fill={PURPLE} />
+            </g>
+          ))}
+        </>
+      )}
+      <ellipse cx="21" cy="43.200" rx="2.600" ry="1.600" fill={GOLD} {...thin} />
+      <ellipse cx="27" cy="43.200" rx="2.600" ry="1.600" fill={GOLD} {...thin} />
+      <path d="M24 16.500v4M20.300 17.300l1.300 3.500M27.700 17.300l-1.300 3.500" fill="none" stroke={O} strokeWidth={1.600} strokeLinecap="round" />
+      <circle cx="24" cy="15.800" r="1.700" fill={rainbow ? GOLD : PINK} stroke={O} strokeWidth={1.200} />
+      <circle cx="19.800" cy="16.600" r="1.700" fill={rainbow ? GOLD : PINK} stroke={O} strokeWidth={1.200} />
+      <circle cx="28.200" cy="16.600" r="1.700" fill={rainbow ? GOLD : PINK} stroke={O} strokeWidth={1.200} />
+      <path d="M24 20c-4.800 0-7.800 3.700-7.800 8.200 0 2.500.8 4.500.8 7 0 4.300 2.900 8 7 8s7-3.700 7-8c0-2.500.8-4.500.8-7 0-4.500-3-8.200-7.800-8.200Z" fill={rainbow ? "#fff" : SKY} {...line} />
+      <ellipse cx="24" cy="37" rx="3.800" ry="4.300" fill={rainbow ? PINK_L : SKY_L} />
+      <Eyes x1={20.800} x2={27.200} y={26.500} r={1.800} />
+      <path d="M22.100 29.200h3.800L24 32.400Z" fill={GOLD} stroke={O} strokeWidth={1.400} strokeLinejoin="round" />
+    </>
+  );
+}
 
 const ICONS = {
   feather: () => <FeatherShape />,
@@ -324,6 +440,175 @@ const ICONS = {
     </>
   ),
 } as Record<FpIconName, () => ReactNode>;
+
+Object.assign(ICONS, {
+  sprout: () => (
+    <>
+      <path d="M24 39V22" fill="none" stroke={O} strokeWidth={6.400} strokeLinecap="round" />
+      <path d="M24 39V22" fill="none" stroke={GREEN_D} strokeWidth={2.400} strokeLinecap="round" />
+      <path d="M24 24.500C24 15 16.500 8.500 6.500 9.500 6.500 19.500 13.500 26 24 24.500Z" fill={GREEN} {...line} />
+      <path d="M24 21.500c0-7.500 6-12 14-11 0 8-5.500 12.500-14 11Z" fill={GREEN_L} {...line} />
+      <path d="M11 43c2-4.500 7-6.500 13-6.500s11 2 13 6.500Z" fill={BROWN} {...line} />
+    </>
+  ),
+
+  flower: () => (
+    <>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        return <circle key={i} cx={24 + Math.cos(a) * 10.500} cy={24 + Math.sin(a) * 10.500} r="8" fill={i % 2 ? PINK_L : PINK} {...line} />;
+      })}
+      <circle cx="24" cy="24" r="6.500" fill={GOLD} {...line} />
+      <circle cx="22" cy="22" r="2" fill={GOLD_L} />
+    </>
+  ),
+
+  palette: () => (
+    <>
+      <path d="M24 5C12.500 5 4.500 13 4.500 23.500 4.500 33.500 12 42 21.500 42c3 0 4.500-2.200 4-4.800-.5-2.700 1.200-4.700 3.800-4.700H34c5.500 0 9.500-4 9.500-10C43.500 12 35 5 24 5Z" fill="#f6dfb4" {...line} />
+      <circle cx="13.500" cy="18.500" r="3.500" fill={PINK} {...thin} />
+      <circle cx="23" cy="12.500" r="3.500" fill={GOLD} {...thin} />
+      <circle cx="33.500" cy="16.500" r="3.500" fill={SKY} {...thin} />
+      <circle cx="12.500" cy="28.500" r="3.500" fill={GREEN} {...thin} />
+      <circle cx="19" cy="35.500" r="2.800" fill={PURPLE} {...thin} />
+    </>
+  ),
+
+  puzzle: () => (
+    <>
+      <path d="M7 15h10c-1.800-2.200-1.600-7.500 3.500-7.500S25.800 12.800 24 15h10v9.500c2.200-1.800 7.500-1.600 7.500 3.500S36.200 33.300 34 31.500V41H7Z" fill={PURPLE} {...line} />
+      <path d="M10.500 18.500h4.500v19h-4.500Z" fill={PURPLE_L} />
+    </>
+  ),
+
+  // A certificate with a seal.
+  scroll: () => (
+    <>
+      <rect x="8" y="5" width="32" height="38" rx="3.500" fill={CREAM} {...line} />
+      <path d="M14.500 13h19M14.500 19h19M14.500 25h9" fill="none" stroke={PURPLE_L} strokeWidth={2.400} strokeLinecap="round" />
+      <path d="M27.500 35 26 44l5-3 5 3-1.500-9Z" fill={PINK} {...thin} />
+      <circle cx="31" cy="32" r="6" fill={GOLD} {...line} />
+      <path d={burst(31, 32, 3.300, 1.500)} fill={GOLD_L} />
+    </>
+  ),
+
+  mic: () => (
+    <>
+      <path d="M11.500 22c0 7.500 5.300 12.500 12.500 12.500S36.500 29.500 36.500 22M24 34.500V41M16.500 42h15" fill="none" {...line} />
+      <rect x="17" y="4" width="14" height="25" rx="7" fill={PINK} {...line} />
+      <path d="M21 9.500v9" fill="none" stroke={PINK_L} strokeWidth={2.600} strokeLinecap="round" />
+    </>
+  ),
+
+  camera: () => (
+    <>
+      <path d="M15.500 13l2.700-6h11.600l2.700 6Z" fill={PURPLE_L} {...line} />
+      <rect x="4.500" y="12" width="39" height="28" rx="5.500" fill={PURPLE} {...line} />
+      <circle cx="24" cy="26" r="9.200" fill={SKY_L} {...line} />
+      <circle cx="24" cy="26" r="4.600" fill={SKY} {...thin} />
+      <circle cx="37" cy="18" r="2.200" fill={GOLD} {...thin} />
+    </>
+  ),
+
+  // A video to watch.
+  play: () => (
+    <>
+      <rect x="4.500" y="8.500" width="39" height="31" rx="8" fill={PINK} {...line} />
+      <path d="M19.500 16.500 32 24l-12.500 7.500Z" fill="#fff" {...thin} />
+    </>
+  ),
+
+  // Something not found yet.
+  mystery: () => (
+    <>
+      <rect x="8.500" y="4.500" width="31" height="39" rx="7" fill={PURPLE} {...line} />
+      <rect x="12.500" y="8.500" width="23" height="31" rx="4" fill="none" stroke={PURPLE_L} strokeWidth={1.600} />
+      <text x="24" y="33.500" textAnchor="middle" fontSize="27" fontWeight="800" fill={GOLD} stroke={O} strokeWidth={1.200} paintOrder="stroke" fontFamily={FONT}>
+        ?
+      </text>
+    </>
+  ),
+
+  babyEagle: () => <Eaglet />,
+  goldenEagle: () => <Eaglet golden />,
+  babyPeacock: () => <Peacock />,
+  rainbowPeacock: () => <Peacock rainbow />,
+
+  babyBunny: () => (
+    <>
+      <path d="M17.500 21.500C13 15.500 11.500 7 14.500 4.500c3.200-2.600 7.300 3.500 8 13" fill="#fff" {...line} />
+      <path d="M30.500 21.500C35 15.500 36.500 7 33.500 4.500c-3.200-2.600-7.300 3.500-8 13" fill="#fff" {...line} />
+      <path d="M16.300 15.500c-1.500-3.800-1.800-7.300-.8-8.600 1.500 1 2.900 4.200 3.400 8Z" fill={PINK_L} />
+      <path d="M31.700 15.500c1.500-3.800 1.800-7.300.8-8.600-1.500 1-2.900 4.200-3.400 8Z" fill={PINK_L} />
+      <ellipse cx="24" cy="30.500" rx="14.500" ry="12.500" fill="#fff" {...line} />
+      <Eyes x1={18.200} x2={29.800} y={28.500} r={2.300} />
+      <circle cx="13.800" cy="33.500" r="2.500" fill={PINK_L} />
+      <circle cx="34.200" cy="33.500" r="2.500" fill={PINK_L} />
+      <path d="M22 32.300h4L24 34.800Z" fill={PINK} stroke={O} strokeWidth={1.400} strokeLinejoin="round" />
+      <path d="M24 34.800v1.500M24 36.300c-1 1.400-2.800 1.600-4 .6M24 36.300c1 1.400 2.800 1.600 4 .6" fill="none" stroke={O} strokeWidth={1.500} strokeLinecap="round" />
+    </>
+  ),
+
+  babyButterfly: () => (
+    <>
+      <path d="M22.500 9.500C21 6.500 19.500 5 17 4.500M25.500 9.500C27 6.500 28.500 5 31 4.500" fill="none" {...thin} />
+      <circle cx="16.500" cy="4.500" r="1.700" fill={GOLD} stroke={O} strokeWidth={1.200} />
+      <circle cx="31.500" cy="4.500" r="1.700" fill={GOLD} stroke={O} strokeWidth={1.200} />
+      <path d="M22.500 22C18.500 11.500 8.500 7 5 11c-3 3.500-.5 12 6.500 15 3.500 1.500 8 0 11-4Z" fill={PINK} {...line} />
+      <path d="M25.500 22c4-10.500 14-15 17.500-11 3 3.500.5 12-6.500 15-3.500 1.500-8 0-11-4Z" fill={PINK} {...line} />
+      <path d="M22.500 26c-5.500-1-12 1-13 6.500-.9 4.800 3.200 8.800 7.800 7.300 3.700-1.200 5.700-6.300 5.200-13.800Z" fill={PURPLE} {...line} />
+      <path d="M25.500 26c5.500-1 12 1 13 6.500.9 4.800-3.200 8.800-7.800 7.300-3.700-1.200-5.700-6.300-5.200-13.800Z" fill={PURPLE} {...line} />
+      <circle cx="12" cy="16.500" r="3.300" fill={GOLD_L} />
+      <circle cx="36" cy="16.500" r="3.300" fill={GOLD_L} />
+      <circle cx="16" cy="33.500" r="2.400" fill={SKY_L} />
+      <circle cx="32" cy="33.500" r="2.400" fill={SKY_L} />
+      <rect x="21.200" y="14" width="5.600" height="27" rx="2.800" fill={GOLD} {...line} />
+      <circle cx="24" cy="13" r="4.600" fill={GOLD} {...line} />
+      <Eyes x1={22.300} x2={25.700} y={12.600} r={1} />
+    </>
+  ),
+
+  featherDragon: () => (
+    <>
+      <path d="M13.500 30C8 29 4 24.500 3.500 18.500c3 .5 5.200 2 6.800 4.200.4-2.700 2-4.700 4.500-5.700 0 4.500.8 9-1.300 13Z" fill={PINK} {...line} />
+      <path d="M34.500 30c5.500-1 9.500-5.500 10-11.500-3 .5-5.200 2-6.800 4.200-.4-2.700-2-4.700-4.500-5.700 0 4.500-.8 9 1.300 13Z" fill={PINK} {...line} />
+      <ellipse cx="19.500" cy="43" rx="3.400" ry="1.900" fill={GREEN_D} {...thin} />
+      <ellipse cx="28.500" cy="43" rx="3.400" ry="1.900" fill={GREEN_D} {...thin} />
+      <ellipse cx="24" cy="34" rx="10.500" ry="9.500" fill={GREEN} {...line} />
+      <ellipse cx="24" cy="36.500" rx="5.600" ry="5.600" fill={GREEN_L} />
+      <path d="M20.300 34.500h7.400M20.800 37.500h6.400M22 40.300h4" fill="none" stroke={GREEN_D} strokeWidth={1.400} strokeLinecap="round" />
+      <path d="M16 9.500 13 3l5.800 2.800Z" fill={GOLD} {...thin} />
+      <path d="M32 9.500 35 3l-5.800 2.800Z" fill={GOLD} {...thin} />
+      <path d="M24 6.500c-7.200 0-12.500 4.500-12.500 10.500S16.800 27 24 27s12.500-4 12.500-10S31.200 6.500 24 6.500Z" fill={GREEN} {...line} />
+      <path d="M24 8c-1.700-2.700-1.200-5 0-6.200 1.200 1.200 1.700 3.500 0 6.200Z" fill={PINK} {...thin} />
+      <circle cx="18.800" cy="14.500" r="3.400" fill="#fff" stroke={O} strokeWidth={1.400} />
+      <circle cx="29.200" cy="14.500" r="3.400" fill="#fff" stroke={O} strokeWidth={1.400} />
+      <circle cx="19.500" cy="15" r="1.700" fill={O} />
+      <circle cx="28.500" cy="15" r="1.700" fill={O} />
+      <circle cx="22" cy="20.500" r=".9" fill={O} />
+      <circle cx="26" cy="20.500" r=".9" fill={O} />
+      <path d="M20 22.800c2.500 1.500 5.500 1.500 8 0" fill="none" stroke={O} strokeWidth={1.500} strokeLinecap="round" />
+    </>
+  ),
+
+  sparkleUnicorn: () => (
+    <>
+      <path d="M13.500 20 10.500 10l8.500 4.500Z" fill="#fff" {...line} />
+      <path d="M34.500 20 37.500 10 29 14.500Z" fill="#fff" {...line} />
+      <path d="M24 1.500 20.300 14.500h7.400Z" fill={GOLD} {...line} />
+      <path d="M22 9.800l3.200-1.400M21.300 12.800l4.800-2.100" fill="none" stroke={O} strokeWidth={1.200} strokeLinecap="round" />
+      <path d="M12.500 18.500C8 20.500 5.500 25.500 6.500 31c.8 4.500-.5 7.500-2.500 9.500 4.500 1 8.500-1.500 9.500-6 .8-3.800-1.200-7 0-10.500Z" fill={PINK} {...line} />
+      <path d="M24 12.500c-8.200 0-13.500 5.500-13.500 13.500 0 5 2.300 9 5 12 2.200 2.500 5 4.500 8.500 4.500s6.300-2 8.500-4.500c2.700-3 5-7 5-12 0-8-5.300-13.500-13.500-13.500Z" fill="#fff" {...line} />
+      <path d="M20.500 12.800c-3.800 1-6 3.800-6 7.500 2.800.5 5.300-.6 7-2.700 1.100 1.600 3 2.200 4.900 1.700-.6-3.300-2.700-5.600-5.900-6.500Z" fill={PURPLE} {...line} />
+      <ellipse cx="24" cy="36.500" rx="6.800" ry="4.600" fill={PINK_L} />
+      <circle cx="21.800" cy="36.500" r=".9" fill={O} />
+      <circle cx="26.200" cy="36.500" r=".9" fill={O} />
+      <Eyes x1={18.300} x2={29.700} y={27.500} r={2.300} />
+      <path d={burst(40.500, 6.500, 5, 2, 4)} fill={GOLD} {...thin} />
+      <path d={burst(41, 30, 3.400, 1.400, 4)} fill={SKY_L} stroke={O} strokeWidth={1.200} strokeLinejoin="round" />
+    </>
+  ),
+} satisfies Partial<Record<FpIconName, () => ReactNode>>);
 
 ICONS.fire = () => (
   <>

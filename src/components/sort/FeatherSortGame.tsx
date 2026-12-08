@@ -1,5 +1,6 @@
 "use client";
 
+import { FpIcon, type FpIconName } from "@/components/FpIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -80,7 +81,7 @@ function shuffle<T>(arr: T[]): T[] {
 interface SortLevel {
   id: number;
   label: string;
-  emoji: string;
+  icon: FpIconName;
   nests: number; // 2..4
   perColor: number; // feathers of each color
   seconds: number;
@@ -90,10 +91,10 @@ interface SortLevel {
 // scrolling — difficulty comes purely from denser feathers + less time. Each
 // level pays more feathers so the reward is clear before you pick.
 const SORT_LEVELS: SortLevel[] = [
-  { id: 1, label: "Easy",   emoji: "🌱", nests: 3, perColor: 2, seconds: 30, reward: 1 },
-  { id: 2, label: "Medium", emoji: "⭐", nests: 3, perColor: 3, seconds: 26, reward: 2 },
-  { id: 3, label: "Hard",   emoji: "🔥", nests: 3, perColor: 4, seconds: 22, reward: 3 },
-  { id: 4, label: "Expert", emoji: "👑", nests: 3, perColor: 6, seconds: 15, reward: 5 },
+  { id: 1, label: "Easy",   icon: "sprout", nests: 3, perColor: 2, seconds: 30, reward: 1 },
+  { id: 2, label: "Medium", icon: "star",   nests: 3, perColor: 3, seconds: 26, reward: 2 },
+  { id: 3, label: "Hard",   icon: "fire",   nests: 3, perColor: 4, seconds: 22, reward: 3 },
+  { id: 4, label: "Expert", icon: "crown",  nests: 3, perColor: 6, seconds: 15, reward: 5 },
 ];
 function levelConfig(level: number): SortLevel {
   return SORT_LEVELS[Math.max(0, Math.min(SORT_LEVELS.length - 1, level - 1))];
@@ -444,10 +445,12 @@ export function FeatherSortGame() {
                 onClick={() => startLevel(lv.id)}
                 className={`sort-level-card ${round === lv.id ? "is-current" : ""}`}
               >
-                <span className="sort-level-emoji" aria-hidden>{lv.emoji}</span>
+                <span className="sort-level-emoji" aria-hidden>
+                  <FpIcon name={lv.icon} size="1em" />
+                </span>
                 <span className="sort-level-label">{lv.label}</span>
                 <span className="sort-level-reward">
-                  🪶 Win {lv.reward} {lv.reward === 1 ? "feather" : "feathers"}
+                  <FpIcon name="feather" size="1.2em" /> Win {lv.reward} {lv.reward === 1 ? "feather" : "feathers"}
                 </span>
                 <span className="sort-level-meta">
                   {lv.nests * lv.perColor} feathers to sort · {lv.seconds}s
@@ -462,7 +465,7 @@ export function FeatherSortGame() {
       <header className="sort-hud">
         <span className="kicker">
           <Sparkles aria-hidden className="h-4 w-4" />
-          {levelConfig(round).emoji} {levelConfig(round).label}
+          <FpIcon name={levelConfig(round).icon} size="1.25em" /> {levelConfig(round).label}
         </span>
         <h1 className="h-display text-2xl">
           <span className="h-gradient">Match the feathers</span>

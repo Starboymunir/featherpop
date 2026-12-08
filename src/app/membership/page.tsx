@@ -12,6 +12,7 @@ import {
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { AppOnly, WebOnly } from "@/lib/use-android-app";
 import { ChampionWordsBadge } from "@/components/ChampionWordsBadge";
+import { FpIcon } from "@/components/FpIcon";
 import { MailingListForm } from "@/components/MailingListForm";
 import { MEMBERSHIP_PRICE_LABEL, PREMIUM_PRICE_LABEL } from "@/lib/stripe";
 import { STATION_THEMES } from "@/lib/park-hunt";
@@ -43,7 +44,9 @@ export default async function MembershipPage() {
             <span aria-hidden>←</span>
           </Link>
           <h1 className="membership-header-title">Adventure Membership</h1>
-          <span className="membership-header-icon" aria-hidden>🪶</span>
+          <span className="membership-header-icon" aria-hidden>
+            <FpIcon name="feather" size="1em" />
+          </span>
         </header>
 
         <section className="membership-hero">
@@ -60,9 +63,15 @@ export default async function MembershipPage() {
             </p>
           </div>
           <div className="membership-hero-art" aria-hidden>
-            <span className="membership-hero-bird">🦅</span>
-            <span className="membership-hero-butterfly">🦋</span>
-            <span className="membership-hero-flowers">🌸</span>
+            <span className="membership-hero-bird">
+              <FpIcon name="babyEagle" size="1em" />
+            </span>
+            <span className="membership-hero-butterfly">
+              <FpIcon name="babyButterfly" size="1em" />
+            </span>
+            <span className="membership-hero-flowers">
+              <FpIcon name="flower" size="1em" />
+            </span>
             <ChampionWordsBadge />
           </div>
         </section>
@@ -166,11 +175,11 @@ export default async function MembershipPage() {
           </span>
           <h3>Join the VIP Interest List</h3>
           <ul>
-            <li><span aria-hidden>🎤</span> Meet &amp; greet Miss Feather Pop</li>
-            <li><span aria-hidden>📸</span> Photos with Miss Feather Pop</li>
-            <li><span aria-hidden>🎉</span> Live experiences</li>
-            <li><span aria-hidden>🎁</span> Real prizes</li>
-            <li><span aria-hidden>⭐</span> Special events</li>
+            <li><FpIcon name="mic" size="1.25em" /> Meet &amp; greet Miss Feather Pop</li>
+            <li><FpIcon name="camera" size="1.25em" /> Photos with Miss Feather Pop</li>
+            <li><FpIcon name="party" size="1.25em" /> Live experiences</li>
+            <li><FpIcon name="gift" size="1.25em" /> Real prizes</li>
+            <li><FpIcon name="star" size="1.25em" /> Special events</li>
           </ul>
           <p className="membership-coming-soon-tag">
             No payment required now — join our mailing list and we&apos;ll

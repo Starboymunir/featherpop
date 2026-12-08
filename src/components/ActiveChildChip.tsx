@@ -1,5 +1,6 @@
 "use client";
 
+import { FpIcon } from "@/components/FpIcon";
 import Image from "next/image";
 import Link from "next/link";
 import { useActiveChild } from "@/lib/use-active-child";
@@ -38,7 +39,7 @@ export function ActiveChildChip() {
             className="active-child-chip-crown"
             aria-label="Golden Feather champion"
           >
-            👑
+            <FpIcon name="crown" size="1em" />
           </span>
         ) : null}
       </span>

@@ -5,6 +5,7 @@
 // champion (pink), golden-feather (gold). Each has a unique core glyph.
 
 import { Lock } from "lucide-react";
+import { FpIcon, type FpIconName } from "@/components/FpIcon";
 
 interface Props {
   tier: "explorer" | "reader" | "finder" | "champion" | "golden";
@@ -13,37 +14,37 @@ interface Props {
 
 const TIER_PALETTES: Record<
   Props["tier"],
-  { ring: [string, string]; field: [string, string]; ribbon: [string, string]; glyph: string }
+  { ring: [string, string]; field: [string, string]; ribbon: [string, string]; glyph: FpIconName }
 > = {
   explorer: {
     ring: ["#bff5dd", "#34e3a4"],
     field: ["#6bf0bc", "#1faa75"],
     ribbon: ["#34e3a4", "#0f7d54"],
-    glyph: "🌱",
+    glyph: "sprout",
   },
   reader: {
     ring: ["#c7ecff", "#4cc4ff"],
     field: ["#7cd1ff", "#1da9e8"],
     ribbon: ["#4cc4ff", "#106a92"],
-    glyph: "📖",
+    glyph: "book",
   },
   finder: {
     ring: ["#dec7ff", "#a76bff"],
     field: ["#b487ff", "#6a2dff"],
     ribbon: ["#a76bff", "#3d1aa3"],
-    glyph: "🔍",
+    glyph: "hunt",
   },
   champion: {
     ring: ["#ffd0e7", "#ff7ab8"],
     field: ["#ff9bce", "#ff2d8e"],
     ribbon: ["#ff7ab8", "#a3105d"],
-    glyph: "🏆",
+    glyph: "trophy",
   },
   golden: {
     ring: ["#fff0a0", "#ffd14a"],
     field: ["#ffe48a", "#f0a900"],
     ribbon: ["#ffd14a", "#a86800"],
-    glyph: "🪶",
+    glyph: "feather",
   },
 };
 
@@ -103,15 +104,9 @@ export function Medal({ tier, earned }: Props) {
         <circle cx="50" cy="48" r="28" fill={`url(#${id}-shine)`} opacity={0.5} />
 
         {/* Center glyph */}
-        <text
-          x="50"
-          y="58"
-          textAnchor="middle"
-          fontSize="28"
-          style={{ filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.25))" }}
-        >
-          {p.glyph}
-        </text>
+        <g transform="translate(34 32)" style={{ filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.25))" }}>
+          <FpIcon name={p.glyph} size={32} />
+        </g>
       </svg>
 
       {!earned ? (

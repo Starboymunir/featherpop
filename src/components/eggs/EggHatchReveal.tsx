@@ -5,20 +5,21 @@ import { Sparkles, X } from "lucide-react";
 import type { HatchedCharacter, HatchedEntry, EggColor } from "@/lib/child-profile";
 import { Confetti } from "@/components/Confetti";
 import { EggSvg } from "@/components/eggs/EggSvg";
+import { CreatureIcon } from "@/components/eggs/CreatureIcon";
 import { childCheer, eagleVoice, fanfare, pop, wordReveal } from "@/lib/audio";
 
 const CHARACTER_META: Record<
   HatchedCharacter,
-  { name: string; rarity: "common" | "rare" | "ultra"; emoji: string; tag: string }
+  { name: string; rarity: "common" | "rare" | "ultra"; tag: string }
 > = {
-  "baby-eagle":      { name: "Baby Eagle",      rarity: "common", emoji: "🦅", tag: "Brave little flier" },
-  "baby-peacock":    { name: "Baby Peacock",    rarity: "common", emoji: "🦚", tag: "Fancy feathers" },
-  "baby-bunny":      { name: "Baby Bunny",      rarity: "common", emoji: "🐰", tag: "Hop hop hop!" },
-  "baby-butterfly":  { name: "Baby Butterfly",  rarity: "common", emoji: "🦋", tag: "Wings of color" },
-  "rainbow-peacock": { name: "Rainbow Peacock", rarity: "rare",   emoji: "🌈", tag: "Rare rainbow!" },
-  "feather-dragon":  { name: "Feather Dragon",  rarity: "rare",   emoji: "🐉", tag: "Mythical & magic" },
-  "sparkle-unicorn": { name: "Sparkle Unicorn", rarity: "rare",   emoji: "🦄", tag: "Sparkle magic!" },
-  "golden-eagle":    { name: "GOLDEN EAGLE",    rarity: "ultra",  emoji: "👑", tag: "ULTRA RARE!" },
+  "baby-eagle":      { name: "Baby Eagle",      rarity: "common", tag: "Brave little flier" },
+  "baby-peacock":    { name: "Baby Peacock",    rarity: "common", tag: "Fancy feathers" },
+  "baby-bunny":      { name: "Baby Bunny",      rarity: "common", tag: "Hop hop hop!" },
+  "baby-butterfly":  { name: "Baby Butterfly",  rarity: "common", tag: "Wings of color" },
+  "rainbow-peacock": { name: "Rainbow Peacock", rarity: "rare",   tag: "Rare rainbow!" },
+  "feather-dragon":  { name: "Feather Dragon",  rarity: "rare",   tag: "Mythical & magic" },
+  "sparkle-unicorn": { name: "Sparkle Unicorn", rarity: "rare",   tag: "Sparkle magic!" },
+  "golden-eagle":    { name: "GOLDEN EAGLE",    rarity: "ultra",  tag: "ULTRA RARE!" },
 };
 
 const COLOR_HEX: Record<EggColor, string> = {
@@ -108,7 +109,7 @@ export function EggHatchReveal({
               />
               {creatureVisible && (
                 <span className="egg-hatch-creature over-video" aria-hidden>
-                  {meta.emoji}
+                  <CreatureIcon character={hatched.character} />
                 </span>
               )}
             </>
@@ -118,7 +119,9 @@ export function EggHatchReveal({
               <span className="egg-hatch-eggwrap" aria-hidden>
                 <EggSvg color={hatched.color} crackLevel={4} size={132} />
               </span>
-              <span className="egg-hatch-creature" aria-hidden>{meta.emoji}</span>
+              <span className="egg-hatch-creature" aria-hidden>
+                <CreatureIcon character={hatched.character} />
+              </span>
             </>
           )}
         </div>

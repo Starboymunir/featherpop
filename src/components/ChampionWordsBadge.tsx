@@ -1,5 +1,6 @@
 "use client";
 
+import { FpIcon } from "@/components/FpIcon";
 import { useActiveChild } from "@/lib/use-active-child";
 
 function currentMonthKey(): string {
@@ -16,7 +17,9 @@ export function ChampionWordsBadge() {
   return (
     <div className="membership-hero-champion-card">
       <div className="membership-hero-champion-ring">
-        <span className="membership-hero-champion-feather">🪶</span>
+        <span className="membership-hero-champion-feather">
+          <FpIcon name="feather" size="1em" />
+        </span>
         <span className="membership-hero-champion-number">
           {monthlyWords.toLocaleString()}
         </span>

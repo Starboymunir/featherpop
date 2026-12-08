@@ -421,16 +421,16 @@ export function Wordshake({
 
     if (featherDelta > 0) {
       setMood("wow");
-      setMascotMessage(`🪶 +1 feather! (${foundCountAfter} words) — +${pts} points`);
+      setMascotMessage(`+1 feather! (${foundCountAfter} words) — +${pts} points`);
     } else if (isLucky) {
       setMood("wow");
-      setMascotMessage(`✨ LUCKY WORD! "${w}" — +${pts} points!`);
+      setMascotMessage(`LUCKY WORD! "${w}" — +${pts} points!`);
     } else if (isMagic) {
       setMood("wow");
       setMascotMessage(`MAGIC WORD! "${w}" — +${pts} points!`);
     } else if (mult >= 2) {
       setMood("wow");
-      setMascotMessage(`🔥 ${mult}× combo! "${w}" — +${pts} points!`);
+      setMascotMessage(`${mult}× combo! "${w}" — +${pts} points!`);
     } else if (w.length >= 5 || base >= 6) {
       setMood("wow");
       setMascotMessage(`Big word! "${w}" — +${pts} points!`);

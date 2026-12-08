@@ -1,5 +1,6 @@
 "use client";
 
+import { FpIcon } from "@/components/FpIcon";
 import { useEffect, useState } from "react";
 import { Music, Play } from "lucide-react";
 import { MediaItem } from "@/lib/game-data";
@@ -37,7 +38,7 @@ export function MediaGrid({ kind }: { kind: "video" | "song" }) {
   return (
     <section className="media-grid-section">
       <h2 className="media-grid-title">
-        {kind === "video" ? "🎬 Watch" : "🎵 Listen"}
+        <FpIcon name={kind === "video" ? "play" : "music"} size="1.15em" /> {kind === "video" ? "Watch" : "Listen"}
       </h2>
       <div className="media-grid">
         {items.map((m) => (

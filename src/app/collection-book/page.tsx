@@ -3,22 +3,24 @@ import { Home, Sparkles } from "lucide-react";
 import { currentUser } from "@clerk/nextjs/server";
 import { getActiveChildId } from "@/lib/active-child-server";
 import { defaultChildProgress, type HatchedCharacter, type EggColor } from "@/lib/child-profile";
+import { CreatureIcon } from "@/components/eggs/CreatureIcon";
+import { FpIcon } from "@/components/FpIcon";
 
 export const metadata = { title: "Magical Friend Collection" };
 export const dynamic = "force-dynamic";
 
 const CHARACTER_META: Record<
   HatchedCharacter,
-  { name: string; rarity: "common" | "rare" | "ultra"; emoji: string; tag: string }
+  { name: string; rarity: "common" | "rare" | "ultra"; tag: string }
 > = {
-  "baby-eagle":      { name: "Baby Eagle",      rarity: "common", emoji: "🦅", tag: "Brave little flier" },
-  "baby-peacock":    { name: "Baby Peacock",    rarity: "common", emoji: "🦚", tag: "Fancy feathers" },
-  "baby-bunny":      { name: "Baby Bunny",      rarity: "common", emoji: "🐰", tag: "Hop hop hop!" },
-  "baby-butterfly":  { name: "Baby Butterfly",  rarity: "common", emoji: "🦋", tag: "Wings of color" },
-  "rainbow-peacock": { name: "Rainbow Peacock", rarity: "rare",   emoji: "🌈", tag: "Rare rainbow!" },
-  "feather-dragon":  { name: "Feather Dragon",  rarity: "rare",   emoji: "🐉", tag: "Mythical & magic" },
-  "sparkle-unicorn": { name: "Sparkle Unicorn", rarity: "rare",   emoji: "🦄", tag: "Sparkle magic!" },
-  "golden-eagle":    { name: "Golden Eagle",    rarity: "ultra",  emoji: "👑", tag: "ULTRA RARE!" },
+  "baby-eagle":      { name: "Baby Eagle",      rarity: "common", tag: "Brave little flier" },
+  "baby-peacock":    { name: "Baby Peacock",    rarity: "common", tag: "Fancy feathers" },
+  "baby-bunny":      { name: "Baby Bunny",      rarity: "common", tag: "Hop hop hop!" },
+  "baby-butterfly":  { name: "Baby Butterfly",  rarity: "common", tag: "Wings of color" },
+  "rainbow-peacock": { name: "Rainbow Peacock", rarity: "rare",   tag: "Rare rainbow!" },
+  "feather-dragon":  { name: "Feather Dragon",  rarity: "rare",   tag: "Mythical & magic" },
+  "sparkle-unicorn": { name: "Sparkle Unicorn", rarity: "rare",   tag: "Sparkle magic!" },
+  "golden-eagle":    { name: "Golden Eagle",    rarity: "ultra",  tag: "ULTRA RARE!" },
 };
 
 const COLOR_HEX: Record<EggColor, string> = {
@@ -116,7 +118,7 @@ export default async function CollectionBookPage() {
 
               <div className="collection-book-art" aria-hidden>
                 <span className="collection-book-emoji">
-                  {earned ? meta.emoji : "❓"}
+                  {earned ? <CreatureIcon character={c} /> : <FpIcon name="mystery" size="1em" />}
                 </span>
                 <span
                   className="collection-book-egg-shell"

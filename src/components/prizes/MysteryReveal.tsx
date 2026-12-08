@@ -12,12 +12,14 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Confetti } from "@/components/Confetti";
+import { FpIcon } from "@/components/FpIcon";
 import { childCheer, fanfare, pop, wordReveal } from "@/lib/audio";
 
 interface Props {
   payload: {
     label: string;
-    emoji: string;
+    /** The picture of what was inside. */
+    icon: React.ReactNode;
     sub?: string;
   };
   onOpen?: () => void;
@@ -109,7 +111,7 @@ export function MysteryReveal({ payload, onOpen, children }: Props) {
           </svg>
 
           <span className="mystery-box-cta">
-            {phase === "closed" ? "Tap to open!" : phase === "shaking" ? "Opening…" : "✨"}
+            {phase === "closed" ? "Tap to open!" : phase === "shaking" ? "Opening…" : <FpIcon name="sparkle" size="1.4em" />}
           </span>
         </button>
       ) : null}
@@ -121,7 +123,7 @@ export function MysteryReveal({ payload, onOpen, children }: Props) {
             You unwrapped!
           </span>
           <div className="mystery-reveal-emoji" aria-hidden>
-            {payload.emoji}
+            {payload.icon}
           </div>
           <h2 className="mystery-reveal-title">{payload.label}</h2>
           {payload.sub ? <p className="mystery-reveal-sub">{payload.sub}</p> : null}

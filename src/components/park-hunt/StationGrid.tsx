@@ -1,5 +1,6 @@
 "use client";
 
+import { FpIcon } from "@/components/FpIcon";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useIsAndroidApp } from "@/lib/use-android-app";
 import Link from "next/link";
@@ -170,7 +171,7 @@ export function StationGrid({
     return (
       <div className="parkhunt-station parkhunt-station-empty">
         <h2 className="h-display text-3xl">
-          <span className="h-gradient">You found it! 🎉</span>
+          <span className="h-gradient">You found it!</span> <FpIcon name="party" size="1em" />
         </h2>
         <p>
           <strong>{word}</strong> was here — but you&apos;ve used your{" "}
@@ -202,9 +203,11 @@ export function StationGrid({
     return (
       <div className="parkhunt-station parkhunt-station-empty">
         <Confetti trigger={confettiKey} pieces={90} />
-        <span className="parkhunt-passed-badge">🪶 +10 feathers!</span>
+        <span className="parkhunt-passed-badge">
+          <FpIcon name="feather" size="1.2em" /> +10 feathers!
+        </span>
         <h2 className="h-display text-3xl">
-          <span className="h-gradient">You passed the Park Hunt! 🎉</span>
+          <span className="h-gradient">You passed the Park Hunt!</span> <FpIcon name="party" size="1em" />
         </h2>
         <p>
           You found <strong>{word}</strong> and earned{" "}

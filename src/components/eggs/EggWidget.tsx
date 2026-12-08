@@ -8,6 +8,7 @@
 // Tapping it routes to /collection-book so the kid can see all the
 // friends they've already hatched.
 
+import { FpIcon } from "@/components/FpIcon";
 import Link from "next/link";
 import { useActiveChild } from "@/lib/use-active-child";
 import {
@@ -69,7 +70,7 @@ export function EggWidget({ compact = false }: { compact?: boolean }) {
           </p>
         ) : null}
         <span className="egg-widget-cta">
-          🦩 View hatched creatures →
+          <FpIcon name="babyEagle" size="1.3em" /> View hatched creatures →
         </span>
       </div>
     </Link>

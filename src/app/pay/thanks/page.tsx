@@ -1,3 +1,4 @@
+import { FpIcon } from "@/components/FpIcon";
 import Link from "next/link";
 
 export const metadata = { title: "Park Adventure Pass" };
@@ -13,11 +14,11 @@ export default async function PayThanksPage({
     <main className="page">
       <section className="card mx-auto max-w-md text-center">
         <div className="text-5xl" aria-hidden>
-          {canceled ? "🪶" : "🎉"}
+          <FpIcon name={canceled ? "feather" : "party"} size="1em" />
         </div>
         <h1 className="h-display mt-3 text-3xl">
           <span className="h-gradient">
-            {canceled ? "Payment canceled" : "You're in! 🪶"}
+            {canceled ? "Payment canceled" : "You're in!"}
           </span>
         </h1>
         <p className="mt-2 text-[var(--ink-soft)]">
