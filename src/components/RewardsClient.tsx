@@ -283,7 +283,8 @@ export function RewardsClient() {
       <section className="prizes-premium">
         <span className="prizes-premium-band">
           <Sparkles aria-hidden className="h-3 w-3" />
-          COMING SOON · PREMIUM $23.99/mo
+          {/* No price inside the Android app (store rules); shown on the web only. */}
+          COMING SOON · PREMIUM{inApp === false ? " $23.99/mo" : ""}
         </span>
         <h2 className="prizes-premium-title">The VIP Experience</h2>
         <ul className="prizes-premium-list">

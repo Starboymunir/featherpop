@@ -47,7 +47,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#b13bff",
+  // The colour of the phone's status bar and the browser's bar: the night sky the app sits in.
+  themeColor: "#130530",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

@@ -14,13 +14,40 @@
   --gold: #ffd14a;
   --gold-deep: #f0a900;
   --mint: #34e3a4;
-  --ink: #1a0f3a;
-  --ink-soft: #4b3f72;
+  /* The app is a night scene: the page is dark, so the text colour ("ink") is
+     light. Anything with a light background of its own (a gold button, a
+     cream tile) gets dark ink again: see "Light surfaces" at the end of this
+     file, which is generated. */
+  --ink: #ffffff;
+  --ink-soft: #d9c9ff;
+  --ink-dark: #1a0f3a;
+  --ink-dark-soft: #4b3f72;
+  /* Coloured words: titles, and two accents. Gold, orchid and pink at night;
+     on a light surface they are the brand purples and magenta again. */
+  --text-title: #ffcf45;
+  --text-accent: #dcc4ff;
+  --text-accent-2: #ff8cc6;
+  /* What fills a big headline's letters. */
+  --headline-fill: linear-gradient(100deg, #ffe08a 0%, #ffcf45 38%, #ff8cc6 100%);
   --cream: #fff7e6;
   --paper: #ffffff;
 
-  --background: var(--sky-1);
+  /* Night colours, shared by every page (Home's lobby set them first). */
+  --night-0: #07020f;
+  --night-1: #0a0318;
+  --night-2: #130530;
+  --panel: linear-gradient(180deg, rgba(52, 24, 118, 0.84), rgba(27, 10, 68, 0.88));
+  --panel-flat: rgba(30, 12, 72, 0.78);
+  --rim: rgba(255, 207, 69, 0.6);
+  --rim-soft: rgba(255, 255, 255, 0.16);
+  --gold-text: #ffcf45;
+
+  --background: var(--night-2);
   --foreground: var(--ink);
+}
+/* On paper everything is dark on white again. */
+@media print {
+  :root { --ink: #1a0f3a; --ink-soft: #4b3f72; --text-title: #3d1aa3; --text-accent: #6a2dff; --text-accent-2: #b13bff; --headline-fill: linear-gradient(135deg, #3d1aa3, #b13bff); }
 }
 
 @theme inline {
@@ -48,7 +75,7 @@ html {
   /* Fallback background so no white ever shows beneath the body (e.g. mobile
      overscroll / when the document extends past the viewport). Matches the
      page gradient's bottom colour. */
-  background: var(--sky-2);
+  background: var(--night-0);
 }
 body {
   margin: 0;
@@ -97,11 +124,13 @@ body {
 .app-shell .mascot-figure,
 .app-shell .mascot-figure * { max-width: none; }
 
+/* Night: black and deep purple with hot-pink and indigo glows, as on her website. */
 body {
   background:
-    radial-gradient(1200px 700px at 80% -10%, #ffd6f0 0%, transparent 60%),
-    radial-gradient(900px 600px at -10% 110%, #d4c1ff 0%, transparent 60%),
-    linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 100%);
+    radial-gradient(95vmax 60vmax at 0% 0%, rgba(246, 9, 147, 0.3), transparent 60%),
+    radial-gradient(85vmax 62vmax at 100% 32%, rgba(53, 9, 166, 0.62), transparent 62%),
+    radial-gradient(75vmax 50vmax at 40% 112%, rgba(205, 4, 209, 0.26), transparent 60%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-0) 100%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-fredoka), system-ui, sans-serif;
@@ -136,8 +165,14 @@ a { color: inherit; }
   top: 0;
   z-index: 30;
   backdrop-filter: blur(14px);
-  background: rgba(255, 255, 255, 0.75);
-  border-bottom: 1px solid rgba(106, 45, 255, 0.12);
+  background: rgba(14, 5, 34, 0.8);
+  border-bottom: 1px solid rgba(255, 207, 69, 0.28);
+  --ink: #fff;
+  --ink-soft: #e3c8ff;
+  --text-title: #ffcf45;
+  --text-accent: #dcc4ff;
+  --text-accent-2: #ff8cc6;
+  color: #fff;
 }
 .brandbar-inner {
   width: 100%;
@@ -316,8 +351,9 @@ a { color: inherit; }
   text-decoration: none;
   transition: background 150ms ease, color 150ms ease;
 }
+.top-nav a { white-space: nowrap; }
 .top-nav a.is-active,
-.top-nav a:hover { color: var(--ink); background: rgba(106, 45, 255, 0.08); }
+.top-nav a:hover { color: var(--gold-text); background: rgba(255, 207, 69, 0.12); }
 @media (min-width: 900px) { .top-nav { display: inline-flex; } }
 
 /* ---------- Buttons ---------- */
@@ -362,17 +398,19 @@ a { color: inherit; }
 }
 .btn-gold:hover:not(:disabled) { transform: translateY(-2px); }
 
+/* A quiet button: the text colour of wherever it sits (light on the night
+   page, dark on a light surface), with a faint fill and rim of the same. */
 .btn-ghost {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(26, 15, 58, 0.12);
-  box-shadow: 0 4px 12px rgba(26,15,58,0.08);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
-.btn-ghost:hover:not(:disabled) { background: white; }
+.btn-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 18%, transparent); }
 
 .btn-dark {
   color: white;
-  background: var(--ink);
+  background: var(--ink-dark);
   box-shadow: 0 8px 20px rgba(26,15,58,0.35);
 }
 
@@ -393,21 +431,28 @@ a { color: inherit; }
   border-radius: 50%;
   border: none;
   cursor: pointer;
-  background: rgba(255,255,255,0.8);
-  color: var(--ink);
-  box-shadow: 0 4px 12px rgba(26,15,58,0.12);
+  background: rgba(30, 12, 72, 0.78);
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
-.icon-btn:hover { background: white; }
+.icon-btn:hover { background: rgba(52, 24, 118, 0.9); }
 
 /* ---------- Card ---------- */
+/* A panel on the night page: deep purple glass with a thin gold rim. */
 .card {
-  background: white;
+  background: var(--panel);
   border-radius: 28px;
   padding: 1.5rem;
   box-shadow:
-    0 1px 0 rgba(255,255,255,0.9) inset,
-    0 18px 40px -20px rgba(106, 45, 255, 0.25),
-    0 4px 12px rgba(26, 15, 58, 0.06);
+    inset 0 0 0 1.5px var(--rim),
+    inset 0 1px 0 1.5px rgba(255, 255, 255, 0.12),
+    0 16px 34px rgba(0, 0, 0, 0.38);
+  --ink: #fff;
+  --ink-soft: #d9c9ff;
+  --text-title: #ffcf45;
+  --text-accent: #dcc4ff;
+  --text-accent-2: #ff8cc6;
+  color: var(--ink);
 }
 .card-tight { padding: 1rem; border-radius: 20px; }
 .card-deep {
@@ -423,17 +468,19 @@ a { color: inherit; }
   line-height: 0.9;
   letter-spacing: -0.01em;
 }
+/* Headline words: gold running into pink, as on her logo (on a light
+   surface, the brand purples: see --headline-fill). */
 .h-gradient {
-  background: linear-gradient(135deg, var(--pink) 0%, var(--magenta) 50%, var(--sky-4) 100%);
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 0 rgba(255,255,255,0.6));
+  filter: drop-shadow(0 3px 0 rgba(12, 2, 34, 0.55));
 }
 .h-stroke {
   color: white;
-  -webkit-text-stroke: 2px var(--ink);
-  text-shadow: 0 6px 0 var(--ink);
+  -webkit-text-stroke: 2px var(--ink-dark);
+  text-shadow: 0 6px 0 var(--ink-dark);
 }
 
 .kicker {
@@ -442,13 +489,14 @@ a { color: inherit; }
   gap: 0.4rem;
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  background: white;
-  color: var(--purple);
+  /* the title colour of wherever it sits: gold at night, purple on a light surface */
+  background: color-mix(in srgb, var(--text-title) 14%, transparent);
+  color: var(--text-title);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  box-shadow: 0 4px 12px rgba(106, 45, 255, 0.15);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-title) 55%, transparent);
 }
 
 /* ---------- Hero ---------- */
@@ -860,7 +908,7 @@ a { color: inherit; }
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--purple);
+  color: var(--text-accent);
 }
 .word-grid-list { display: flex; flex-direction: column; gap: 0.3rem; }
 .word-row {
@@ -1035,7 +1083,7 @@ a { color: inherit; }
 }
 .zone-header .kicker {
   background: rgba(255,255,255,0.92);
-  color: var(--purple);
+  color: var(--text-accent);
 }
 .reward-badge {
   display: inline-flex;
@@ -1227,7 +1275,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 0.95rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   box-shadow: 0 4px 12px rgba(106, 45, 255, 0.18);
 }
 
@@ -1354,7 +1402,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 1.4rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   box-shadow: 0 4px 10px rgba(106, 45, 255, 0.18);
   animation: word-hero-typed-pop 0.25s cubic-bezier(.2, .9, .3, 1.4);
 }
@@ -1382,7 +1430,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.3rem, 4.8vw, 2rem);
-  color: var(--purple-deep);
+  color: var(--text-title);
   cursor: pointer;
   box-shadow:
     inset 0 -3px 6px rgba(255, 209, 74, 0.35),
@@ -1494,7 +1542,7 @@ a { color: inherit; }
   font-size: 0.75rem;
   color: white;
 }
-.word-hero-panel-words li svg { color: var(--magenta); }
+.word-hero-panel-words li svg { color: var(--text-accent-2); }
 .word-hero-panel-reward {
   text-align: center;
 }
@@ -2272,7 +2320,7 @@ a { color: inherit; }
   font-size: 0.95rem;
   line-height: 1.35;
 }
-.scan-steps strong:first-child { color: var(--magenta); margin-right: 0.15rem; }
+.scan-steps strong:first-child { color: var(--text-accent-2); margin-right: 0.15rem; }
 .scan-actions { display: grid; gap: 0.5rem; }
 .scan-actions .btn { justify-content: center; }
 
@@ -2486,13 +2534,13 @@ a { color: inherit; }
   font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--purple);
+  color: var(--text-accent);
   font-size: 0.85rem;
 }
 .reward-cert-title {
   font-family: var(--font-baloo);
   font-size: clamp(1.8rem, 4vw, 3rem);
-  background: linear-gradient(135deg, var(--purple), var(--magenta));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2534,7 +2582,7 @@ a { color: inherit; }
   font-size: 1.1rem;
   margin: 0;
   padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink-dark);
 }
 .reward-cert-signature .sublabel {
   font-size: 0.75rem;
@@ -2968,7 +3016,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-size: 1.6em;
   font-weight: 800;
-  color: var(--magenta);
+  color: var(--text-accent-2);
 }
 .story-nav {
   display: flex;
@@ -3259,12 +3307,12 @@ a { color: inherit; }
   font-weight: 800;
   font-size: 1.8rem;
   margin: 0.2rem 0 0;
-  color: var(--purple);
+  color: var(--text-accent);
 }
 .levelup-rank {
   margin: 0.1rem 0 0;
   font-weight: 800;
-  color: var(--magenta);
+  color: var(--text-accent-2);
 }
 .levelup-tag { margin: 0.35rem 0 0.9rem; color: var(--ink-soft); font-size: 0.9rem; }
 @media (prefers-reduced-motion: reduce) {
@@ -3482,7 +3530,7 @@ a { color: inherit; }
   color: var(--ink);
   box-shadow: 0 4px 10px rgba(106, 45, 255, 0.12);
 }
-.auth-perks svg { color: var(--magenta); }
+.auth-perks svg { color: var(--text-accent-2); }
 .auth-form-wrap {
   display: grid;
   place-items: center;
@@ -3729,7 +3777,7 @@ a { color: inherit; }
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--cat-tint, var(--magenta)) 18%, white);
-  color: color-mix(in srgb, var(--cat-tint, var(--magenta)) 60%, var(--ink));
+  color: color-mix(in srgb, var(--cat-tint, var(--magenta)) 60%, var(--ink-dark));
   font-weight: 800;
   font-size: 0.8rem;
   letter-spacing: 0.02em;
@@ -3854,7 +3902,7 @@ a { color: inherit; }
 }
 .quick-link strong { display: block; font-family: var(--font-baloo), sans-serif; font-size: 1.1rem; }
 .quick-link small { display: block; color: var(--ink-soft); font-size: 0.8rem; }
-.quick-link svg { color: var(--magenta); }
+.quick-link svg { color: var(--text-accent-2); }
 
 /* ---------- Empty state ---------- */
 .empty-state {
@@ -4413,7 +4461,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.6rem, 5vw, 2.8rem);
-  color: var(--magenta);
+  color: var(--text-accent-2);
   letter-spacing: 0.05em;
   text-shadow: 0 2px 0 rgba(0,0,0,0.08);
   pointer-events: none;
@@ -4514,7 +4562,7 @@ a { color: inherit; }
   pointer-events: none;
 }
 .sort-reveal-scroll-text .kicker {
-  color: color-mix(in srgb, var(--magenta) 70%, var(--ink));
+  color: color-mix(in srgb, var(--magenta) 70%, var(--ink-dark));
   background: rgba(255, 247, 230, 0.7);
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
@@ -4527,7 +4575,7 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   line-height: 1;
   margin: 0;
-  background: linear-gradient(180deg, var(--magenta), var(--purple));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -5048,7 +5096,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-size: 1.05rem;
   letter-spacing: 0.06em;
-  color: var(--magenta);
+  color: var(--text-accent-2);
 }
 
 .parkhunt-celebrate {
@@ -5180,7 +5228,7 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   background: rgba(255,255,255,0.95);
-  color: var(--magenta);
+  color: var(--text-accent-2);
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.3rem, 5vw, 1.9rem);
@@ -5700,7 +5748,7 @@ a { color: inherit; }
   font-weight: 800;
   font-size: clamp(1.6rem, 6vw, 2.4rem);
   margin: 0.25rem 0;
-  background: linear-gradient(135deg, var(--magenta), var(--gold));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -5746,7 +5794,7 @@ a { color: inherit; }
   height: 40px;
   border-radius: 50%;
   background: white;
-  color: var(--purple);
+  color: var(--text-accent);
   font-size: 1.4rem;
   font-weight: 800;
   text-decoration: none;
@@ -5774,11 +5822,11 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.6rem, 5vw, 2.2rem);
-  color: var(--purple-deep);
+  color: var(--text-title);
   line-height: 1;
 }
 .prizes-balance small {
-  color: var(--purple);
+  color: var(--text-accent);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -5796,7 +5844,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.5rem, 5vw, 2rem);
-  color: var(--purple-deep);
+  color: var(--text-title);
   margin: 0;
   display: inline-flex;
   align-items: center;
@@ -5808,7 +5856,7 @@ a { color: inherit; }
   margin: 0.25rem 0 0;
   font-size: 0.95rem;
 }
-.prizes-choose-sub strong { color: var(--magenta); }
+.prizes-choose-sub strong { color: var(--text-accent-2); }
 
 /* 4 reward cards */
 .prizes-grid {
@@ -5858,7 +5906,7 @@ a { color: inherit; }
   font-size: 1rem;
   margin: 0;
   line-height: 1.1;
-  color: var(--purple-deep);
+  color: var(--text-title);
 }
 .prize-card-cost {
   display: inline-flex;
@@ -5868,7 +5916,7 @@ a { color: inherit; }
   margin: 0;
   font-weight: 700;
   font-size: 0.95rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
 }
 .prize-card-cost strong {
   font-family: var(--font-baloo), sans-serif;
@@ -6207,7 +6255,7 @@ a { color: inherit; }
   height: 44px;
   border-radius: 50%;
   background: white;
-  color: var(--purple);
+  color: var(--text-accent);
   font-size: 1.5rem;
   font-weight: 800;
   text-decoration: none;
@@ -6269,7 +6317,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.8rem, 6vw, 2.4rem);
-  background: linear-gradient(180deg, var(--purple-deep), var(--magenta));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -6391,7 +6439,7 @@ a { color: inherit; }
 .admin-media-info { display: grid; min-width: 0; }
 .admin-media-info strong { color: var(--ink); }
 .admin-media-info a {
-  color: var(--purple);
+  color: var(--text-accent);
   font-size: 0.8rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6427,7 +6475,7 @@ a { color: inherit; }
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.8rem, 6vw, 2.4rem);
-  background: linear-gradient(135deg, var(--purple-deep), var(--magenta), var(--pink));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -6445,7 +6493,7 @@ a { color: inherit; }
   margin: 0.3rem 0 0;
   font-size: 0.95rem;
 }
-.prizes-choose-v2 strong { color: var(--magenta); }
+.prizes-choose-v2 strong { color: var(--text-accent-2); }
 
 .prizes-grid-v2 {
   display: grid;
@@ -6534,7 +6582,7 @@ a { color: inherit; }
   font-size: 1rem;
   margin: 0;
   line-height: 1.15;
-  color: var(--purple-deep);
+  color: var(--text-title);
 }
 .prize-card-tagline {
   margin: 0;
@@ -6849,7 +6897,7 @@ a.prize-card-spin-link .prize-card-cta {
   border: none;
   border-radius: 50%;
   background: rgba(106, 45, 255, 0.1);
-  color: var(--purple);
+  color: var(--text-accent);
   cursor: pointer;
 }
 .egg-hatch-kicker {
@@ -6986,7 +7034,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-weight: 800;
   font-size: clamp(1.4rem, 5vw, 2rem);
   margin: 0.25rem 0 0;
-  background: linear-gradient(180deg, var(--magenta), var(--purple));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -7010,7 +7058,7 @@ a.prize-card-spin-link .prize-card-cta {
 .egg-hatch-tag {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 700;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   margin: 0;
   font-size: 0.95rem;
 }
@@ -7107,7 +7155,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 1.05rem;
-  color: var(--purple-deep);
+  color: var(--text-title);
   margin: 0;
   letter-spacing: 0.04em;
 }
@@ -7128,7 +7176,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 2rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   line-height: 1;
 }
 .progress-golden-count small {
@@ -7139,7 +7187,7 @@ a.prize-card-spin-link .prize-card-cta {
 .progress-golden-label {
   font-weight: 800;
   margin: 0;
-  color: var(--purple-deep);
+  color: var(--text-title);
   letter-spacing: 0.04em;
 }
 .progress-golden-msg {
@@ -7170,7 +7218,7 @@ a.prize-card-spin-link .prize-card-cta {
 .progress-golden-side p {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   margin: 0;
   font-size: 0.85rem;
 }
@@ -7341,7 +7389,7 @@ a.prize-card-spin-link .prize-card-cta {
   margin: 0;
 }
 .membership-hero-brand {
-  background: linear-gradient(135deg, var(--purple), var(--magenta));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -7349,7 +7397,7 @@ a.prize-card-spin-link .prize-card-cta {
 .membership-hero-sub {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  color: var(--purple-deep);
+  color: var(--text-title);
   font-size: 1.1rem;
   margin: 0.25rem 0 0.5rem;
 }
@@ -7359,7 +7407,7 @@ a.prize-card-spin-link .prize-card-cta {
   margin: 0;
   font-size: 0.95rem;
 }
-.membership-hero-msg strong { color: var(--magenta); }
+.membership-hero-msg strong { color: var(--text-accent-2); }
 .membership-hero-art {
   position: relative;
   display: grid;
@@ -7406,14 +7454,14 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 900;
   font-size: 2rem;
-  color: var(--purple-deep);
+  color: var(--text-title);
 }
 .membership-hero-champion-copy {
   text-align: center;
 }
 .membership-hero-champion-copy strong {
   display: block;
-  color: var(--purple-deep);
+  color: var(--text-title);
   font-size: 1rem;
   margin-bottom: 0.15rem;
 }
@@ -7426,7 +7474,7 @@ a.prize-card-spin-link .prize-card-cta {
 .membership-hero-champion-copy span {
   display: block;
   margin-top: 0.4rem;
-  color: var(--purple);
+  color: var(--text-accent);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -7479,7 +7527,7 @@ a.prize-card-spin-link .prize-card-cta {
 .membership-qr-preview-card strong {
   display: block;
   font-size: 1rem;
-  color: var(--purple-deep);
+  color: var(--text-title);
 }
 .membership-qr-preview-card p {
   margin: 0;
@@ -7525,7 +7573,7 @@ a.prize-card-spin-link .prize-card-cta {
   text-align: center;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  color: var(--purple-deep);
+  color: var(--text-title);
   margin: 0 0 0.6rem;
   font-size: 1.1rem;
 }
@@ -7559,7 +7607,7 @@ a.prize-card-spin-link .prize-card-cta {
 .membership-unlock span {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  color: var(--purple-deep);
+  color: var(--text-title);
   font-size: 0.8rem;
   line-height: 1.2;
 }
@@ -7629,7 +7677,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   margin: 0;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   font-size: 1.2rem;
 }
 .membership-coming-soon ul {
@@ -7743,7 +7791,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-size: clamp(2.4rem, 9vw, 4rem);
   margin: 0.2rem 0;
   letter-spacing: 0.06em;
-  background: linear-gradient(180deg, var(--magenta), var(--purple));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -7768,7 +7816,7 @@ a.prize-card-spin-link .prize-card-cta {
 .parkhunt-steps strong:first-child {
   display: inline-block;
   margin-right: 0.4rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
 }
 .parkhunt-stage-actions {
   display: flex;
@@ -7819,7 +7867,7 @@ a.prize-card-spin-link .prize-card-cta {
   line-height: 1.1;
 }
 .parkhunt-station-find strong {
-  color: var(--magenta);
+  color: var(--text-accent-2);
   letter-spacing: 0.04em;
 }
 .parkhunt-timer {
@@ -7828,7 +7876,7 @@ a.prize-card-spin-link .prize-card-cta {
   gap: 0.25rem;
   padding: 0.25rem 0.6rem;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--ink-dark);
   color: white;
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
@@ -7907,7 +7955,7 @@ a.prize-card-spin-link .prize-card-cta {
 .parkhunt-station-hint {
   text-align: center;
   font-weight: 800;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   margin: 0.75rem 0 0;
 }
 .parkhunt-passed-badge {
@@ -7961,7 +8009,7 @@ a.prize-card-spin-link .prize-card-cta {
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
-.parkhunt-station-result-sub strong { color: var(--magenta); }
+.parkhunt-station-result-sub strong { color: var(--text-accent-2); }
 .parkhunt-station-actions {
   display: flex;
   flex-direction: column;
@@ -8085,7 +8133,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 700;
   font-size: 1rem;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink-dark);
   padding-bottom: 0.2rem;
   margin: 0 0.5rem;
 }
@@ -8139,7 +8187,7 @@ a.prize-card-spin-link .prize-card-cta {
   height: 56px;
   border-radius: 50%;
   background: white;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   box-shadow: 0 6px 14px rgba(0,0,0,0.12);
   flex-shrink: 0;
 }
@@ -8299,9 +8347,9 @@ a.prize-card-spin-link .prize-card-cta {
   border-bottom: 3px dashed rgba(106, 45, 255, 0.3);
   padding-bottom: 0.6rem;
 }
-.qr-card-brand { color: var(--purple); font-size: 1.1rem; }
+.qr-card-brand { color: var(--text-accent); font-size: 1.1rem; }
 .qr-card-kicker {
-  color: var(--magenta);
+  color: var(--text-accent-2);
   text-transform: uppercase;
   font-size: 0.9rem;
   letter-spacing: 0.14em;
@@ -8326,7 +8374,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-size: clamp(3rem, 16vw, 6rem);
   line-height: 0.95;
   margin: 0 0 0.5rem;
-  background: linear-gradient(180deg, var(--magenta), var(--purple));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -8391,7 +8439,7 @@ a.prize-card-spin-link .prize-card-cta {
      color so they actually appear on paper. */
   .qr-card-title {
     background: none !important;
-    color: var(--purple) !important;
+    color: var(--text-accent) !important;
     -webkit-text-fill-color: var(--purple) !important;
   }
   .qr-card-brand,
@@ -8502,7 +8550,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 1rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
 }
 .admin-station-card ol {
   margin: 0;
@@ -8531,7 +8579,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 1.3rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
 }
 .admin-child-card ul {
   margin: 0;
@@ -8704,7 +8752,7 @@ a.prize-card-spin-link .prize-card-cta {
   top: -14px;
   z-index: 4;
   font-size: 2.6rem;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
   animation: pointer-bounce 1.6s ease-in-out infinite;
 }
@@ -8795,7 +8843,7 @@ a.prize-card-spin-link .prize-card-cta {
   box-shadow: 0 18px 36px rgba(106, 45, 255, 0.2);
   animation: spin-result-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
 }
-.spin-result .kicker { justify-self: center; color: var(--magenta); }
+.spin-result .kicker { justify-self: center; color: var(--text-accent-2); }
 .spin-result h2 { margin: 0.25rem 0; }
 @keyframes spin-result-pop {
   0%   { transform: scale(0.6) rotate(-6deg); opacity: 0; }
@@ -8808,7 +8856,7 @@ a.prize-card-spin-link .prize-card-cta {
   border-radius: 999px;
   padding: 0.3rem 0.9rem;
   font-weight: 700;
-  color: color-mix(in srgb, var(--gold-deep, #a86800) 80%, var(--ink));
+  color: color-mix(in srgb, var(--gold-deep, #a86800) 80%, var(--ink-dark));
   width: max-content;
   margin: 0.25rem auto;
 }
@@ -8839,7 +8887,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.5rem, 5.5vw, 2.1rem);
-  background: linear-gradient(135deg, var(--purple-deep), var(--magenta));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -8850,7 +8898,7 @@ a.prize-card-spin-link .prize-card-cta {
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
-.progress-subtitle-v2 strong { color: var(--magenta); }
+.progress-subtitle-v2 strong { color: var(--text-accent-2); }
 
 /* Golden Feather hero */
 .progress-golden-v2 {
@@ -9087,7 +9135,7 @@ a.prize-card-spin-link .prize-card-cta {
 .progress-stat-label-v2 {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  color: var(--purple-deep);
+  color: var(--text-title);
   font-size: 0.8rem;
   letter-spacing: 0.04em;
 }
@@ -9338,7 +9386,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.6rem, 6vw, 2.4rem);
-  background: linear-gradient(135deg, var(--purple-deep), var(--magenta), var(--pink));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -9350,7 +9398,7 @@ a.prize-card-spin-link .prize-card-cta {
   color: var(--ink-soft);
 }
 .collection-sub strong {
-  color: var(--magenta);
+  color: var(--text-accent-2);
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 1.1rem;
@@ -9485,7 +9533,7 @@ a.prize-card-spin-link .prize-card-cta {
   max-width: 420px;
 }
 .prize-stage-link {
-  color: var(--magenta);
+  color: var(--text-accent-2);
   font-weight: 800;
   text-decoration: underline;
 }
@@ -9499,7 +9547,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.4rem, 5vw, 1.9rem);
-  background: linear-gradient(135deg, var(--purple-deep), var(--magenta));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -9780,7 +9828,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.05rem, 4vw, 1.3rem);
-  color: var(--purple-deep);
+  color: var(--text-title);
 }
 .egg-widget-bar {
   height: 12px;
@@ -9802,7 +9850,7 @@ a.prize-card-spin-link .prize-card-cta {
 }
 .egg-widget-progress strong {
   font-family: var(--font-baloo), sans-serif;
-  color: var(--magenta);
+  color: var(--text-accent-2);
   font-size: 1rem;
 }
 .egg-widget-togo {
@@ -9814,7 +9862,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-size: 0.78rem;
   color: var(--ink-soft);
 }
-.egg-widget-meta strong { color: var(--magenta); font-weight: 800; }
+.egg-widget-meta strong { color: var(--text-accent-2); font-weight: 800; }
 .egg-widget-cta {
   display: inline-flex;
   align-items: center;
@@ -9952,7 +10000,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.1rem, 4.5vw, 1.5rem);
-  color: var(--purple-deep);
+  color: var(--text-title);
   max-width: 320px;
   line-height: 1.25;
 }
@@ -9962,7 +10010,7 @@ a.prize-card-spin-link .prize-card-cta {
   color: var(--ink);
 }
 .egg-crack-progress strong {
-  color: var(--magenta);
+  color: var(--text-accent-2);
   font-family: var(--font-baloo), sans-serif;
   font-size: 1.1rem;
 }
@@ -10009,7 +10057,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.6rem, 6vw, 2.4rem);
-  background: linear-gradient(135deg, var(--purple-deep), var(--magenta), var(--pink));
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -10021,7 +10069,7 @@ a.prize-card-spin-link .prize-card-cta {
   color: var(--ink-soft);
 }
 .collection-book-sub strong {
-  color: var(--magenta);
+  color: var(--text-accent-2);
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 1.1rem;
@@ -10133,7 +10181,7 @@ a.prize-card-spin-link .prize-card-cta {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: 1.05rem;
-  color: var(--purple-deep);
+  color: var(--text-title);
 }
 .collection-book-card.rarity-ultra .collection-book-name {
   background: linear-gradient(180deg, #fff8b0, var(--gold) 60%, #ff9a3a);
@@ -10210,7 +10258,7 @@ a.progress-stat-card-v2:hover {
     inset 0 -3px 0 color-mix(in srgb, var(--tone-start) 12%, transparent);
 }
 a.progress-stat-card-v2 .progress-stat-tag-v2 {
-  color: color-mix(in srgb, var(--tone-end) 70%, var(--ink));
+  color: color-mix(in srgb, var(--tone-end) 70%, var(--ink-dark));
   font-weight: 800;
 }
 
@@ -10261,7 +10309,7 @@ a.progress-badge-v2 {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.1rem, 4vw, 1.4rem);
-  color: var(--purple-deep);
+  color: var(--text-title);
 }
 .progress-recent-grid {
   display: grid;
@@ -10298,18 +10346,18 @@ a.progress-badge-v2 {
 .progress-recent-body strong {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  color: var(--purple-deep);
+  color: var(--text-title);
   font-size: 0.95rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
+  /* a long name wraps to a second line; it used to be cut short with dots */
+  overflow-wrap: anywhere;
 }
 .progress-recent-body small {
   color: var(--ink-soft);
   font-size: 0.75rem;
 }
 .progress-recent-time {
-  color: var(--magenta) !important;
+  color: var(--text-accent-2) !important;
   font-weight: 700;
 }
 .progress-recent-cta {
@@ -10367,7 +10415,7 @@ a.progress-badge-v2 {
 .progress-quick-link strong {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
-  color: var(--purple-deep);
+  color: var(--text-title);
   font-size: 1rem;
   display: block;
 }
@@ -10454,7 +10502,7 @@ a.progress-badge-v2 {
   font-family: var(--font-baloo), sans-serif;
   font-weight: 800;
   font-size: clamp(1.25rem, 5vw, 1.6rem);
-  color: var(--purple-deep);
+  color: var(--text-title);
   line-height: 1.2;
 }
 .nav-guard-sub {
@@ -10521,7 +10569,7 @@ a.progress-badge-v2 {
 .lb-tab {
   display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0.55rem 1rem; border-radius: 999px; font-weight: 800;
-  background: white; color: var(--purple-deep);
+  background: white; color: var(--text-title);
   box-shadow: 0 2px 0 rgba(61, 26, 163, 0.12);
 }
 .lb-tab.is-active { background: linear-gradient(135deg, #a76bff, #6a2dff); color: white; }
@@ -10594,7 +10642,7 @@ a.progress-badge-v2 {
 }
 .lb-gate-lock {
   display: grid; place-items: center; width: 4rem; height: 4rem;
-  border-radius: 50%; background: #fff; color: var(--purple); box-shadow: 0 0 0 4px #ffd14a;
+  border-radius: 50%; background: #fff; color: var(--text-accent); box-shadow: 0 0 0 4px #ffd14a;
 }
 .lb-blur {
   max-height: 15rem; overflow: hidden; padding: 0.4rem 0.2rem 0;
@@ -10637,7 +10685,7 @@ a.progress-badge-v2 {
   font-weight: 800; font-size: 0.85rem; white-space: nowrap; background: white; color: var(--ink-soft);
 }
 .ch-tag.is-win { background: linear-gradient(135deg, var(--gold), #ff9a3a); color: var(--ink); }
-.ch-tag.is-tie { color: var(--purple-deep); }
+.ch-tag.is-tie { color: var(--text-title); }
 .ch-links { gap: 0.5rem; flex-wrap: wrap; }
 
 /* the strip above the board while a challenge is being played */
@@ -10675,9 +10723,9 @@ a.progress-badge-v2 {
 .ch-result p { margin: 0; color: var(--ink-soft); font-weight: 600; line-height: 1.45; }
 .ch-result-wait { padding: 1.2rem 0; font-size: 1.1rem; }
 .ch-result-emoji { font-size: 3rem; line-height: 1; }
-.ch-result-score strong { font-family: var(--font-baloo), sans-serif; font-size: 1.6rem; color: var(--purple-deep); }
+.ch-result-score strong { font-family: var(--font-baloo), sans-serif; font-size: 1.6rem; color: var(--text-title); }
 .ch-result-title.is-win { color: #d98200; }
-.ch-result-title.is-tie { color: var(--purple-deep); }
+.ch-result-title.is-tie { color: var(--text-title); }
 .ch-faceoff { display: flex; align-items: center; justify-content: center; gap: 0.8rem; width: 100%; margin: 0.2rem 0; }
 .ch-faceoff-side {
   flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 0.15rem;
@@ -10685,7 +10733,7 @@ a.progress-badge-v2 {
 }
 .ch-faceoff-side .lb-avatar { width: 4rem; height: 4rem; }
 .ch-faceoff-side b { font-family: var(--font-baloo), sans-serif; font-weight: 800; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ch-faceoff-side strong { font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 1.8rem; line-height: 1; color: var(--purple-deep); }
+.ch-faceoff-side strong { font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 1.8rem; line-height: 1; color: var(--text-title); }
 .ch-faceoff-side.is-winner {
   background: linear-gradient(160deg, #fff3c4, #ffe08a);
   box-shadow: 0 0 0 3px #ffb300, 0 0 18px 4px rgba(255, 190, 20, 0.55);
@@ -11215,29 +11263,11 @@ html:has(.home-lobby), body:has(.home-lobby) { overflow: hidden; }
   .home-lobby .magic-feather { display: none; }
 }
 
-/* ---------- The dark landing page (her website's colours) ---------- */
-/* Black and deep purple with hot-pink and indigo glows; gold for what matters.
-   Only Home and the sign-in pages: they mark themselves (.home-night /
-   .auth-night) and the page background is swapped with :has(). Everything
-   dark is behind that same test, so a browser without :has() simply keeps the
-   light page with readable cards. */
-html:has(.home-night), html:has(.auth-night), html:has(.pitch-page) { background: #07020f; }
-body:has(.home-night), body:has(.auth-night), body:has(.pitch-page) {
-  background:
-    radial-gradient(95vmax 60vmax at 0% 0%, rgba(246, 9, 147, 0.30), transparent 60%),
-    radial-gradient(85vmax 62vmax at 100% 32%, rgba(53, 9, 166, 0.62), transparent 62%),
-    radial-gradient(75vmax 50vmax at 40% 112%, rgba(205, 4, 209, 0.26), transparent 60%),
-    linear-gradient(180deg, #0a0318 0%, #130530 55%, #07020f 100%);
-  background-attachment: fixed;
-}
-/* Header on the dark Home. */
-body:has(.home-night) .brandbar, body:has(.pitch-page) .brandbar { background: rgba(14, 5, 34, 0.78); border-bottom-color: rgba(255, 255, 255, 0.1); }
-body:has(.home-night) .brand-mark strong, body:has(.pitch-page) .brand-mark strong { color: #fff; }
-body:has(.home-night) .brand-mark small, body:has(.pitch-page) .brand-mark small { color: #e3c8ff; }
+/* (The night page itself, once only for Home and sign-in, is now the whole
+   app's: see the body rule and the colour tokens at the top of this file.) */
 
-
-/* Sign-in / sign-up on the dark backdrop. */
-body:has(.auth-night) .auth-art-tagline { color: #ead9ff; }
+/* Sign-in / sign-up. */
+.auth-art-tagline { color: #ead9ff; }
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -11274,7 +11304,7 @@ body:has(.auth-night) .auth-art-tagline { color: #ead9ff; }
 
 /* Letter Pop board: Total points / Best round switch, and the small note under a name. */
 .lb-switch { display: flex; justify-content: center; gap: 0.25rem; width: fit-content; margin: 0 auto 0.85rem; padding: 0.25rem; border-radius: 999px; background: color-mix(in srgb, var(--purple) 9%, white); }
-.lb-switch-btn { padding: 0.4rem 0.95rem; border-radius: 999px; font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 0.9rem; color: var(--purple-deep); text-decoration: none; }
+.lb-switch-btn { padding: 0.4rem 0.95rem; border-radius: 999px; font-family: var(--font-baloo), sans-serif; font-weight: 800; font-size: 0.9rem; color: var(--text-title); text-decoration: none; }
 .lb-switch-btn.is-active { background: white; color: var(--ink); box-shadow: 0 2px 6px rgba(61, 26, 163, 0.18); }
 .lb-note { display: block; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-fredoka), sans-serif; font-weight: 500; font-size: 0.72rem; line-height: 1.2; color: var(--ink-soft); }
 
@@ -11302,12 +11332,12 @@ body:has(.auth-night) .auth-art-tagline { color: #ead9ff; }
 .lb-shortcut span:first-child { font-size: 1.6rem; line-height: 1; }
 .lb-shortcut small { display: block; font-family: var(--font-fredoka), sans-serif; font-weight: 600; font-size: 0.8rem; opacity: 0.9; }
 .lb-shortcut svg { margin-left: auto; flex: none; }
-.lb-rank { font-weight: 800; font-size: 1.15rem; text-align: center; color: var(--purple-deep); }
+.lb-rank { font-weight: 800; font-size: 1.15rem; text-align: center; color: var(--text-title); }
 .lb-row.is-top .lb-rank { font-size: 1.6rem; }
 .lb-avatar { width: 2.75rem; height: 2.75rem; object-fit: contain; border-radius: 999px; background: white; }
 .lb-name { font-family: var(--font-baloo), sans-serif; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-you { margin-left: 0.4rem; font-style: normal; font-size: 0.7rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: #a76bff; color: white; vertical-align: middle; }
-.lb-score { font-weight: 800; color: var(--purple-deep); white-space: nowrap; }
+.lb-score { font-weight: 800; color: var(--text-title); white-space: nowrap; }
 .lb-score small { font-weight: 600; color: var(--ink-soft); }
 .lb-gap { text-align: center; color: var(--ink-soft); }
 .lb-winners { margin-top: 1rem; padding: 0.8rem 0.9rem; border-radius: 1rem; background: #fffaf0; border: 2px dashed #ffd14a; }
@@ -12173,7 +12203,7 @@ body:has(.auth-night) .auth-art-tagline { color: #ead9ff; }
   font-weight: 800;
   font-size: 1.95rem;
   line-height: 1;
-  background: linear-gradient(135deg, var(--pink) 0%, var(--magenta) 55%, var(--purple) 100%);
+  background: var(--headline-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -12432,3 +12462,179 @@ body:has(.auth-night) .auth-art-tagline { color: #ead9ff; }
   .pile-tile.is-free .pile-feather, .pile-tile.is-hint .pile-feather { animation: none; }
   .pile-intro { display: none; }
 }
+
+/* ============================================================
+   The night look, on every page
+
+   Home's lobby set the look: a night sky, deep purple glass with a thin gold
+   rim, gold headlines, bright pink and gold for what matters. This section
+   carries it to the rest of the app. The sections above were written for a
+   light page; rather than rewrite each, the panels they made white are
+   restyled here in one go (same selectors, later in the file, so these win).
+   Small bright pieces inside a panel (a gold pill, a coloured button, a
+   medal row) are left as they are: they are the accents.
+   ============================================================ */
+
+/* Panels: deep purple glass, thin gold rim, light text. */
+.egg-widget,
+.prizes-balance-v2,
+.prizes-collection-link,
+.prize-card-v2, .prize-card-v2.tier-blue, .prize-card-v2.tier-orange, .prize-card-v2.tier-pink, .prize-card-v2.tier-purple,
+.progress-stat-card-v2,
+.progress-recent,
+.progress-quick-link,
+.collection-book-card, .collection-book-card.rarity-ultra,
+.collection-book-progress,
+.collection-progress,
+.membership-hero,
+.membership-unlock,
+.membership-qr-preview-card,
+.lb-row,
+.lb-gate-card,
+.lb-winners,
+.ch-row, .ch-row.is-waiting, .ch-versus, .ch-result, .ch-notice, .ch-faceoff-side,
+.media-card,
+.empty-state,
+.quick-link,
+.feature-pill,
+.spin-result,
+.wordshake-intro-card,
+.sort-level-card,
+.word-hero-intro-card, .word-hero-done-card,
+.modal,
+.nav-guard-card,
+.levelup-card,
+.egg-crack-card,
+.egg-hatch-card,
+.cbw-pop-card,
+.welcome-steps li,
+.rewards-next,
+.reminder-time {
+  background: var(--panel);
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--rim), inset 0 1px 0 1.5px rgba(255, 255, 255, 0.12), 0 14px 30px rgba(0, 0, 0, 0.36);
+  --ink: #fff;
+  --ink-soft: #d9c9ff;
+  --text-title: #ffcf45;
+  --text-accent: #dcc4ff;
+  --text-accent-2: #ff8cc6;
+  --headline-fill: linear-gradient(100deg, #ffe08a 0%, #ffcf45 38%, #ff8cc6 100%);
+  color: var(--ink);
+}
+/* Rows and tiles inside a panel: a lighter sheet of the same glass. */
+.progress-recent-item,
+.collection-rarity,
+.wordshake-intro-rules li,
+.welcome-steps li.is-done {
+  background: rgba(255, 255, 255, 0.08);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--rim-soft);
+  --ink: #fff;
+  --ink-soft: #d9c9ff;
+  --text-title: #ffcf45;
+  --text-accent: #dcc4ff;
+  --text-accent-2: #ff8cc6;
+  color: var(--ink);
+}
+/* Round buttons and small chips that sat white on the page. */
+.prizes-back, .prizes-back-v2,
+.active-child-chip, .active-child-chip.is-empty,
+.lb-tab,
+.lb-switch,
+.music-pill {
+  background: var(--panel-flat);
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.26), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --ink: #fff;
+  --ink-soft: #d9c9ff;
+  --text-title: #ffcf45;
+  --text-accent: #dcc4ff;
+  --text-accent-2: #ff8cc6;
+  color: #fff;
+}
+
+/* Light again: the plain version of these is now a dark panel, but this
+   state paints it gold, silver, bronze or cream, so its text is dark. */
+.lb-row.is-top-1, .lb-row.is-top-2, .lb-row.is-top-3,
+.ch-row.is-win,
+.ch-faceoff-side.is-winner,
+.egg-hatch-card.is-ultra,
+.music-pill.is-on,
+.reminder-time.is-on,
+.rewards-next.is-member-locked {
+  --ink: var(--ink-dark);
+  --ink-soft: var(--ink-dark-soft);
+  --text-title: var(--purple-deep);
+  --text-accent: var(--purple);
+  --text-accent-2: var(--magenta);
+  color: var(--ink-dark);
+}
+
+/* Words that were a dark colour on the light page. */
+.membership-active, .membership-active a { color: #8af0c0; }
+
+/* ---------- Light surfaces (generated: node scripts/theme/light-surfaces.mjs --write) ---------- */
+/* Every rule above that paints a light background, listed here so that text
+   inside it is dark again (the page's own text colour, --ink, is light).
+   :where() keeps this at zero weight: a rule that sets its own colour wins. */
+:where(
+  .active-child-chip-avatar, .admin-badge, .admin-badge.is-idle, .admin-badge.is-member,
+  .admin-child-card, .admin-families-row, .admin-media-row, .admin-seed-panel,
+  .admin-stat-card, .admin-station-card, .admin-sub-panel, .admin-table td,
+  .admin-vip-list, .auth-perks li, .avatar-pick, .badge-shelf,
+  .bird-burst span, .bottom-nav a.is-featured .bottom-nav-icon, .brand-avatar, .btn-gold,
+  .btn-sky, .built-letter, .cbw-circle, .cbw-ring-btn,
+  .cbw-ring-btn-locked, .ch-faceoff-side.is-winner, .ch-row-icon, .ch-row.is-win,
+  .ch-tag, .ch-tag.is-win, .character-card-count, .collection-book-dupe,
+  .daily-bonus, .daily-bonus-icon, .daily-bonus-music, .daily-bonus.is-claimed,
+  .egg-crack-eyebrow, .egg-hatch-card.is-ultra, .egg-widget-eyebrow, .empty-state-art,
+  .feather-award-pop, .field input, .field select, .field textarea,
+  .found-pill, .golden-cert, .golden-reveal-card, .golden-reveal-kicker,
+  .golden-reveal-sparkles span, .hero, .hero-child-badge, .hint-bubble,
+  .home-lobby.is-day .lobby-aura, .home-lobby.is-day .lobby-title-main, .keyword-pill.is-found, .lb-avatar,
+  .lb-gate-lock, .lb-locked, .lb-owner, .lb-row.is-top-1,
+  .lb-row.is-top-2, .lb-row.is-top-3, .lb-switch-btn.is-active, .lb-win-card,
+  .letter-tile, .letter-tile.is-main, .lobby-card-btn, .lobby-play,
+  .lobby-profile, .lobby-profile img, .magic-aura, .magic-orbit i,
+  .magic-orbit i:nth-child(2), .magic-orbit i:nth-child(4), .magic-shoot, .magic-stage,
+  .magic-stage.is-night .magic-title-main, .magic-stage.is-night .magic-twinkle:nth-child(3n), .magic-stage.is-night .magic-twinkle:nth-child(4n), .magic-twinkle,
+  .mascot-bubble, .mascot-bubble-tail, .membership-hero-champion-card, .membership-hero-champion-ring,
+  .mission-log-orb, .mission-pop, .mission-runner-loading > span:nth-child(2), .mission-runner-loading > span:nth-child(3),
+  .music-pill.is-on, .mystery-box-cta, .nav-guard-emoji, .nest-pill,
+  .parkhunt, .parkhunt-celebration-pop, .parkhunt-celebration-sparkles span, .parkhunt-passed-badge,
+  .parkhunt-progress, .parkhunt-scanner, .parkhunt-side, .parkhunt-stage,
+  .parkhunt-stage-card, .parkhunt-station-empty, .parkhunt-station-hud, .parkhunt-station-result,
+  .parkhunt-station-result-eyebrow, .parkhunt-station-result.is-lose, .parkhunt-tries, .parkhunt-word,
+  .parkhunt-word.is-found, .parkhunt-word.is-target, .parkhunt-word.is-wrong, .pile-btn.is-gold,
+  .pile-burst i:nth-child(3n), .pile-burst i:nth-child(odd), .pile-card p.pile-reward, .pile-card p.pile-reward.is-quiet,
+  .pile-chip.is-gold, .pile-goal.is-done b, .pile-magic, .pile-magic-word i,
+  .pile-magic-word i:nth-child(3n + 2), .pile-magic-word i:nth-child(3n), .pile-node, .pile-node.is-hard.is-locked,
+  .pile-node.is-locked, .pile-sign, .pile-sky-stars i, .pile-tip svg,
+  .pile-tool-count, .pinpad-display span.is-on, .play-button, .playlimit-icon,
+  .pop-pill, .print-card, .print-card .qr-box, .prize-card,
+  .prize-card-art-v2, .prize-card-cost-v2, .prize-card-stage, .prize-card-v2.tier-blue   .prize-card-art-v2,
+  .prize-card-v2.tier-orange .prize-card-art-v2, .prize-card-v2.tier-pink   .prize-card-art-v2, .prize-card-v2.tier-purple .prize-card-art-v2, .prize-printable-frame,
+  .prize-printable-stage, .prize-unlock-card, .prizes-balance, .prizes-eyebrow,
+  .prizes-sub-banner, .prizes-ultimate-band, .prizes-ultimate-band-v2, .prizes-ultimate-side,
+  .progress-golden, .progress-recent-cta, .progress-recent-emoji, .qr-card,
+  .qr-card-qr svg, .recent-feather, .recent-feather-orb, .reminder-time.is-on,
+  .reveal-main, .reward-badge, .reward-cert-frame, .rewards-card,
+  .rewards-card.is-diamond, .rewards-celebrate-card, .rewards-collection-tile, .rewards-member-crown,
+  .rewards-next.is-member-locked, .rewards-tier-pill, .row, .row.is-done,
+  .run-btn.is-go, .run-chip, .run-fly span, .run-toast,
+  .scan-camera, .shake-btn-enter, .shake-dock-btn-enter, .sort-hud,
+  .sort-level-reward, .sort-lost, .sort-stage, .sort-timer,
+  .spin-error, .spin-outer-ring, .spin-wheel, .story-body-wrap,
+  .story-card, .story-sparkle, .streak-pill, .tier,
+  .tier-pill.unlocked, .tier.is-unlocked, .timer-pill, .word-cell,
+  .word-grid, .word-hero-letter, .word-hero-letter.is-used, .word-hero-letter:disabled,
+  .word-hero-panel > .kicker, .word-hero-score, .word-hero-star, .word-hero-status.is-ok,
+  .word-hero-typed-tile, .word-slot.is-present, .wordshake-board-link, .wordshake-newbest,
+  .zone-header .kicker
+) {
+  --ink: var(--ink-dark); --ink-soft: var(--ink-dark-soft);
+  --text-title: var(--purple-deep); --text-accent: var(--purple); --text-accent-2: var(--magenta);
+  --headline-fill: linear-gradient(135deg, var(--purple-deep), var(--magenta));
+  color: var(--ink-dark);
+}
+/* ---------- end of light surfaces ---------- */
