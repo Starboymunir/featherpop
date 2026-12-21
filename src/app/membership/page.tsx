@@ -17,6 +17,8 @@ import { MailingListForm } from "@/components/MailingListForm";
 import { MEMBERSHIP_PRICE_LABEL, PREMIUM_PRICE_LABEL } from "@/lib/stripe";
 import { STATION_THEMES } from "@/lib/park-hunt";
 import { getMembership, isMemberActive } from "@/lib/membership";
+import { codeEndsAt } from "@/lib/membership-status";
+import { RedeemCode } from "@/components/RedeemCode";
 
 export const metadata = { title: "Adventure Membership" };
 
@@ -35,6 +37,9 @@ export default async function MembershipPage() {
   // print banner instead of the checkout CTA) — and the Champions Battle
   // Words ring in the hero. Don't redirect them away from it.
   const active = isMemberActive(m);
+  const paid = m.status === "active" || m.status === "trialing";
+  const codeEnd = codeEndsAt(m);
+  const codeUntil = codeEnd ? new Date(codeEnd * 1000).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : null;
 
   return (
     <main className="page membership-page-wrap">
@@ -131,11 +136,17 @@ export default async function MembershipPage() {
           <div className="membership-active-wrap">
             <p className="membership-active" role="status">
               <Crown aria-hidden className="h-5 w-5" />
-              You&apos;re a member — thank you!
-              <WebOnly>
-                {" "}
-                <Link href="/account">Manage subscription</Link>.
-              </WebOnly>
+              {codeUntil && !paid ? (
+                <>You&apos;re a member until {codeUntil}, with your gift code.</>
+              ) : (
+                <>
+                  You&apos;re a member — thank you!
+                  <WebOnly>
+                    {" "}
+                    <Link href="/account">Manage subscription</Link>.
+                  </WebOnly>
+                </>
+              )}
             </p>
             <div className="membership-qr-banner">
               <QrCode aria-hidden className="h-8 w-8" />
@@ -165,6 +176,13 @@ export default async function MembershipPage() {
             </p>
           </div>
         )}
+
+        {/* A gift code: for a family not on a paid plan (it also adds time to a code that is running). */}
+        {!paid ? (
+          <section className="membership-redeem">
+            <RedeemCode />
+          </section>
+        ) : null}
 
         {/* Coming Soon — VIP Interest List */}
         <section className="membership-coming-soon">

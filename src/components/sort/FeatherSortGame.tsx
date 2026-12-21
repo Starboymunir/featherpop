@@ -572,10 +572,25 @@ export function FeatherSortGame() {
             >
               {eagleWord ? "Find it at the park (Scan)" : "Calling the eagle…"}
             </button>
-            <button type="button" onClick={nextRound} className="btn btn-ghost">
-              <RefreshCw aria-hidden className="h-5 w-5" />
-              New round
-            </button>
+            <div className="sort-reveal-more">
+              <button type="button" onClick={nextRound} className="btn btn-ghost">
+                <RefreshCw aria-hidden className="h-5 w-5" />
+                New round
+              </button>
+              {/* The word is found by scanning a station sign. Not set the
+                  signs up yet? They print from here. It opens beside the game,
+                  so the word on this screen is not lost. */}
+              <a
+                href="/print/park-hunt-qrs"
+                target="_blank"
+                rel="noopener"
+                className="btn btn-ghost sort-reveal-print"
+                aria-label="Print the word hunt QR codes"
+              >
+                <FpIcon name="printer" size={22} />
+                Print QR codes
+              </a>
+            </div>
           </div>
         </div>
       ) : null}

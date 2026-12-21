@@ -3,6 +3,7 @@
 // Child progress lives in Clerk privateMetadata.childProgress keyed by child
 // id. All reads + writes go through these server actions.
 
+import { membershipIsActive, type MembershipLike } from "@/lib/membership-status";
 import { revalidatePath } from "next/cache";
 import { auth, clerkClient, currentUser } from "@clerk/nextjs/server";
 import {
@@ -517,13 +518,9 @@ export async function claimRewardAction(
 
   // Rewards are a membership benefit — free families can browse but not claim.
   // Owner accounts count as members.
-  const membership = (user.publicMetadata?.membership ?? {}) as {
-    status?: string;
-  };
   const isMember =
     isOwnerUser(user) ||
-    membership.status === "active" ||
-    membership.status === "trialing";
+    membershipIsActive((user.publicMetadata?.membership ?? {}) as MembershipLike);
   if (!isMember) {
     return { ok: false, reason: "Subscribe to unlock rewards." };
   }

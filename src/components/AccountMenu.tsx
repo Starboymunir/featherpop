@@ -12,6 +12,7 @@ export function AccountMenu() {
     <UserButton>
       <UserButton.MenuItems>
         <UserButton.Link label="Leaderboard" labelIcon={<FpIcon name="trophy" size={16} />} href="/leaderboard" />
+        <UserButton.Link label="Music" labelIcon={<FpIcon name="music" size={16} />} href="/music" />
         {PUSH_KEY ? (
           <UserButton.Link label="Daily reminder" labelIcon={<FpIcon name="bell" size={16} />} href="/account" />
         ) : null}

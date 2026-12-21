@@ -4602,6 +4602,13 @@ a { color: inherit; }
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 .sort-reveal-actions .btn { justify-content: center; }
+/* Under the main button: "New round" and "Print QR codes", side by side. */
+.sort-reveal-more { display: flex; gap: 0.5rem; width: 100%; }
+.sort-reveal-more .btn { flex: 1 1 0; min-width: 0; padding-inline: 0.6rem; font-size: 0.95rem; }
+/* The quiet buttons sit on the picture of the sky and the trees here, so they
+   are solid light pills (a see-through one cannot be read over the trees). */
+.sort-stage .btn-ghost { background: rgba(255, 255, 255, 0.92); color: var(--ink-dark); border-color: transparent; box-shadow: 0 6px 14px rgba(26, 15, 58, 0.25); }
+.sort-stage .btn-ghost:hover:not(:disabled) { background: #fff; }
 @media (min-width: 640px) {
   .sort-reveal-actions {
     flex-direction: row;
@@ -12553,6 +12560,90 @@ html:has(.home-lobby), body:has(.home-lobby) { overflow: hidden; }
   color: #fff;
 }
 
+/* The Music page: the two tunes to choose from. */
+.music-choice { display: grid; gap: 0.6rem; margin: 1rem 0 0.4rem; }
+.music-choice-btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 1.6rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  border-radius: 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1.5px var(--rim-soft);
+  transition: transform 120ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.music-choice-btn:active { transform: scale(0.98); }
+.music-choice-btn.is-on {
+  background: rgba(255, 207, 69, 0.14);
+  box-shadow: inset 0 0 0 2px #ffcf45, 0 0 22px rgba(255, 207, 69, 0.3);
+}
+.music-choice-text { display: grid; gap: 0.1rem; }
+.music-choice-text strong { font: 800 1.05rem/1.15 var(--font-baloo), sans-serif; }
+.music-choice-btn.is-on .music-choice-text strong { color: var(--gold-text); }
+.music-choice-text small { color: var(--ink-soft); font-size: 0.82rem; line-height: 1.3; }
+
+/* "Have a gift code?" (Account and Membership). */
+.redeem-code { display: grid; gap: 0.55rem; }
+.redeem-code-title { display: inline-flex; align-items: center; gap: 0.5rem; font: 800 1.2rem/1.2 var(--font-baloo), sans-serif; color: var(--text-title); }
+.redeem-code-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.redeem-code-row input {
+  flex: 1 1 11rem;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: rgba(7, 2, 15, 0.55);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: #fff;
+  font: 700 1.15rem/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.redeem-code-row input::placeholder { color: rgba(255, 255, 255, 0.35); }
+.redeem-code-row input:focus { outline: 2px solid #ffcf45; outline-offset: 2px; }
+.redeem-code-note { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+.redeem-code-note.is-ok { color: #8af0c0; font-weight: 700; }
+.redeem-code-note.is-bad { color: #ffb0c0; font-weight: 700; }
+.membership-redeem { margin: 1.2rem auto 0; max-width: 560px; padding: 1rem 1.1rem; border-radius: 1.4rem; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--rim), 0 14px 30px rgba(0, 0, 0, 0.36); }
+
+/* The owner's gift-code page. */
+.gift-maker { display: grid; gap: 0.7rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; }
+.gift-maker .btn { grid-column: 1 / -1; justify-self: start; }
+.gift-maker-error { grid-column: 1 / -1; margin: 0; color: #ffb0c0; font-weight: 700; }
+.gift-batches { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.gift-batches li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 0.8rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px var(--rim-soft); }
+.gift-batches li > div { display: grid; gap: 0.1rem; min-width: 0; }
+.gift-batches small { color: var(--ink-soft); }
+.gift-used-list { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* The cards: two across, to print and cut out. White paper on screen too. */
+.gift-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; max-width: 46rem; margin: 0 auto 2rem; padding: 0 0.75rem; }
+.gift-card {
+  break-inside: avoid;
+  padding: 0.9rem 0.9rem 0.8rem;
+  border: 2px dashed #b9a6e6;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: #1a0f3a;
+  text-align: center;
+}
+.gift-card-brand { margin: 0; font: 800 1.05rem/1.1 var(--font-baloo), sans-serif; color: #6a2dff; }
+.gift-card-what { margin: 0.15rem 0 0.5rem; font-size: 0.82rem; font-weight: 700; }
+.gift-card-code { margin: 0 0 0.5rem; padding: 0.4rem 0.3rem; border-radius: 0.6rem; background: #f3edff; font: 800 1.15rem/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.gift-card-steps { margin: 0; padding-left: 1.1rem; text-align: left; font-size: 0.72rem; line-height: 1.35; }
+@media (max-width: 480px) { .gift-sheet { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  .gift-sheet { max-width: none; padding: 0; gap: 4mm; }
+  .gift-card { border-color: #999; }
+}
+
 /* Light again: the plain version of these is now a dark panel, but this
    state paints it gold, silver, bronze or cream, so its text is dark. */
 .lb-row.is-top-1, .lb-row.is-top-2, .lb-row.is-top-3,
@@ -12589,41 +12680,42 @@ html:has(.home-lobby), body:has(.home-lobby) { overflow: hidden; }
   .daily-bonus, .daily-bonus-icon, .daily-bonus-music, .daily-bonus.is-claimed,
   .egg-crack-eyebrow, .egg-hatch-card.is-ultra, .egg-widget-eyebrow, .empty-state-art,
   .feather-award-pop, .field input, .field select, .field textarea,
-  .found-pill, .golden-cert, .golden-reveal-card, .golden-reveal-kicker,
-  .golden-reveal-sparkles span, .hero, .hero-child-badge, .hint-bubble,
-  .home-lobby.is-day .lobby-aura, .home-lobby.is-day .lobby-title-main, .keyword-pill.is-found, .lb-avatar,
-  .lb-gate-lock, .lb-locked, .lb-owner, .lb-row.is-top-1,
-  .lb-row.is-top-2, .lb-row.is-top-3, .lb-switch-btn.is-active, .lb-win-card,
-  .letter-tile, .letter-tile.is-main, .lobby-card-btn, .lobby-play,
-  .lobby-profile, .lobby-profile img, .magic-aura, .magic-orbit i,
-  .magic-orbit i:nth-child(2), .magic-orbit i:nth-child(4), .magic-shoot, .magic-stage,
-  .magic-stage.is-night .magic-title-main, .magic-stage.is-night .magic-twinkle:nth-child(3n), .magic-stage.is-night .magic-twinkle:nth-child(4n), .magic-twinkle,
-  .mascot-bubble, .mascot-bubble-tail, .membership-hero-champion-card, .membership-hero-champion-ring,
-  .mission-log-orb, .mission-pop, .mission-runner-loading > span:nth-child(2), .mission-runner-loading > span:nth-child(3),
-  .music-pill.is-on, .mystery-box-cta, .nav-guard-emoji, .nest-pill,
-  .parkhunt, .parkhunt-celebration-pop, .parkhunt-celebration-sparkles span, .parkhunt-passed-badge,
-  .parkhunt-progress, .parkhunt-scanner, .parkhunt-side, .parkhunt-stage,
-  .parkhunt-stage-card, .parkhunt-station-empty, .parkhunt-station-hud, .parkhunt-station-result,
-  .parkhunt-station-result-eyebrow, .parkhunt-station-result.is-lose, .parkhunt-tries, .parkhunt-word,
-  .parkhunt-word.is-found, .parkhunt-word.is-target, .parkhunt-word.is-wrong, .pile-btn.is-gold,
-  .pile-burst i:nth-child(3n), .pile-burst i:nth-child(odd), .pile-card p.pile-reward, .pile-card p.pile-reward.is-quiet,
-  .pile-chip.is-gold, .pile-goal.is-done b, .pile-magic, .pile-magic-word i,
-  .pile-magic-word i:nth-child(3n + 2), .pile-magic-word i:nth-child(3n), .pile-node, .pile-node.is-hard.is-locked,
-  .pile-node.is-locked, .pile-sign, .pile-sky-stars i, .pile-tip svg,
-  .pile-tool-count, .pinpad-display span.is-on, .play-button, .playlimit-icon,
-  .pop-pill, .print-card, .print-card .qr-box, .prize-card,
-  .prize-card-art-v2, .prize-card-cost-v2, .prize-card-stage, .prize-card-v2.tier-blue   .prize-card-art-v2,
-  .prize-card-v2.tier-orange .prize-card-art-v2, .prize-card-v2.tier-pink   .prize-card-art-v2, .prize-card-v2.tier-purple .prize-card-art-v2, .prize-printable-frame,
-  .prize-printable-stage, .prize-unlock-card, .prizes-balance, .prizes-eyebrow,
-  .prizes-sub-banner, .prizes-ultimate-band, .prizes-ultimate-band-v2, .prizes-ultimate-side,
-  .progress-golden, .progress-recent-cta, .progress-recent-emoji, .qr-card,
-  .qr-card-qr svg, .recent-feather, .recent-feather-orb, .reminder-time.is-on,
-  .reveal-main, .reward-badge, .reward-cert-frame, .rewards-card,
-  .rewards-card.is-diamond, .rewards-celebrate-card, .rewards-collection-tile, .rewards-member-crown,
-  .rewards-next.is-member-locked, .rewards-tier-pill, .row, .row.is-done,
-  .run-btn.is-go, .run-chip, .run-fly span, .run-toast,
-  .scan-camera, .shake-btn-enter, .shake-dock-btn-enter, .sort-hud,
-  .sort-level-reward, .sort-lost, .sort-stage, .sort-timer,
+  .found-pill, .gift-card, .gift-card-code, .golden-cert,
+  .golden-reveal-card, .golden-reveal-kicker, .golden-reveal-sparkles span, .hero,
+  .hero-child-badge, .hint-bubble, .home-lobby.is-day .lobby-aura, .home-lobby.is-day .lobby-title-main,
+  .keyword-pill.is-found, .lb-avatar, .lb-gate-lock, .lb-locked,
+  .lb-owner, .lb-row.is-top-1, .lb-row.is-top-2, .lb-row.is-top-3,
+  .lb-switch-btn.is-active, .lb-win-card, .letter-tile, .letter-tile.is-main,
+  .lobby-card-btn, .lobby-play, .lobby-profile, .lobby-profile img,
+  .magic-aura, .magic-orbit i, .magic-orbit i:nth-child(2), .magic-orbit i:nth-child(4),
+  .magic-shoot, .magic-stage, .magic-stage.is-night .magic-title-main, .magic-stage.is-night .magic-twinkle:nth-child(3n),
+  .magic-stage.is-night .magic-twinkle:nth-child(4n), .magic-twinkle, .mascot-bubble, .mascot-bubble-tail,
+  .membership-hero-champion-card, .membership-hero-champion-ring, .mission-log-orb, .mission-pop,
+  .mission-runner-loading > span:nth-child(2), .mission-runner-loading > span:nth-child(3), .music-pill.is-on, .mystery-box-cta,
+  .nav-guard-emoji, .nest-pill, .parkhunt, .parkhunt-celebration-pop,
+  .parkhunt-celebration-sparkles span, .parkhunt-passed-badge, .parkhunt-progress, .parkhunt-scanner,
+  .parkhunt-side, .parkhunt-stage, .parkhunt-stage-card, .parkhunt-station-empty,
+  .parkhunt-station-hud, .parkhunt-station-result, .parkhunt-station-result-eyebrow, .parkhunt-station-result.is-lose,
+  .parkhunt-tries, .parkhunt-word, .parkhunt-word.is-found, .parkhunt-word.is-target,
+  .parkhunt-word.is-wrong, .pile-btn.is-gold, .pile-burst i:nth-child(3n), .pile-burst i:nth-child(odd),
+  .pile-card p.pile-reward, .pile-card p.pile-reward.is-quiet, .pile-chip.is-gold, .pile-goal.is-done b,
+  .pile-magic, .pile-magic-word i, .pile-magic-word i:nth-child(3n + 2), .pile-magic-word i:nth-child(3n),
+  .pile-node, .pile-node.is-hard.is-locked, .pile-node.is-locked, .pile-sign,
+  .pile-sky-stars i, .pile-tip svg, .pile-tool-count, .pinpad-display span.is-on,
+  .play-button, .playlimit-icon, .pop-pill, .print-card,
+  .print-card .qr-box, .prize-card, .prize-card-art-v2, .prize-card-cost-v2,
+  .prize-card-stage, .prize-card-v2.tier-blue   .prize-card-art-v2, .prize-card-v2.tier-orange .prize-card-art-v2, .prize-card-v2.tier-pink   .prize-card-art-v2,
+  .prize-card-v2.tier-purple .prize-card-art-v2, .prize-printable-frame, .prize-printable-stage, .prize-unlock-card,
+  .prizes-balance, .prizes-eyebrow, .prizes-sub-banner, .prizes-ultimate-band,
+  .prizes-ultimate-band-v2, .prizes-ultimate-side, .progress-golden, .progress-recent-cta,
+  .progress-recent-emoji, .qr-card, .qr-card-qr svg, .recent-feather,
+  .recent-feather-orb, .reminder-time.is-on, .reveal-main, .reward-badge,
+  .reward-cert-frame, .rewards-card, .rewards-card.is-diamond, .rewards-celebrate-card,
+  .rewards-collection-tile, .rewards-member-crown, .rewards-next.is-member-locked, .rewards-tier-pill,
+  .row, .row.is-done, .run-btn.is-go, .run-chip,
+  .run-fly span, .run-toast, .scan-camera, .shake-btn-enter,
+  .shake-dock-btn-enter, .sort-hud, .sort-level-reward, .sort-lost,
+  .sort-stage, .sort-stage .btn-ghost, .sort-stage .btn-ghost:hover:not(:disabled), .sort-timer,
   .spin-error, .spin-outer-ring, .spin-wheel, .story-body-wrap,
   .story-card, .story-sparkle, .streak-pill, .tier,
   .tier-pill.unlocked, .tier.is-unlocked, .timer-pill, .word-cell,

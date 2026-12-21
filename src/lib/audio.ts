@@ -3,7 +3,7 @@
 // through the same WebAudio context. Provides:
 //   - speak() with mouth-sync callback (drives the cartoon mascot's mouth)
 //   - ding/buzz/fanfare/cheer kid-style SFX
-//   - startMusic()/stopMusic() the soundtrack
+//   - startMusic()/stopMusic() the soundtrack (two tunes: see MUSIC_TRACKS)
 //   - tick() countdown blip
 //   - childCheer() pseudo-vocal "yay!" using FM-style chirps
 
@@ -785,11 +785,39 @@ export function wordReveal() {
 }
 
 /* -------------------- Background music -------------------- */
-// The soundtrack is "The Wind Whistle": a piece of a little over two minutes
-// that comes round again without a seam. It is a recording (the score and the
-// instruments that make it are in scripts/soundtrack), played through the same
-// audio context as everything else, so the tap that unlocks sound unlocks it
-// too and the sound switch covers it.
+// Two tunes to choose from (the Music page has the choice):
+//
+//   classic  the bouncy tune the games started with: an eight-step run of
+//            notes over four chords, made on the spot, as it always was.
+//   wind     "The Wind Whistle": a calmer piece of a little over two minutes.
+//            It is a recording (the score that makes it is in
+//            scripts/soundtrack), looped without a seam.
+//
+// Both play through the same audio context as everything else, so the tap
+// that unlocks sound unlocks the music too and the sound switch covers it.
+
+export type MusicTrack = "classic" | "wind";
+export const MUSIC_TRACKS: { id: MusicTrack; name: string; about: string }[] = [
+  { id: "classic", name: "Feather Pop Classic", about: "The bouncy tune the games started with." },
+  { id: "wind", name: "The Wind Whistle", about: "A longer, calmer tune with a whistle melody." },
+];
+const TRACK_KEY = "ms-feather-pop-track";
+
+/** The tune this device is set to. The classic one unless the family has picked the other. */
+export function getMusicTrack(): MusicTrack {
+  if (typeof window === "undefined") return "classic";
+  return window.localStorage.getItem(TRACK_KEY) === "wind" ? "wind" : "classic";
+}
+
+/** Pick a tune. If music is playing, it changes over straight away. */
+export function setMusicTrack(track: MusicTrack) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(TRACK_KEY, track);
+  if (!musicPlaying || musicPlaying.track === track) return;
+  const wasWanted = musicWanted;
+  endMusicNow();
+  if (wasWanted) startMusic();
+}
 
 const MUSIC_SRC = "/audio/music/wind-whistle.mp3";
 /** The file starts a moment before the piece does; what repeats is the piece itself. */
@@ -797,20 +825,27 @@ const MUSIC_LOOP_FROM = 0.5;
 const MUSIC_LOOP_SECONDS = 130;
 /** One bar. After a stop, the music picks up at the next bar instead of from the top. */
 const MUSIC_BAR_SECONDS = 2.5;
-/** How loud the music is. It sits under the sound effects and the voice lines. */
+/** How loud the recorded tune is. It sits under the sound effects and the voice lines. */
 const MUSIC_LEVEL = 0.36;
 
-/** True from startMusic() until stopMusic(), including while the file is still loading. */
+/** True from startMusic() until stopMusic(), including while a file is still loading. */
 let musicWanted = false;
+/** Whatever is sounding now, either tune. */
 let musicPlaying: {
-  source: AudioBufferSourceNode;
+  track: MusicTrack;
+  /** The one volume everything of this tune goes through. */
   gain: GainNode;
-  startedAt: number;
-  from: number;
-  /** Set while it is fading out after stopMusic(); the clip is let go when this fires. */
+  /** Its level when fully up. */
+  level: number;
+  /** Set while it is fading out after stopMusic(); the tune is let go when this fires. */
   ending: number | null;
+  /** Called when a stop begins, and when the tune is brought back before the fade is over. */
+  pause(): void;
+  wake(): void;
+  /** Let go of everything. */
+  end(): void;
 } | null = null;
-/** How far into the piece the music had got when it last stopped, in seconds. */
+/** How far into the recorded piece the music had got when it last stopped, in seconds. */
 let musicResumeAt = 0;
 /** How long a stop takes to fade out. Asked for again inside this time, the music simply carries on. */
 const MUSIC_FADE_OUT = 0.3;
@@ -822,24 +857,129 @@ const MUSIC_FADE_OUT = 0.3;
 const MUSIC_PAGE_FADE = 2;
 
 /**
- * Fetch and decode the soundtrack ahead of time, so it is ready the moment a
- * game starts (decoding two minutes of music takes a few seconds on a phone).
- * Needs no tap. Home calls this once it has settled.
+ * Fetch and decode the recorded tune ahead of time, so it is ready the moment
+ * a game starts (decoding two minutes of music takes a few seconds on a
+ * phone). Needs no tap. Home calls this once it has settled. Nothing to do
+ * for the classic tune, which is made on the spot.
  */
 export function warmMusic() {
   if (typeof window === "undefined") return;
   if (!isSoundEnabled() || !isMusicEnabled()) return;
+  if (getMusicTrack() !== "wind") return;
   // Not for someone who has asked their browser to save data.
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (connection?.saveData) return;
   void loadClip(MUSIC_SRC).catch(() => {});
 }
 
+/* The classic tune: a cheerful eight-step run of notes over I-V-vi-IV in C
+   major, one bar (1.44 s) at a time, with a soft bass on beats one and three.
+   These are the notes and levels the app had before the recorded tune. */
+const CLASSIC_STEP = 0.18;
+const CLASSIC_BAR = 8 * CLASSIC_STEP;
+const CLASSIC_ROOTS = [261.63, 392.0, 440.0, 349.23];
+const CLASSIC_RUN = [1, 329.63 / 261.63, 392.0 / 261.63, 2, 392.0 / 261.63, 329.63 / 261.63, 392.0 / 261.63, 2];
+const CLASSIC_LEVEL = 0.08;
+
+function classicBar(ctx: AudioContext, out: AudioNode, startAt: number, bar: number) {
+  const root = CLASSIC_ROOTS[bar % CLASSIC_ROOTS.length];
+  for (let beat = 0; beat < 2; beat++) {
+    const t = startAt + beat * 4 * CLASSIC_STEP;
+    const bass = ctx.createOscillator();
+    const g = ctx.createGain();
+    bass.type = "triangle";
+    bass.frequency.value = root / 2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    bass.connect(g).connect(out);
+    bass.start(t);
+    bass.stop(t + 0.4);
+  }
+  CLASSIC_RUN.forEach((ratio, step) => {
+    const t = startAt + step * CLASSIC_STEP;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.value = root * ratio;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(g).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  });
+}
+
+function startClassic(ctx: AudioContext) {
+  const gain = ctx.createGain();
+  gain.gain.value = CLASSIC_LEVEL;
+  gain.connect(ctx.destination);
+  let bar = 0;
+  let nextStart = ctx.currentTime + 0.05;
+  let timer: number | null = null;
+  // Keep about two bars handed to the audio clock ahead of now.
+  const feed = () => {
+    if (nextStart < ctx.currentTime + 0.05) nextStart = ctx.currentTime + 0.1;
+    while (nextStart < ctx.currentTime + CLASSIC_BAR * 2) {
+      classicBar(ctx, gain, nextStart, bar++);
+      nextStart += CLASSIC_BAR;
+    }
+  };
+  const run = () => {
+    feed();
+    if (timer === null) timer = window.setInterval(feed, 400);
+  };
+  const pause = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+  };
+  run();
+  musicPlaying = { track: "classic", gain, level: CLASSIC_LEVEL, ending: null, pause, wake: run, end: () => { pause(); gain.disconnect(); } };
+}
+
+function startRecorded(ctx: AudioContext, buffer: AudioBuffer) {
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = MUSIC_LOOP_FROM;
+  source.loopEnd = MUSIC_LOOP_FROM + MUSIC_LOOP_SECONDS;
+  // Ease in rather than start at full level.
+  const gain = ctx.createGain();
+  const startedAt = ctx.currentTime;
+  const from = musicResumeAt;
+  gain.gain.setValueAtTime(0, startedAt);
+  gain.gain.linearRampToValueAtTime(MUSIC_LEVEL, startedAt + 0.9);
+  source.connect(gain).connect(ctx.destination);
+  source.start(startedAt, MUSIC_LOOP_FROM + from);
+  musicPlaying = {
+    track: "wind",
+    gain,
+    level: MUSIC_LEVEL,
+    ending: null,
+    pause: () => {},
+    wake: () => {},
+    end: () => {
+      // Pick up at the next bar next time, instead of from the top.
+      const reached = from + Math.max(0, ctx.currentTime - startedAt);
+      musicResumeAt = (Math.ceil(reached / MUSIC_BAR_SECONDS) * MUSIC_BAR_SECONDS) % MUSIC_LOOP_SECONDS;
+      try {
+        source.stop();
+      } catch {
+        /* already stopped */
+      }
+      source.disconnect();
+      gain.disconnect();
+    },
+  };
+}
+
 export function startMusic() {
   if (typeof window === "undefined") return;
   if (!isSoundEnabled() || !isMusicEnabled()) return;
   if (musicWanted) return;
-  if (!getCtx()) return;
+  const ctx = getCtx();
+  if (!ctx) return;
   musicWanted = true;
 
   // Stopped a moment ago and still fading (one page stopped it, the next one
@@ -849,36 +989,29 @@ export function startMusic() {
     if (fading.ending !== null) {
       window.clearTimeout(fading.ending);
       fading.ending = null;
-      const now = fading.source.context.currentTime;
+      const now = fading.gain.context.currentTime;
       fading.gain.gain.cancelScheduledValues(now);
       fading.gain.gain.setValueAtTime(fading.gain.gain.value, now);
-      fading.gain.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 0.2);
+      fading.gain.gain.linearRampToValueAtTime(fading.level, now + 0.2);
+      fading.wake();
     }
     return;
   }
 
+  if (getMusicTrack() === "classic") {
+    startClassic(ctx);
+    return;
+  }
   void loadClip(MUSIC_SRC)
     .then((buffer) => {
-      // It may have been switched off again while the file was loading.
+      // It may have been switched off, or switched to the other tune, while the file was loading.
       if (!musicWanted || musicPlaying) return;
-      const ctx = getCtx();
-      if (!ctx) {
+      const c = getCtx();
+      if (!c) {
         musicWanted = false;
         return;
       }
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      source.loopStart = MUSIC_LOOP_FROM;
-      source.loopEnd = MUSIC_LOOP_FROM + MUSIC_LOOP_SECONDS;
-      // Ease in rather than start at full level.
-      const gain = ctx.createGain();
-      const now = ctx.currentTime;
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 0.9);
-      source.connect(gain).connect(ctx.destination);
-      source.start(now, MUSIC_LOOP_FROM + musicResumeAt);
-      musicPlaying = { source, gain, startedAt: now, from: musicResumeAt, ending: null };
+      startRecorded(c, buffer);
     })
     .catch(() => {
       // The file could not be fetched or decoded: the games play without music.
@@ -890,25 +1023,25 @@ export function stopMusic(fadeSeconds: number = MUSIC_FADE_OUT) {
   musicWanted = false;
   const playing = musicPlaying;
   if (!playing || playing.ending !== null) return;
-  const { source, gain } = playing;
-  const ctx = source.context;
-  const now = ctx.currentTime;
-  gain.gain.cancelScheduledValues(now);
-  gain.gain.setValueAtTime(gain.gain.value, now);
-  gain.gain.linearRampToValueAtTime(0, now + fadeSeconds - 0.05);
+  const now = playing.gain.context.currentTime;
+  playing.gain.gain.cancelScheduledValues(now);
+  playing.gain.gain.setValueAtTime(playing.gain.gain.value, now);
+  playing.gain.gain.linearRampToValueAtTime(0, now + fadeSeconds - 0.05);
+  playing.pause();
   playing.ending = window.setTimeout(() => {
     if (musicPlaying === playing) musicPlaying = null;
-    // Pick up at the next bar next time, instead of from the top.
-    const reached = playing.from + Math.max(0, ctx.currentTime - playing.startedAt);
-    musicResumeAt = (Math.ceil(reached / MUSIC_BAR_SECONDS) * MUSIC_BAR_SECONDS) % MUSIC_LOOP_SECONDS;
-    try {
-      source.stop();
-    } catch {
-      /* already stopped */
-    }
-    source.disconnect();
-    gain.disconnect();
+    playing.end();
   }, fadeSeconds * 1000);
+}
+
+/** Cut whatever is sounding at once, with no fade (used to change tune). */
+function endMusicNow() {
+  musicWanted = false;
+  const playing = musicPlaying;
+  if (!playing) return;
+  if (playing.ending !== null) window.clearTimeout(playing.ending);
+  musicPlaying = null;
+  playing.end();
 }
 
 /**

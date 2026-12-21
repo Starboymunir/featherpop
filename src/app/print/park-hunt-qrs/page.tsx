@@ -4,6 +4,7 @@ import { weekKey, weeklyStations } from "@/lib/park-hunt";
 import { getGlobalWordBank } from "@/lib/global-content";
 import { isOwner } from "@/lib/owner";
 import { PrintableQrPack } from "@/components/print/PrintableQrPack";
+import { FpIcon } from "@/components/FpIcon";
 
 export const metadata = { title: "Park Hunt QR Pack" };
 export const dynamic = "force-dynamic";
@@ -27,10 +28,10 @@ export default async function ParkHuntQrsPage() {
             or birthday party. This pack is part of Adventure Membership.
           </p>
           <ul className="mt-4 grid gap-2">
-            <li>📍 8 story stations — from Pop&apos;s School Gate to the Celebration Circle</li>
-            <li>🧷 Weatherproof-laminate-friendly layout</li>
-            <li>📅 Word lists refresh every Monday automatically</li>
-            <li>🎉 No setup — kids scan and the app does the rest</li>
+            <li><FpIcon name="hunt" size="1.2em" /> 8 story stations — from Pop&apos;s School Gate to the Celebration Circle</li>
+            <li><FpIcon name="printer" size="1.2em" /> Weatherproof-laminate-friendly layout</li>
+            <li><FpIcon name="sparkle" size="1.2em" /> Word lists refresh every Monday automatically</li>
+            <li><FpIcon name="party" size="1.2em" /> No setup — kids scan and the app does the rest</li>
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/membership" className="btn btn-gold btn-lg">

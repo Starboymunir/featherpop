@@ -213,6 +213,16 @@ export default async function AdminPage() {
           </div>
         </Link>
 
+        <Link href="/admin/gift-codes" className="card admin-action-card">
+          <div className="admin-action-icon" style={{ background: "linear-gradient(135deg, #ff7ab8, #ff2d8e)" }}>
+            <Gift aria-hidden className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="h-display mt-2 text-2xl">Gift codes</h2>
+            <p className="text-[var(--ink-soft)]">Make codes that give a family 3 months of membership. Print or copy them.</p>
+          </div>
+        </Link>
+
         <Link href="/admin/pay-qr" className="card admin-action-card">
           <div className="admin-action-icon" style={{ background: "linear-gradient(135deg, #ffd14a, #f0a900)" }}>
             <QrCode aria-hidden className="h-6 w-6" />

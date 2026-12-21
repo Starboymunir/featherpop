@@ -2,23 +2,36 @@
 
 import Link from "next/link";
 import { Home, Music, Pause, Play, Volume2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { FpIcon } from "@/components/FpIcon";
 import { DailyBonusCard } from "@/components/DailyBonusCard";
 import { MediaGrid } from "@/components/MediaGrid";
 import { MsFeatherPopAvatar } from "@/components/MsFeatherPopAvatar";
 import {
+  MUSIC_TRACKS,
+  getMusicTrack,
   isMusicEnabled,
   setMusicEnabled,
+  setMusicTrack,
   startMusic,
   stopMusic,
+  type MusicTrack,
 } from "@/lib/audio";
 
+const noopSubscribe = () => () => {};
+
 export default function MusicPage() {
-  const [musicOn, setMusicOn] = useState(true);
+  // Whether music is switched on for this device (read once the browser has taken over), or as just changed here.
+  const storedOn = useSyncExternalStore<boolean>(noopSubscribe, isMusicEnabled, () => true);
+  const [onNow, setMusicOn] = useState<boolean | null>(null);
+  const musicOn = onNow ?? storedOn;
   const [playing, setPlaying] = useState(false);
   const startedRef = useRef(false);
+  // The tune this device is set to (read once the browser has taken over), or the one just picked.
+  const stored = useSyncExternalStore<MusicTrack>(noopSubscribe, getMusicTrack, () => "classic");
+  const [picked, setPicked] = useState<MusicTrack | null>(null);
+  const track = picked ?? stored;
 
-  useEffect(() => setMusicOn(isMusicEnabled()), []);
   useEffect(() => () => stopMusic(), []);
 
   function toggle() {
@@ -31,6 +44,17 @@ export default function MusicPage() {
       setPlaying(true);
       startedRef.current = true;
     }
+  }
+
+  /** Pick a tune: it is kept for the games, and starts playing so you can hear it. */
+  function pick(id: MusicTrack) {
+    setPicked(id);
+    setMusicTrack(id);
+    if (!isMusicEnabled()) setMusicEnabled(true);
+    setMusicOn(true);
+    startMusic();
+    setPlaying(true);
+    startedRef.current = true;
   }
 
   function toggleMute() {
@@ -57,10 +81,31 @@ export default function MusicPage() {
           <span className="h-gradient">Ms. Feather Pop&apos;s Tunes</span>
         </h1>
         <p>
-          Tap below to hear &ldquo;The Wind Whistle&rdquo;, the tune from Ms.
-          Feather Pop&apos;s games. Listen as long as you like — only the first
-          song each day earns the bonus.
+          Pick the tune you like. It plays here and in the games. Listen as
+          long as you like — only the first song each day earns the bonus.
         </p>
+
+        <div className="music-choice" role="radiogroup" aria-label="Choose the music">
+          {MUSIC_TRACKS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={track === t.id}
+              className={`music-choice-btn ${track === t.id ? "is-on" : ""}`}
+              onClick={() => pick(t.id)}
+            >
+              <FpIcon name="music" size={30} />
+              <span className="music-choice-text">
+                <strong>{t.name}</strong>
+                <small>{t.about}</small>
+              </span>
+              <span className="music-choice-mark" aria-hidden>
+                {track === t.id ? <FpIcon name="check" size={24} /> : null}
+              </span>
+            </button>
+          ))}
+        </div>
 
         <div className="music-stage">
           <MsFeatherPopAvatar pose={playing ? "cheer" : "wave"} size={160} />

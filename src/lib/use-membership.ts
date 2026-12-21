@@ -7,6 +7,7 @@
 import { useUser } from "@clerk/nextjs";
 import type { Membership } from "@/lib/membership";
 import { isOwnerEmail } from "@/lib/owner-emails";
+import { membershipIsActive } from "@/lib/membership-status";
 
 export function useMembership(): { membership: Membership; isMember: boolean; isLoaded: boolean } {
   const { user, isLoaded } = useUser();
@@ -15,6 +16,7 @@ export function useMembership(): { membership: Membership; isMember: boolean; is
   const owner = isOwnerEmail(
     (user?.emailAddresses ?? []).map((e) => e.emailAddress),
   );
-  const isMember = owner || m.status === "active" || m.status === "trialing";
+  // A paid plan, or a gift code that has not run out.
+  const isMember = owner || membershipIsActive(m);
   return { membership: m, isMember, isLoaded };
 }

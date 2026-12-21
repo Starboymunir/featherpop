@@ -4,6 +4,7 @@
 // Server-only shared logic used by both the read (page render) path and the
 // write (consume-on-play) path.
 
+import { membershipIsActive, type MembershipLike } from "@/lib/membership-status";
 import "server-only";
 import { headers } from "next/headers";
 import { auth, clerkClient, currentUser } from "@clerk/nextjs/server";
@@ -53,8 +54,7 @@ function membershipActive(
   } & Parameters<typeof isOwnerUser>[0],
 ): boolean {
   if (isOwnerUser(user)) return true;
-  const m = (user.publicMetadata?.membership ?? {}) as { status?: string };
-  return m.status === "active" || m.status === "trialing";
+  return membershipIsActive((user.publicMetadata?.membership ?? {}) as MembershipLike);
 }
 
 function progressMap(

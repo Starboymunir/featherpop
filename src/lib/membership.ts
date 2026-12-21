@@ -1,9 +1,11 @@
 // Server-side helpers for reading a user's membership status.
 // Source of truth: Clerk publicMetadata.membership, written by the Stripe
-// webhook handler. This file is server-only — do NOT import from client code.
+// webhook handler (a paid plan) and by a redeemed gift code (`codeUntil`).
+// This file is server-only — do NOT import from client code.
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { isOwnerUser } from "@/lib/owner";
+import { membershipIsActive } from "@/lib/membership-status";
 
 export type MembershipStatus =
   | "active"
@@ -21,6 +23,9 @@ export type Membership = {
   // Subscription is set to end at currentPeriodEnd (canceled by the parent in
   // the Stripe portal or by the owner from /admin). No further charges.
   cancelAtPeriodEnd?: boolean;
+  // A redeemed gift code keeps the membership on until this moment (unix
+  // seconds), whatever `status` says. See gift-codes.ts.
+  codeUntil?: number;
 };
 
 export async function getMembership(): Promise<Membership> {
@@ -33,8 +38,9 @@ export async function getMembership(): Promise<Membership> {
   return { status: m.status ?? "none", ...m };
 }
 
+/** A paid plan that is active or on trial, or a gift code that has not run out. */
 export function isMemberActive(m: Membership): boolean {
-  return m.status === "active" || m.status === "trialing";
+  return membershipIsActive(m);
 }
 
 export async function requireUserId(): Promise<string> {

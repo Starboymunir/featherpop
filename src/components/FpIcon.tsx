@@ -45,6 +45,7 @@ export type FpIconName =
   | "camera"
   | "play"
   | "mystery"
+  | "printer"
   // The creatures that hatch from eggs.
   | "babyEagle"
   | "babyPeacock"
@@ -526,6 +527,16 @@ Object.assign(ICONS, {
       <text x="24" y="33.500" textAnchor="middle" fontSize="27" fontWeight="800" fill={GOLD} stroke={O} strokeWidth={1.200} paintOrder="stroke" fontFamily={FONT}>
         ?
       </text>
+    </>
+  ),
+
+  printer: () => (
+    <>
+      <path d="M14 18V6h20v12Z" fill="#fff" {...line} />
+      <rect x="5" y="17" width="38" height="18" rx="4.500" fill={PURPLE} {...line} />
+      <path d="M13 28h22v14H13Z" fill={CREAM} {...line} />
+      <path d="M17.500 33.500h13M17.500 38h9" fill="none" stroke={PURPLE_L} strokeWidth={2.200} strokeLinecap="round" />
+      <circle cx="36.500" cy="23" r="2" fill={GOLD} {...thin} />
     </>
   ),
 

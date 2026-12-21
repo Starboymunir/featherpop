@@ -228,7 +228,7 @@ export async function getDuelViewer(): Promise<DuelViewer | null> {
   return {
     userId: user.id,
     child,
-    member: isOwnerUser(user) || isMemberActive({ status: m.status ?? "none" }),
+    member: isOwnerUser(user) || isMemberActive({ ...m, status: m.status ?? "none" }),
     store: readDuels(user.privateMetadata?.letterPopDuels),
   };
 }

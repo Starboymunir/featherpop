@@ -103,7 +103,7 @@ function toFamily(u: User): Family | null {
   return {
     userId: u.id,
     owner,
-    member: owner || isMemberActive({ status: m.status ?? "none" }),
+    member: owner || isMemberActive({ ...m, status: m.status ?? "none" }),
     children,
     progress: (u.privateMetadata?.childProgress ?? {}) as Record<string, ChildProgress>,
     duels: u.privateMetadata?.letterPopDuels,
