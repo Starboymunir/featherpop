@@ -41,7 +41,7 @@ export interface RunnerOptions {
   seed?: number;
   /** Start with the three teaching obstacles. */
   teach?: boolean;
-  /** The look of the world. Night (her website's colours) unless told otherwise. */
+  /** The world. The jungle trail unless told otherwise. */
   theme?: ThemeName;
 }
 
@@ -84,6 +84,7 @@ export class RunnerEngine {
   private fps = 60;
   private hudTimer = 0;
   private disposed = false;
+  private jungle = true;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -93,7 +94,9 @@ export class RunnerEngine {
     this.maxRatio = Math.min(window.devicePixelRatio || 1, 2);
     this.state = createRunner(opts.seed ?? Date.now(), { teach: opts.teach });
 
-    this.world = buildWorld(this.scene, opts.theme ?? "night");
+    const theme = opts.theme ?? "jungle";
+    this.jungle = theme === "jungle";
+    this.world = buildWorld(this.scene, theme);
     this.hero = buildHero();
     this.scene.add(this.hero.root);
 
@@ -103,8 +106,8 @@ export class RunnerEngine {
       new THREE.MeshBasicMaterial({
         map: paint(64, 64, (c) => {
           const g = c.createRadialGradient(32, 32, 2, 32, 32, 32);
-          g.addColorStop(0, "rgba(60,20,110,0.5)");
-          g.addColorStop(1, "rgba(60,20,110,0)");
+          g.addColorStop(0, this.jungle ? "rgba(70,50,20,0.42)" : "rgba(60,20,110,0.5)");
+          g.addColorStop(1, this.jungle ? "rgba(70,50,20,0)" : "rgba(60,20,110,0)");
           c.fillStyle = g;
           c.fillRect(0, 0, 64, 64);
         }),
@@ -118,7 +121,7 @@ export class RunnerEngine {
 
     const mat = propMaterial();
     for (const kind of KINDS) {
-      const mesh = new THREE.InstancedMesh(obstacleGeometry(kind), mat, MAX_PER_KIND);
+      const mesh = new THREE.InstancedMesh(obstacleGeometry(kind, theme), mat, MAX_PER_KIND);
       mesh.count = 0;
       mesh.frustumCulled = false;
       this.obstacleMeshes.set(kind, mesh);
@@ -403,11 +406,13 @@ export class RunnerEngine {
     const halfTan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) * aspect;
     const back = THREE.MathUtils.clamp((LANE_WIDTH * 1.5 + 0.42) / halfTan, 4.6, 9.2);
     let px = s.x * 0.62;
-    let py = 3.15 + s.y * 0.5;
+    // In the forest the camera sits a little lower and looks further up the
+    // trail, so the trees and the light ahead fill the view, not the ground.
+    let py = (this.jungle ? 2.85 : 3.15) + s.y * 0.5;
     let pz = back;
     let lx = s.x * 0.78;
-    let ly = 1.25 + s.y * 0.62;
-    let lz = -7;
+    let ly = (this.jungle ? 1.45 : 1.25) + s.y * 0.62;
+    let lz = this.jungle ? -9 : -7;
     if (!running) {
       // A closer look at her while she waits. Aimed low, so she stands in the
       // upper half of the screen, clear of the card at the bottom.

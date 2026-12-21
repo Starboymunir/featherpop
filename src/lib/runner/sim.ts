@@ -29,8 +29,8 @@ export const SAFE_TIME = 1.6;
 export const SPAWN_AHEAD = 150;
 export const WORD_BONUS = 10;
 
-/** Words from her story: the wind whistle, Pip's brave hops, the gold feather. */
-export const WORDS = ["WIND", "HOP", "PIP", "WING", "SKY", "BRAVE", "GOLD", "SONG", "CLOUD", "FEATHER"];
+/** Words from her story: the wind whistle, Pip's brave hops, the gold feather, and the forest the trail runs through. */
+export const WORDS = ["WIND", "HOP", "LEAF", "PIP", "WING", "NEST", "SKY", "VINE", "BRAVE", "GOLD", "SONG", "TREE", "CLOUD", "FEATHER"];
 
 export type ObstacleKind = "rock" | "web" | "log" | "arch";
 export type Lane = -1 | 0 | 1;

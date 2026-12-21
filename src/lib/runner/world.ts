@@ -1,9 +1,12 @@
-// The world the runner goes through: the Sky Road of Strudelay.
-// A stone road with gold edges floating above a sea of clouds, with star
-// posts, floating islands and hot-air balloons. It comes in two looks:
-//   night — deep purple sky, moon, stars and a castle on the horizon, in the
-//           colours of the client's website (the default);
-//   day   — blue sky and a rainbow.
+// The worlds the runner can go through.
+//
+//   jungle — the trail through Feather Forest (jungle.ts). The default: the
+//            client asked for the game to leave the road for the storybook's
+//            jungle.
+//   night  — the first world: the Sky Road of Strudelay, a stone road with
+//            gold edges above a sea of clouds, under a moon, with a castle
+//            on the horizon. Kept to compare (?theme=night).
+//   day    — the same road under a blue sky and a rainbow (?theme=day).
 //
 // Nothing here is loaded from a file: every shape is built in code, and each
 // kind of thing is drawn in one go (instancing), which is what keeps it
@@ -12,12 +15,13 @@
 import * as THREE from "three";
 import { bake, ball, box, paint, propMaterial, seeded, toonRamp, tube, type Part } from "./kit";
 import { LANE_WIDTH, type ObstacleKind } from "./sim";
+import { BEHIND, ROAD_HALF, ROAD_LENGTH, Strip } from "./strip";
+import { buildJungle, jungleObstacle } from "./jungle";
 
-export const ROAD_HALF = LANE_WIDTH * 1.5 + 0.5;
-const ROAD_LENGTH = 250;
-const BEHIND = 18;
+export { ROAD_HALF };
 
-export type ThemeName = "night" | "day";
+export type ThemeName = "jungle" | "night" | "day";
+type RoadTheme = Exclude<ThemeName, "jungle">;
 interface Theme {
   skyTop: string; skyMid: string; skyLow: string; fog: string;
   hemiSky: string; hemiGround: string; hemi: number; sun: string; sunPower: number;
@@ -25,7 +29,7 @@ interface Theme {
   cloud: string; cloudGlow: string; cloudGlowPower: number;
   rainbow: number;
 }
-const THEMES: Record<ThemeName, Theme> = {
+const THEMES: Record<RoadTheme, Theme> = {
   night: {
     skyTop: "#0b0328", skyMid: "#8a2aa8", skyLow: "#2a0d5c", fog: "#6a2399",
     hemiSky: "#cdbfff", hemiGround: "#ff8fd6", hemi: 1.2, sun: "#ffe9c9", sunPower: 1.7,
@@ -41,40 +45,6 @@ const THEMES: Record<ThemeName, Theme> = {
     rainbow: 0.82,
   },
 };
-
-const dummy = new THREE.Object3D();
-
-/** Things placed along the road that slide towards the camera and come round again. */
-class Strip {
-  private items: { x: number; y: number; a: number; s: [number, number, number]; r: number; spin: number }[] = [];
-  constructor(
-    readonly mesh: THREE.InstancedMesh,
-    private length: number,
-    private parallax = 1,
-    private bob = 0,
-  ) {}
-  add(x: number, y: number, a: number, s: [number, number, number] | number, r = 0, spin = 0): void {
-    this.items.push({ x, y, a, s: typeof s === "number" ? [s, s, s] : s, r, spin });
-  }
-  finish(): this {
-    this.mesh.count = this.items.length;
-    this.mesh.frustumCulled = false;
-    return this;
-  }
-  update(distance: number, time: number): void {
-    const L = this.length;
-    this.items.forEach((it, i) => {
-      // `a` = how far ahead. Wraps from just behind the camera back to the far end.
-      const a = ((((it.a - distance * this.parallax + BEHIND) % L) + L) % L) - BEHIND;
-      dummy.position.set(it.x, it.y + (this.bob ? Math.sin(time * 0.8 + i) * this.bob : 0), -a);
-      dummy.rotation.set(0, it.r + it.spin * time, 0);
-      dummy.scale.set(...it.s);
-      dummy.updateMatrix();
-      this.mesh.setMatrixAt(i, dummy.matrix);
-    });
-    this.mesh.instanceMatrix.needsUpdate = true;
-  }
-}
 
 function starShape(outer: number, inner: number): THREE.Shape {
   const s = new THREE.Shape();
@@ -131,8 +101,8 @@ function roadTexture(th: Theme): THREE.CanvasTexture {
 }
 
 /** Shapes for the four things in her way. Each sits on the ground, centred on its lane. */
-export function obstacleGeometry(kind: ObstacleKind): THREE.BufferGeometry {
-  const g = obstacleShape(kind);
+export function obstacleGeometry(kind: ObstacleKind, theme: ThemeName = "jungle"): THREE.BufferGeometry {
+  const g = theme === "jungle" ? jungleObstacle(kind) : obstacleShape(kind);
   g.scale(LANE_WIDTH / 1.8, 1, 1); // drawn for a 1.8-wide lane
   return g;
 }
@@ -291,7 +261,8 @@ export interface World {
   update(distance: number, time: number, camera: THREE.Camera): void;
 }
 
-export function buildWorld(scene: THREE.Scene, themeName: ThemeName = "night"): World {
+export function buildWorld(scene: THREE.Scene, themeName: ThemeName = "jungle"): World {
+  if (themeName === "jungle") return buildJungle(scene);
   const th = THEMES[themeName];
   const night = themeName === "night";
   const rnd = seeded(2026);

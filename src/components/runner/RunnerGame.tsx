@@ -13,6 +13,14 @@ import { Home, Pause, Play, RotateCcw } from "lucide-react";
 import { FpIcon } from "@/components/FpIcon";
 import { awardFeatherPopAction } from "@/lib/child-progress-actions";
 import { runReward } from "@/lib/feather-rewards";
+import { STATION_THEMES } from "@/lib/park-hunt";
+
+// The trail passes the places of her story, in the order the Park Hunt
+// stations tell it: the first after FIRST_PLACE metres, then one every
+// PLACE_GAP. Reaching one is called out on the screen.
+const FIRST_PLACE = 120;
+const PLACE_GAP = 260;
+const PLACES = STATION_THEMES.map((station, i) => ({ at: FIRST_PLACE + i * PLACE_GAP, name: station.label }));
 import type { Hud, RunnerEngine } from "@/lib/runner/engine";
 import type { Move, RunnerEvent, RunnerState } from "@/lib/runner/sim";
 import {
@@ -67,6 +75,17 @@ export function RunnerGame() {
   const [result, setResult] = useState<{ distance: number; caught: number; reward: number; words: string[]; best: number; isBest: boolean } | null>(null);
   const [debug, setDebug] = useState<string | null>(null);
   const lastFeatherSound = useRef(0);
+  const nextPlace = useRef(0);
+
+  // The engine's report, a few times a second: keep it, and call out a place of her story when she reaches it.
+  const onHud = useCallback((h: Hud) => {
+    setHud(h);
+    const place = PLACES[nextPlace.current];
+    if (h.phase === "running" && place && h.distance >= place.at) {
+      nextPlace.current += 1;
+      setToast({ id: Date.now(), text: `You reached ${place.name}!` });
+    }
+  }, []);
 
   // What just happened in the run → a sound, a message, or the end card.
   const onEvent = useCallback((e: RunnerEvent, s: RunnerState) => {
@@ -114,8 +133,8 @@ export function RunnerGame() {
         if (cancelled || !canvasRef.current) return;
         engine = new Engine(canvasRef.current, {
           teach: readNumber(PLAYED_KEY) === 0,
-          theme: q.get("theme") === "day" ? "day" : "night",
-          onHud: setHud,
+          theme: q.get("theme") === "day" ? "day" : q.get("theme") === "night" ? "night" : "jungle",
+          onHud,
           onEvent,
         });
         engineRef.current = engine;
@@ -142,7 +161,7 @@ export function RunnerGame() {
       engine?.dispose();
       engineRef.current = null;
     };
-  }, [onEvent]);
+  }, [onEvent, onHud]);
 
   // Leaving the tab pauses the run.
   useEffect(() => {
@@ -165,6 +184,7 @@ export function RunnerGame() {
     unlockVoiceClips();
     startMusic();
     if (engine.phase !== "ready") engine.reset({ teach: false });
+    nextPlace.current = 0;
     engine.setPaused(false);
     engine.start();
     setResult(null);
@@ -288,7 +308,7 @@ export function RunnerGame() {
       ) : null}
       {debug ? <div className="run-debug">{debug}</div> : null}
 
-      {screen === "loading" ? <div className="run-card is-plain">Getting the sky road ready…</div> : null}
+      {screen === "loading" ? <div className="run-card is-plain">Getting the forest trail ready…</div> : null}
 
       {screen === "failed" ? (
         <div className="run-card">
@@ -304,7 +324,7 @@ export function RunnerGame() {
         <div className="run-card is-start">
           <span className="run-kicker">Ms. Feather Pop in</span>
           <h1>Feather Run</h1>
-          <p className="run-tag">Run the sky road to the castle. Catch feathers and spell the magic words!</p>
+          <p className="run-tag">Run the trail through Feather Forest. Catch feathers and spell the magic words!</p>
           <ul className="run-how" aria-label="How to play: swipe sideways to change lane, up to jump, down to slide">
             <li><b>↔</b> lanes</li>
             <li><b>↑</b> jump</li>
